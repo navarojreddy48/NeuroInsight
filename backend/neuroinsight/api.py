@@ -15,7 +15,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from validation import MODEL_SHA
-from .schemas import Clinical,Preparation
+from .schemas import Clinical,Preparation,RawMetadata
+from .raw_pipeline import RawPipeline,RawTools
+from .explain import ExplainEngine
+from .artifacts import Artifacts,ALLOWED
+from fastapi.responses import FileResponse
 from .settings import Settings
 from .store import Store,Conflict,public
 from .preprocessing import PreparationEngine,digest
@@ -24,6 +28,7 @@ from .jobs import Jobs
 def create_app(settings=None,model_factory=None):
     cfg=settings or Settings.load()
     locks=json.loads((Path(__file__).parent/'contract.json').read_text())
+    rawlocks=json.loads((Path(__file__).parent/'raw_contract.json').read_text())
     @asynccontextmanager
     async def lifespan(app):
         cfg.runtime.mkdir(parents=True,exist_ok=True)
@@ -47,6 +52,12 @@ def create_app(settings=None,model_factory=None):
         except Exception:
             reason='Model unavailable. Configure the frozen export, audited runtime and verified reference inputs; no prediction will be fabricated.'
         prep=PreparationEngine(cfg.base,locks)
+        tools=RawTools(os.getenv('NEURO_RAW_TOOLS_PROFILE',str(cfg.runtime/'raw_tools.json')))
+        prep.raw_pipeline=RawPipeline(cfg.base,rawlocks,tools)
+        prep.explainer=ExplainEngine(cfg.base,rawlocks,model)
+        app.state.raw_tools=tools
+        app.state.artifacts=Artifacts(cfg.runtime);app.state.artifacts.purge(restart=True)
+        prep.artifacts=app.state.artifacts
         app.state.store=store;app.state.model=model;app.state.reason=reason
         app.state.jobs=Jobs(store,prep,model,cfg.runtime)
         app.state.admission=asyncio.Lock()
@@ -68,7 +79,7 @@ def create_app(settings=None,model_factory=None):
     @app.get('/api/health')
     @app.get('/v1/health')
     async def health(request:Request):
-        return {'schema':'neuroinsight.research.v1','ready':app.state.model is not None,'model_sha256':MODEL_SHA,'message':app.state.reason,'pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':False,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':False,'retention_hours':cfg.retention_hours}
+        return {'schema':'neuroinsight.research.v1','ready':app.state.model is not None,'model_sha256':MODEL_SHA,'message':app.state.reason,'pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':app.state.raw_tools.ready(),'raw_static_av45_only':True,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':bool(getattr(app.state.model,'eai_capable',False)),'retention_hours':cfg.retention_hours}
     @app.get('/api/model-info')
     async def info():return locks['model_info']|{'pipeline_id':locks['pipeline_id'],'ready':app.state.model is not None,'retention_hours':cfg.retention_hours}
     @app.get('/api/predictions')
@@ -77,6 +88,7 @@ def create_app(settings=None,model_factory=None):
         return {'items':[public(r) for r in app.state.store.list(request.state.owner)],'retention_hours':cfg.retention_hours}
     def get_row(jid,request):
         app.state.store.expired(cfg.retention_hours)
+        app.state.artifacts.purge()
         if not re.fullmatch('[a-f0-9]{32}',jid):raise HTTPException(404,'Prediction not found.')
         row=app.state.store.get(jid,request.state.owner)
         if row is None:raise HTTPException(404,'Prediction not found.')
@@ -90,18 +102,37 @@ def create_app(settings=None,model_factory=None):
         row=get_row(jid,request)
         if row['status']!='completed':raise HTTPException(409,'A completed result is not available.')
         return JSONResponse(public(row,True),headers={'Content-Disposition':f'attachment; filename="NeuroInsight_{jid}.json"'})
+    @app.get('/api/predictions/{jid}/artifacts')
+    async def artifacts(jid:str,request:Request):
+        get_row(jid,request)
+        try:return {'files':app.state.artifacts.list(jid)}
+        except (OSError,ValueError,KeyError):raise HTTPException(409,'Saved artifact integrity check failed.') from None
+    @app.get('/api/predictions/{jid}/artifacts/{name}')
+    async def artifact(jid:str,name:str,request:Request):
+        get_row(jid,request)
+        if name not in ALLOWED:raise HTTPException(404,'Artifact not found.')
+        try:path=app.state.artifacts.verified(jid,name)
+        except (OSError,ValueError,KeyError):raise HTTPException(409,'Artifact unavailable or failed its integrity check.') from None
+        return FileResponse(path,filename=name,headers={'Cache-Control':'no-store'})
     @app.get('/api/preparation-template')
     async def template():
         return {'case_id':'RESEARCH-001','pipeline_id':locks['pipeline_id'],'reviewed':True,'paired_subject':True,'registration_passed':True,'grid_mm':[2,2,2],'mri_sha256':'REPLACE_WITH_PREPARED_MRI_SHA256','pet_sha256':'REPLACE_WITH_PREPARED_PET_SHA256'}
     @app.post('/api/predictions',status_code=202)
-    async def submit(request:Request,mri:UploadFile=File(...),pet:UploadFile=File(...),case_id:str=Form(...),clinical:str=Form(...),preparation:str=Form(...),mode:str=Form('prepared'),acknowledged:str=Form(...),mask:UploadFile|None=File(None),roi:UploadFile|None=File(None),idempotency_key:str=Header(alias='Idempotency-Key')):
+    async def submit(request:Request,mri:UploadFile=File(...),pet:UploadFile=File(...),case_id:str=Form(...),clinical:str=Form(...),preparation:str=Form(...),mode:str=Form('prepared'),acknowledged:str=Form(...),raw_metadata:str=Form('{}'),explain:bool=Form(False),mask:UploadFile|None=File(None),roi:UploadFile|None=File(None),idempotency_key:str=Header(alias='Idempotency-Key')):
         if app.state.model is None:raise HTTPException(503,app.state.reason)
-        if mode not in ['prepared','reviewed_nifti']:raise HTTPException(422,'Choose prepared tensors or reviewed NIfTI inputs.')
+        if mode not in ['prepared','reviewed_nifti','raw']:raise HTTPException(422,'Choose prepared tensors or reviewed NIfTI inputs.')
+        if mode=='raw' and not app.state.raw_tools.ready():raise HTTPException(503,'Raw processing requires the configured original SynthStrip / SynthSeg tool environments and model files.')
+        if explain and not getattr(app.state.model,'eai_capable',False):raise HTTPException(503,'New-case EAI branches have not passed the model startup checks.')
+        if explain and mode=='prepared':raise HTTPException(422,'Fresh imaging EAI requires the exact analysis mask generated by a NIfTI/raw processing route.')
         if not re.fullmatch(r'[A-Za-z0-9_-]{16,100}',idempotency_key):raise HTTPException(422,'A valid idempotency key is required.')
-        if len(clinical)>4096 or len(preparation)>65536:raise HTTPException(422,'Metadata is too large.')
+        if len(clinical)>4096 or len(preparation)>65536 or len(raw_metadata)>4096:raise HTTPException(422,'Metadata is too large.')
         try:
-            c=Clinical.model_validate_json(clinical).model_dump();q=Preparation.model_validate_json(preparation)
-            if acknowledged!='true' or q.case_id!=case_id or q.pipeline_id!=locks['pipeline_id']:raise ValueError('Authorization, case or pipeline record does not match.')
+            c=Clinical.model_validate_json(clinical).model_dump();q=None;raw=None
+            if acknowledged!='true' or not re.fullmatch(r'[A-Za-z0-9_-]{3,40}',case_id):raise ValueError('Authorization / case ID invalid.')
+            if mode=='raw':raw=RawMetadata.model_validate_json(raw_metadata)
+            else:
+                q=Preparation.model_validate_json(preparation)
+                if q.case_id!=case_id or q.pipeline_id!=locks['pipeline_id']:raise ValueError('Preparation record mismatch.')
             if mode=='reviewed_nifti' and (mask is None or roi is None):raise ValueError('Reviewed NIfTI preparation requires both a brain mask and cerebellar reference ROI.')
         except (ValueError,ValidationError):raise HTTPException(422,'Invalid clinical fields or preparation record. Use the model schema and matching reviewed case / pipeline ID.') from None
         staging=cfg.runtime/'uploads'/uuid.uuid4().hex;staging.mkdir()
@@ -110,8 +141,9 @@ def create_app(settings=None,model_factory=None):
             hashes={}
             for key,f in files.items():
                 name=(f.filename or '').lower()
-                suffix='.npy' if mode=='prepared' else ('.nii.gz' if name.endswith('.nii.gz') else '.nii')
+                suffix='.npy' if mode=='prepared' else ('.zip' if mode=='raw' and name.endswith('.zip') else ('.nii.gz' if name.endswith('.nii.gz') else '.nii'))
                 if not name.endswith(suffix) or (mode=='prepared' and not name.endswith('.npy')):raise ValueError('Unsupported file extension.')
+                if mode=='raw' and not name.endswith(('.zip','.nii','.nii.gz')):raise ValueError('Raw uploads must be NIfTI or single-series DICOM ZIP.')
                 if mode=='reviewed_nifti' and not name.endswith(('.nii','.nii.gz')):raise ValueError('Only reviewed NIfTI volumes are accepted in this mode.')
                 cap=8500000 if mode=='prepared' else 70*1024*1024
                 dest=staging/(key+suffix);h=hashlib.sha256();size=0
@@ -121,14 +153,14 @@ def create_app(settings=None,model_factory=None):
                         if size>cap:raise ValueError('A volume exceeds the documented upload limit.')
                         h.update(chunk);output.write(chunk)
                 if size<128:raise ValueError('Volume is empty or incomplete.')
-                if h.hexdigest()!=getattr(q,key+'_sha256',None):raise ValueError('A volume SHA256 does not match the reviewed preparation record.')
+                if q is not None and h.hexdigest()!=getattr(q,key+'_sha256',None):raise ValueError('A volume SHA256 does not match the reviewed preparation record.')
                 hashes[key]=h.hexdigest()
             # Validate NPY structure before admitting it; expensive NIfTI preparation is a worker stage.
             if mode=='prepared':
                 from validation import volume
                 for key in ['mri','pet']:await asyncio.to_thread(volume,(staging/(key+'.npy')).read_bytes())
-            fingerprint=hashlib.sha256(json.dumps({'case':case_id,'clinical':c,'preparation':q.model_dump(),'mode':mode,'hashes':hashes},sort_keys=True,allow_nan=False).encode()).hexdigest()
-            (staging/'metadata.json').write_text(json.dumps({'case_id':case_id,'hashes':hashes},allow_nan=False))
+            fingerprint=hashlib.sha256(json.dumps({'case':case_id,'clinical':c,'preparation':q.model_dump() if q else raw.model_dump(),'mode':mode,'hashes':hashes,'explain':explain},sort_keys=True,allow_nan=False).encode()).hexdigest()
+            (staging/'metadata.json').write_text(json.dumps({'case_id':case_id,'hashes':hashes,'raw_metadata':raw.model_dump() if raw else None,'explain':explain},allow_nan=False))
             async with app.state.admission:
                 row,created=app.state.store.create(request.state.owner,idempotency_key,fingerprint,case_id,cfg.max_jobs)
                 if created:

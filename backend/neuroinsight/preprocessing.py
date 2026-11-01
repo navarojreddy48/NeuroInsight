@@ -25,6 +25,7 @@ class PreparationEngine:
         self.original=module.make_tensors
         return self.original
     def prepare(self,folder:Path,mode:str,stage):
+        if mode=='raw':return self.raw_pipeline.prepare(folder,stage)
         if mode=='prepared':
             stage('Validating full 3D tensors')
             return volume((folder/'mri.npy').read_bytes()),volume((folder/'pet.npy').read_bytes()),{'mode':'prepared','spatial_review':'Reviewer attestation; NumPy files do not contain affine metadata.'}
@@ -38,5 +39,6 @@ class PreparationEngine:
             if reader.GetDimension()!=3 or np.prod(reader.GetSize())>256**3:raise ValueError('Reviewed NIfTI must be 3D with at most 256³ voxels.')
             images.append(reader.Execute())
         stage('Running original MRI / PET tensor preparation')
-        mri,pet,_,metrics=self.original_function()(*images,self.locks['policy'])
+        mri,pet,derived,metrics=self.original_function()(*images,self.locks['policy'])
+        np.save(folder/'analysis_mask.npy',(sitk.GetArrayFromImage(derived['analysis_mask_grid2mm.nii.gz'])>0).astype(np.uint8),allow_pickle=False)
         return mri[None],pet[None],{'mode':'reviewed_nifti','metrics':metrics,'original_function_sha256':self.locks['tensor_source_sha256']}

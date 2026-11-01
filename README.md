@@ -1,3 +1,9 @@
+# Raw preprocessing and new-case EAI update (v3)
+
+The website now has a raw/static-AV45 upload workflow. Read [the v3 raw-pipeline guide](docs/RAW_PIPELINE_V3.md) for current capabilities, external-tool setup, derived-file retention and verification limits. The v2 baseline below describes the prior prepared-input implementation; its statements that raw processing/EAI are not implemented are superseded by v3. Actual raw-patient end-to-end validation remains blocked by missing model assets and processing environments.
+
+---
+
 # NeuroInsight — multimodal research platform
 
 React/TypeScript website and a local FastAPI service for paired full 3D MRI, amyloid PET and clinical assessments. Source: **`D:\NeuroInsight New\NeuroInsight_Web_Portal_v1`**. Original models, training code, dataset, frozen manifests and test imaging are preserved.

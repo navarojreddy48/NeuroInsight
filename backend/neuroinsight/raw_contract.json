@@ -1,0 +1,68 @@
+{
+  "sources": {
+    "registration": {
+      "path": "Colab_registration/resolved94_to_ROI_v1/embedded/candidate_registration_engine.py",
+      "sha256": "50ac892c61b99b5a6b3aefe3f96eb76cf4f2cd8c01a472ab221801ffb029946a"
+    },
+    "roi": {
+      "path": "Colab_registration/resolved94_to_ROI_v1/embedded/helpers/roi_core.py",
+      "sha256": "c8cae66f889158976801f5e0b1b6241c447be87a93e6d0e2c7179a40857541ce"
+    },
+    "preparation": {
+      "path": "training541_preparation_v1/prepare_inputs.py",
+      "sha256": "6b022887b95a8f5398db611d101ccef71e88edbe021752a462b70e9be4eeaf58"
+    },
+    "render": {
+      "path": "training541_preparation_v1/coverage_render.py",
+      "sha256": "a4a5b2cecd3b61d347cae86858c48867a7faa2e9c344afe0c3951c2b2c21e04f"
+    },
+    "tensor": {
+      "path": "training541_tensors_v1/tensor541.py",
+      "sha256": "fa47a143306f74e8075416f55d316f8af1dcb0aae472c90bacc004aea81b20b0"
+    },
+    "occlusion": {
+      "path": "best_models_reference_occlusion_v1/occlusion_core.py",
+      "sha256": "e00f31b7e3b9d003bdadf18c9088b8bcc3258d8f0bdaf6d6576e3b208d6ff678"
+    },
+    "robustness": {
+      "path": "best_models_reference_occlusion_v1/robustness_core.py",
+      "sha256": "83f7a87b14bfd6bc940a67bc2448e4c439e9139f3dc6be7ca52b29a0247f4224"
+    },
+    "clinical_xai": {
+      "path": "best_models_late_fusion_xai_v2/xai.py",
+      "sha256": "5d507f29054b44199347f358034072dd8f5d59bdb31a68a34a47e14480b7131f"
+    }
+  },
+  "policy": {
+    "shape_xyz": [
+      128,
+      128,
+      128
+    ],
+    "spacing_mm": [
+      2,
+      2,
+      2
+    ],
+    "direction_LPS": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "center": "Each subject: physical bounding-box center of original brain mask union accepted ROI",
+    "required_margin_mm": 8,
+    "MRI": "Original continuous intensity; per-image brain P1/P99 clipping and z-score; no mask-as-image fallback",
+    "PET": "Already nominal8mm reference-ratio image; linear resampling only; no new clipping, z-score or reference renormalization",
+    "analysis_mask": "Nearest-neighbor resampled original brain mask union accepted ROI; used only to suppress extracranial tensor values; original reference ROI unchanged",
+    "array_order": "ZYX1, float32, LPS physical axes; no MNI registration",
+    "purpose": "Fixed-policy tensor generation for the frozen 541-subject cohort. No fitting, augmentation, clinical inputs, or model training. New tensors require QC."
+  },
+  "background_sha256": "dc35ad61698d00d6a1b0fe46a9270aaae3c2ab91e82665beaadb8dcedef2e43b",
+  "xai_manifest_sha256": "81bcee381733bdd00f3a6a3251228c95dc2cbded15d41d8a7343b1dd548730cc"
+}

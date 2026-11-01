@@ -32,3 +32,12 @@ class Preparation(BaseModel):
         if not all([self.reviewed,self.paired_subject,self.registration_passed]) or self.grid_mm!=[2,2,2]:raise ValueError('Pairing, registration and preprocessing review must pass.')
         if self.mri_sha256==self.pet_sha256:raise ValueError('MRI and PET must be different volumes.')
         return self
+
+class RawMetadata(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True)
+    tracer:Literal['AV45']
+    nominal_fwhm_mm:Literal[6,8]
+    static_3d:Literal[True]
+    paired_subject:Literal[True]
+    attenuation_corrected:Literal[True]
+    t1_weighted_mri:Literal[True]

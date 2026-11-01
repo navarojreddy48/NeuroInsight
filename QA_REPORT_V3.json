@@ -1,0 +1,19 @@
+{
+  "backend": {
+    "passed": 15,
+    "skipped": 1,
+    "skip_reason": "Canonical full model and reference inputs unavailable"
+  },
+  "frontend_tests_passed": 9,
+  "production_build": "passed",
+  "original_source_hashes": "verified unchanged",
+  "browser": "Raw upload, required resolution, clinical and review workflow checked with synthetic NIfTI; no console errors",
+  "real_raw_end_to_end": "not verified",
+  "explanation_tests": "Synthetic model fixture only; no new patient explanation claimed",
+  "limitations": [
+    "External original segmentation environments not configured",
+    "Canonical frozen ensemble and reference tensors unavailable locally",
+    "Dynamic PET rejected",
+    "Fresh occlusion maps are reference dependent; no independent new-case faithfulness clearance"
+  ]
+}

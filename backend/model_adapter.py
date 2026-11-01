@@ -24,6 +24,7 @@ class FrozenModel:
             raise RuntimeError('Configure the reviewed preprocessing pipeline ID.')
         path=Path(os.environ['NEURO_MODEL_PATH'])
         package=Path(os.environ['NEURO_MODEL_PACKAGE'])
+        self.package=package;self.model_sha=MODEL_SHA
         if sha(path)!=MODEL_SHA or sha(package/'LEGACY_CLINICAL_ENCODER.json')!=ENCODER_SHA:
             raise RuntimeError('Frozen model or clinical encoder hash mismatch.')
         # Pin the importable original model package before executing its encoder.
@@ -69,6 +70,8 @@ class FrozenModel:
             output_probabilities(current)
             if not np.allclose(current,ref,atol=2e-6,rtol=2e-5):
                 raise RuntimeError('Frozen reference-case inference parity failed.')
+        try:self.members();self.eai_capable=True
+        except RuntimeError:self.eai_capable=False
 
     def predict(self,mri,pet,clinical):
         encoded=self.encode(clinical,self.state)[None]
@@ -76,3 +79,23 @@ class FrozenModel:
             raise ValueError('Frozen clinical encoding failed.')
         with self._inference_lock:
             return output_probabilities(self.model({'mri':mri,'pet':pet,'clinical':encoded},training=False).numpy())
+
+    def members(self):
+        if hasattr(self,'_members'):return self._members
+        result={}
+        for layer in self.model.layers:
+            inputs=getattr(layer,'inputs',[])
+            if len(inputs)==1:
+                name=inputs[0].name.split(':')[0]
+                if name in ['mri','pet','clinical'] and hasattr(layer,'layers'):
+                    if name in result:raise RuntimeError('Ambiguous explanation branch.')
+                    result[name]=layer
+        if set(result)!={'mri','pet','clinical'}:raise RuntimeError('Canonical modality branches are unavailable for EAI.')
+        self._members=result;return result
+
+    def member_probabilities(self,mod,volume):
+        with self._inference_lock:
+            value=self.members()[mod]({mod:volume},training=False)
+            if isinstance(value,(list,tuple)):value=value[0]
+            p=output_probabilities(value.numpy())
+        return self.np.array([p[k] for k in ['CN','MCI','AD']],self.np.float64)

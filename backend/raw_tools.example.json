@@ -1,0 +1,11 @@
+{
+  "synthstrip": {
+    "argv": ["C:/PATH/TO/synthstrip_env/python.exe", "C:/PATH/TO/ORIGINAL/mri_synthstrip.py", "-i", "{input}", "-o", "{brain}", "-m", "{mask}", "--model", "C:/PATH/TO/synthstrip.1.pt", "--fill", "0"],
+    "files_sha256": {"C:/PATH/TO/ORIGINAL/mri_synthstrip.py": "REPLACE_WITH_VERIFIED_ORIGINAL_SCRIPT_SHA256", "C:/PATH/TO/synthstrip.1.pt": "REPLACE_WITH_VERIFIED_ORIGINAL_WEIGHT_SHA256"}
+  },
+  "synthseg": {
+    "argv": ["C:/PATH/TO/LEGACY_SYNTHSEG_ENV/python.exe", "D:/NeuroInsight New/Colab_registration/reference_region_pilot_v1/SynthSeg_source/scripts/commands/SynthSeg_predict.py", "--i", "{input}", "--o", "{segmentation}", "--v1", "--cpu", "--threads", "2"],
+    "files_sha256": {"D:/NeuroInsight New/Colab_registration/reference_region_pilot_v1/SynthSeg_source/scripts/commands/SynthSeg_predict.py": "REPLACE_WITH_VERIFIED_SCRIPT_SHA256", "D:/NeuroInsight New/Colab_registration/reference_region_pilot_v1/SynthSeg_source/models/synthseg_1.0.h5": "REPLACE_WITH_VERIFIED_WEIGHT_SHA256"}
+  },
+  "dcm2niix": {"executable":"C:/PATH/TO/dcm2niix.exe","sha256":"REPLACE_WITH_VERIFIED_BINARY_SHA256"}
+}
