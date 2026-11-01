@@ -1,0 +1,9 @@
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {MemoryRouter} from 'react-router-dom';
+import {describe,it,expect,vi} from 'vitest';
+import Dashboard from '../pages/Dashboard';
+import Predict from '../pages/Predict';
+import FileDrop from '../components/FileDrop';
+import {ServiceProvider} from '../context';
+const shell=(node:React.ReactNode)=><MemoryRouter><ServiceProvider>{node}</ServiceProvider></MemoryRouter>;
+describe('user-facing states',()=>{it('shows an honest disconnected history empty state',()=>{render(shell(<Dashboard/>));expect(screen.getByRole('heading',{name:'Connect your research service'})).toBeInTheDocument();expect(screen.queryByText('CASE-001')).not.toBeInTheDocument();});it('prevents a missing imaging pair from reaching clinical entry',async()=>{render(shell(<Predict/>));fireEvent.change(screen.getByLabelText(/Study case reference/),{target:{value:'CASE-001'}});fireEvent.click(screen.getByRole('button',{name:/Clinical context/}));expect(await screen.findByRole('alert')).toHaveTextContent('Add the required paired volumes');});it('supports actual file removal and replacement controls',()=>{const change=vi.fn();render(<FileDrop label="MRI volume" description="Full 3D" mode="prepared" file={new File(['a'],'scan.npy')} onChange={change}/>);fireEvent.click(screen.getByRole('button',{name:'Remove MRI volume'}));expect(change).toHaveBeenCalledWith(null);expect(screen.getByRole('button',{name:'Replace'})).toBeInTheDocument();});it('rejects malformed dropped content with a readable error',async()=>{render(<FileDrop label="PET volume" description="Full 3D" mode="prepared" file={null} onChange={vi.fn()}/>);fireEvent.change(screen.getByLabelText('Choose PET volume'),{target:{files:[new File(['bad'],'bad.npy')]}});await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('Choose a full-volume .npy'));});});

@@ -1,0 +1,59 @@
+{
+  "status": "INDEPENDENT_COMPONENTS_VERIFIED_FULL_MULTIMODAL_INTEGRATION_BLOCKED_BY_MISSING_ASSETS",
+  "frontend": {
+    "stack": ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Lucide", "React Router", "React Hook Form", "Zod", "Recharts"],
+    "tests_passed": 9,
+    "production_build": "PASS",
+    "legacy_validation_tests": "PASS",
+    "results_chart_real_full_model_browser_data": "Not verified; genuine full model inputs/export unavailable"
+  },
+  "backend": {
+    "isolated_environment_installed": true,
+    "tensorflow": "2.21.0",
+    "keras": "3.13.2",
+    "numpy": "2.1.3",
+    "tests_passed": 7,
+    "real_integration_tests_skipped": 1,
+    "skip_reason": "Canonical export and authentic prepared reference MRI/PET are absent; no fixture substituted for integration",
+    "tested": ["Authentication", "Readiness failure", "Strict clinical/content validation", "Background status/result", "Idempotent retry", "Changed-payload conflict", "Success/failure upload cleanup", "Record ownership", "Interrupted-record recovery", "Retention", "Original NIfTI preparation function adapter"],
+    "controller_tests_use_synthetic_data_and_fixture_model": true,
+    "actual_server_started": true,
+    "browser_connected_to_real_API": true,
+    "live_service_correctly_reports_missing_model": true
+  },
+  "actual_model_checks": {
+    "local_keras_files_hashed": 38,
+    "canonical_ensemble_found": false,
+    "original_required_PET_member_found": false,
+    "MRI_member_loaded_and_shape_verified": true,
+    "clinical_member_loaded_and_shape_verified": true,
+    "actual_clinical_forward_reference_parity": true,
+    "full_multimodal_model_executed": false,
+    "test_partition_imaging_accessed": false,
+    "model_training_or_architecture_change": false
+  },
+  "scientific_contract": {
+    "raw_clinical_fields": 6,
+    "encoded_clinical_values": 15,
+    "seven_feature_prompt_discrepancy_resolved_from_code": true,
+    "original_tensor_source_sha256": "fa47a143306f74e8075416f55d316f8af1dcb0aae472c90bacc004aea81b20b0",
+    "NIfTI_adapter_matches_direct_original_function_on_synthetic_physical_inputs": true,
+    "real_upstream_NIfTI_reproduction_verified": false,
+    "new_raw_scan_registration_or_skull_stripping": false,
+    "new_case_explanation_generation": false
+  },
+  "browser_checks": {
+    "responsive_widths_px": [320, 375, 768, 1440],
+    "horizontal_document_overflow_after_fixes": false,
+    "landing_research_methodology_dashboard_settings_pages": "PASS",
+    "mobile_menu_navigation_and_close": "PASS",
+    "keyboard_skip_link_preserves_prediction_route": "PASS",
+    "synthetic_MRI_PET_file_selection_and_step_navigation": "PASS",
+    "disconnected_submission_blocked": "PASS",
+    "backend_readiness_connection": "PASS with real local not-ready API",
+    "browser_console_errors_in_checked_flows": 0,
+    "complete_actual_model_browser_prediction": "BLOCKED: authentic model/reference bundle needed"
+  },
+  "issues_fixed": ["SQLite insert placeholder count", "Failed/completed status exposed before input cleanup", "Skip link conflicting with hash routing", "Unnamed narrow-screen service link", "320px header overflow", "Small low-contrast helper text", "Review-record editing during active upload", "Status-call timeout lost when an abort signal was supplied"],
+  "next_required_action": "Run NeuroInsight_Export_WebAssets_DRIVE_CPU.ipynb in the existing Drive context, import the verified ZIP locally, then run the real model integration test and browser reference-case prediction."
+}

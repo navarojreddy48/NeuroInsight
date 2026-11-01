@@ -1,0 +1,48 @@
+{
+  "clinical_specification": "6 raw fields / 15 encoded, not 7",
+  "model_target_sha256": "6dbdfa82eba42eaf097acb4b4fc93228eb25bfb8cf3b8d3955b9b8445d71adfe",
+  "test_imaging_accessed": false,
+  "assets": {
+    "canonical_model": {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v2\\native_verification\\FIXED_PRIMARY_ENSEMBLE.keras",
+      "exists": false,
+      "sha256": null
+    },
+    "original_model_package": {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v2\\NeuroInsight_CombinedModel_XAI_v2_Package.zip",
+      "exists": true,
+      "sha256": "301cbd0d5f8d2121eba8b83432e7b573634ff4f47603b2316e1c9642fa94d623"
+    },
+    "clinical_encoder": {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v2\\LEGACY_CLINICAL_ENCODER.json",
+      "exists": true,
+      "sha256": "a3e064938b8a6a99fa23c5e334a6f5692ad1fa33260f4895e58f69703cf14fef"
+    },
+    "tensor_preparation": {
+      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\tensor541.py",
+      "exists": true,
+      "sha256": "fa47a143306f74e8075416f55d316f8af1dcb0aae472c90bacc004aea81b20b0"
+    },
+    "original_pet_member": {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\pet\\BEST_EPOCH_016.keras",
+      "exists": false,
+      "sha256": null
+    },
+    "reference_mri": {
+      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\outputs\\041_S_6786\\MRI_128x128x128x1.npy",
+      "exists": false,
+      "sha256": null
+    },
+    "reference_pet": {
+      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\outputs\\041_S_6786\\PET_128x128x128x1.npy",
+      "exists": false,
+      "sha256": null
+    }
+  },
+  "preprocessing": "Original make_tensors function; reviewed registered MRI / nominal8mm reference-ratio PET / brain mask / cerebellar ROI; no raw-scan shortcut",
+  "class_order": [
+    "CN",
+    "MCI",
+    "AD"
+  ]
+}

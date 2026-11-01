@@ -1,0 +1,200 @@
+{
+  "files_hashed": 38,
+  "matches": {
+    "ensemble": [],
+    "pet": []
+  },
+  "model_index": [
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_v1\\CLINICAL_LEGACY.keras",
+      "bytes": 270430,
+      "sha256": "14a8d8db9a288646ac4c0ac7229c4befcaceb35bb811e3f4fab1e5cd280f3635"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_v1\\EXPLORATORY_MRI_CLINICAL.keras",
+      "bytes": 58517663,
+      "sha256": "193c54ff38f8ce9c056910df9651a61e0d0d90635266b8000265b5708f155640"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_v1\\MRI_CV_SELECTED.keras",
+      "bytes": 58236992,
+      "sha256": "78a57868463ffe210c34f3617224f7c601bf30a7be473526e2278976f3a420c3"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v1\\CLINICAL_LEGACY.keras",
+      "bytes": 270430,
+      "sha256": "14a8d8db9a288646ac4c0ac7229c4befcaceb35bb811e3f4fab1e5cd280f3635"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v1\\MRI_CV_SELECTED.keras",
+      "bytes": 58236992,
+      "sha256": "78a57868463ffe210c34f3617224f7c601bf30a7be473526e2278976f3a420c3"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v2\\CLINICAL_LEGACY.keras",
+      "bytes": 270430,
+      "sha256": "14a8d8db9a288646ac4c0ac7229c4befcaceb35bb811e3f4fab1e5cd280f3635"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\best_models_late_fusion_xai_v2\\MRI_CV_SELECTED.keras",
+      "bytes": 58236992,
+      "sha256": "78a57868463ffe210c34f3617224f7c601bf30a7be473526e2278976f3a420c3"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_affine_tune_v1\\MEDICALNET_ENCODER.keras",
+      "bytes": 57617857,
+      "sha256": "8ee9c3bb976f703b20ec577e4e730582b0400b6e8d6bf67bfc54f3d0f40419c2"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_frozen_v1\\CLINICAL_NATIVE_REFERENCE.keras",
+      "bytes": 20886,
+      "sha256": "949ecf4916e3756691a34b2925d876282ddd3025bf4d3f2d98d72b96a44cc49a"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_frozen_v1\\MEDICALNET_ENCODER.keras",
+      "bytes": 57617857,
+      "sha256": "8ee9c3bb976f703b20ec577e4e730582b0400b6e8d6bf67bfc54f3d0f40419c2"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_joint_adapter_v1\\MEDICALNET_ENCODER.keras",
+      "bytes": 57617857,
+      "sha256": "8ee9c3bb976f703b20ec577e4e730582b0400b6e8d6bf67bfc54f3d0f40419c2"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\numerical_conditioning_v1\\mri_EXPLICIT_INIT.keras",
+      "bytes": 748032,
+      "sha256": "71ec2d623c0a9a882b9882353c46baf0656d2bdaac569edf121c823b307a6085"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\numerical_conditioning_v1\\mri_FULL128_EXPLICIT_INIT.keras",
+      "bytes": 58375087,
+      "sha256": "0bb4bf5500e3400e013fb0b320081fa193bbd958d0e0341551eaae2405a86074"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\numerical_conditioning_v1\\pet_EXPLICIT_INIT.keras",
+      "bytes": 761946,
+      "sha256": "575be0f47008d78e705a353f6c38ba5b47999ff92062fc424c50cd5ad5570ee1"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\numerical_conditioning_v1\\pet_FULL128_EXPLICIT_INIT.keras",
+      "bytes": 58389029,
+      "sha256": "76ea8453b922e09747dc382ed78beb964cb82c68a3aaeebc9ae483d96f00e515"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\final_ensemble_v1\\research_delivery_v1\\ENSEMBLE.keras",
+      "bytes": 6163576,
+      "sha256": "ed5d40986e0d6ca99c7bdc25fbc9c2944dcc234fd3f19a92ce6331277a8bf041"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\final_ensemble_v1\\verified_model\\ENSEMBLE.keras",
+      "bytes": 6163576,
+      "sha256": "ed5d40986e0d6ca99c7bdc25fbc9c2944dcc234fd3f19a92ce6331277a8bf041"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\clinical\\CV_SELECTED.keras",
+      "bytes": 20832,
+      "sha256": "cb830b6a305ff989850c5095b1e1027a1b0e17ef59717d75e52a4fd1451bf6cc"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\mri\\CV_SELECTED.keras",
+      "bytes": 58236992,
+      "sha256": "78a57868463ffe210c34f3617224f7c601bf30a7be473526e2278976f3a420c3"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\mri_clinical\\CV_SELECTED.keras",
+      "bytes": 57804064,
+      "sha256": "43a02c4e52db8c3c75364a097e6a40f54ad7af6df5f6ab2095dad74822cb63be"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\mri_pet\\CV_SELECTED.keras",
+      "bytes": 58835909,
+      "sha256": "b3ad05ecd397012aacbdc6835c2e90ee619a8210c14ae7dc80d36fc5da19088a"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\multimodal\\CV_SELECTED.keras",
+      "bytes": 57958082,
+      "sha256": "45f5a8f8a771a82557951c60955192af4bb8f5497f9183440060ae9869095d43"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\pet\\CV_SELECTED.keras",
+      "bytes": 58236992,
+      "sha256": "b3cc25683ecd6da42e58fcd24c1436f18c9981137f1e4e79ac6b71711dc34ccd"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\medicalnet_traincv_v1\\pet_clinical\\CV_SELECTED.keras",
+      "bytes": 57804064,
+      "sha256": "77514b539f203d423c846ebf3efe9bfab7b814a246cd6b31e68173be1403c2c5"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\prebuilt_clinical\\BEST_EPOCH_005.keras",
+      "bytes": 73037,
+      "sha256": "684112e6db819667586bbc588e8710a9e1d0149eafbdcaf110d82922fb3cba18"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\prebuilt_clinical\\LATEST_A.keras",
+      "bytes": 73037,
+      "sha256": "e6f7869c36d0aa9e1330ff856d10e2502680e20f5b61625f0dc866963f311700"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\prebuilt_clinical\\LATEST_B.keras",
+      "bytes": 73037,
+      "sha256": "e6f7869c36d0aa9e1330ff856d10e2502680e20f5b61625f0dc866963f311700"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\BEST_EPOCH_001.keras",
+      "bytes": 73037,
+      "sha256": "a89502f07e46aca6ee7126bd69aedf315ab4327c7a6b52bb37d41d0ac94e334c"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\BEST_EPOCH_002.keras",
+      "bytes": 73037,
+      "sha256": "eaa9120d5e800fcc282cd6bcc182eba434240e621c7d451c09498f7553ec0cee"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\BEST_EPOCH_003.keras",
+      "bytes": 73037,
+      "sha256": "ea30cadd9bead5e31f5ef8c3e1caea10752e53b99e397baa3f31bc1e3b341d68"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\BEST_EPOCH_004.keras",
+      "bytes": 73037,
+      "sha256": "e0c8660addbfcd005b828507d1c4284863751d435501f17964a80ba704cd28cf"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\BEST_EPOCH_005.keras",
+      "bytes": 73037,
+      "sha256": "684112e6db819667586bbc588e8710a9e1d0149eafbdcaf110d82922fb3cba18"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\LATEST_A.keras",
+      "bytes": 73037,
+      "sha256": "e6f7869c36d0aa9e1330ff856d10e2502680e20f5b61625f0dc866963f311700"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_compact3d_v1\\runs\\clinical\\LATEST_B.keras",
+      "bytes": 73037,
+      "sha256": "e6f7869c36d0aa9e1330ff856d10e2502680e20f5b61625f0dc866963f311700"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_mci_review_v1\\verified_model\\BEST_EPOCH_010.keras",
+      "bytes": 5684306,
+      "sha256": "d823a8261c67bf63cfa6920341dedcad96120c762f5d440081a7665aca0fad2d"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\redesign_mci_review_v1\\verified_model\\LOCAL_KERAS39_INFERENCE_ONLY.keras",
+      "bytes": 5099045,
+      "sha256": "0914061e79a0b88389f18f2e5a00fc709d60a865739f14383a1577e3b00f648e"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\sampling_stride_trial_v1\\completed_QC\\cee27347dc42\\stride16\\BEST_MODEL.keras",
+      "bytes": 2833172,
+      "sha256": "59843804fdad9aed2e28138dfff844a7296213044ffc4d411cb1d3851c26f953"
+    },
+    {
+      "path": "D:\\NeuroInsight New\\sampling_stride_trial_v1\\completed_QC\\cee27347dc42\\stride8\\BEST_MODEL.keras",
+      "bytes": 2833214,
+      "sha256": "ce5884738c9f8fd586b839f32302e8daf8d5c0c03f29b3073235d07276613bf1"
+    }
+  ],
+  "original_files_modified": false
+}

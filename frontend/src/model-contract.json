@@ -1,0 +1,82 @@
+{
+  "name": "NeuroInsight frozen multimodal ensemble",
+  "model_sha256": "6dbdfa82eba42eaf097acb4b4fc93228eb25bfb8cf3b8d3955b9b8445d71adfe",
+  "classes": [
+    "CN",
+    "MCI",
+    "AD"
+  ],
+  "shape": [
+    128,
+    128,
+    128,
+    1
+  ],
+  "dtype": "float32",
+  "raw_clinical_count": 6,
+  "encoded_clinical_count": 15,
+  "clinical_order": [
+    "age",
+    "sex",
+    "mmse",
+    "adas_cog13",
+    "cdr_global",
+    "apoe4"
+  ],
+  "continuous_encoder_order": [
+    "age",
+    "mmse",
+    "adas_cog13",
+    "cdr_global"
+  ],
+  "categories": {
+    "sex": [
+      "1.0",
+      "2.0"
+    ],
+    "apoe4": [
+      "0.0",
+      "1.0",
+      "2.0"
+    ]
+  },
+  "median": [
+    75.8948,
+    27.0,
+    16.670000076293945,
+    0.5
+  ],
+  "mean": [
+    75.76974854881267,
+    26.401055408970976,
+    19.195989416897454,
+    0.46174142480211083
+  ],
+  "std": [
+    7.770649150008269,
+    3.527142990068815,
+    12.180104745712946,
+    0.41792063056935874
+  ],
+  "weights": {
+    "mri": 0.1,
+    "pet": 0.2,
+    "clinical": 0.7
+  },
+  "parameter_count": 14787489,
+  "development": {
+    "n": 82,
+    "combined_accuracy": 0.8170731707317073,
+    "clinical_accuracy": 0.8658536585365854,
+    "independent": false
+  },
+  "missing_values": "Training-fitted medians, scaling and explicit missing/unknown flags; no user-facing defaults",
+  "pet": "Amyloid PET already smoothed to nominal8mm and reference-normalized before tensor preparation",
+  "explanations": "Unavailable for new cases; original reviewed maps are bound to their own model, input hashes and target",
+  "architecture": [
+    "MedicalNet 3D features + PCA32/logistic head",
+    "Compact 3D PET CNN",
+    "Legacy clinical MLP"
+  ],
+  "pipeline_id": "tensor541-fa47a143306f74e8"
+}

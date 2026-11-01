@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 from validation import MODEL_SHA,ENCODER_SHA,output_probabilities
 
@@ -17,6 +18,8 @@ class FrozenModel:
         if os.getenv('NEURO_ENABLE_PREPARED_INFERENCE')!='1':
             raise RuntimeError('New-case inference is disabled pending operator validation.')
         self.pipeline_id=os.environ['NEURO_APPROVED_PIPELINE_ID']
+        required=json.loads((Path(__file__).parent/'neuroinsight/contract.json').read_text())['pipeline_id']
+        if self.pipeline_id!=required:raise RuntimeError('Use the pinned original tensor preparation contract.')
         if len(self.pipeline_id)<8 or 'REPLACE' in self.pipeline_id:
             raise RuntimeError('Configure the reviewed preprocessing pipeline ID.')
         path=Path(os.environ['NEURO_MODEL_PATH'])
@@ -45,7 +48,11 @@ class FrozenModel:
         self.state=json.loads((package/'LEGACY_CLINICAL_ENCODER.json').read_text())
         self.model=keras.models.load_model(path,compile=False,safe_mode=True)
         self.model.trainable=False
+        self._inference_lock=threading.Lock()
         if self.model.count_params()!=14787489:raise RuntimeError('Unexpected model parameter count.')
+        inputs={v.name.split(':')[0]:tuple(v.shape) for v in self.model.inputs}
+        expected={'mri':(None,128,128,128,1),'pet':(None,128,128,128,1),'clinical':(None,15)}
+        if inputs!=expected or tuple(self.model.output_shape)!=(None,3):raise RuntimeError('Frozen model input/output signature mismatch.')
         self.np=np
         # Readiness requires actual frozen-case parity on this runtime, not merely a successful load.
         fixture=Path(os.environ['NEURO_REFERENCE_NPZ'])
@@ -67,4 +74,5 @@ class FrozenModel:
         encoded=self.encode(clinical,self.state)[None]
         if encoded.shape!=(1,15) or not self.np.isfinite(encoded).all():
             raise ValueError('Frozen clinical encoding failed.')
-        return output_probabilities(self.model({'mri':mri,'pet':pet,'clinical':encoded},training=False).numpy())
+        with self._inference_lock:
+            return output_probabilities(self.model({'mri':mri,'pet':pet,'clinical':encoded},training=False).numpy())

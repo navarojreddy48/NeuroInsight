@@ -1,1 +1,1 @@
-{"name":"neuroinsight-research-portal","private":true,"type":"module","scripts":{"test":"node test_frontend.mjs"}}
+{"name":"neuroinsight-research-portal","version":"2.0.0","private":true,"type":"module","scripts":{"dev":"npm --prefix frontend run dev","build":"npm --prefix frontend run build","test":"npm --prefix frontend test","test:legacy":"node test_frontend.mjs"}}

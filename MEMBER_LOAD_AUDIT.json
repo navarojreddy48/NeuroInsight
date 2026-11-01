@@ -1,0 +1,24 @@
+{
+  "tensorflow": "2.21.0",
+  "keras": "3.13.2",
+  "numpy": "2.1.3",
+  "scope": "Available MRI and clinical members only; no test imaging or model training",
+  "full_multimodal_inference": false,
+  "members": {
+    "mri": {
+      "loaded": true,
+      "sha256": "78a57868463ffe210c34f3617224f7c601bf30a7be473526e2278976f3a420c3",
+      "parameters": 14508867,
+      "input_shape": "(None, 128, 128, 128, 1)",
+      "output_shape": "(None, 3)"
+    },
+    "clinical": {
+      "loaded": true,
+      "sha256": "14a8d8db9a288646ac4c0ac7229c4befcaceb35bb811e3f4fab1e5cd280f3635",
+      "parameters": 55747,
+      "input_shape": "(None, 15)",
+      "output_shape": "(None, 3)",
+      "actual_forward_reference_parity": true
+    }
+  }
+}

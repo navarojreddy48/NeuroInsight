@@ -1,5 +1,5 @@
 {
-  "stage": "Research website and local-service integration scaffold",
+  "stage": "V2 React platform and background API implemented; real multimodal integration awaiting authentic assets",
   "audience": "Researchers and clinicians",
   "first_compute_target": "Local research workstation",
   "original_models_and_manifest_modified": false,
@@ -9,13 +9,13 @@
   "new_case_explanations_implemented": false,
   "public_patient_service_ready": false,
   "default_inference_enabled": false,
-  "local_runtime_found": {"tensorflow":"2.19.0","keras":"3.9.1","numpy":"2.4.6"},
+  "local_runtime_found": {"tensorflow":"2.21.0","keras":"3.13.2","numpy":"2.1.3","scope":"New isolated .venv; original global environment unchanged"},
   "required_isolated_runtime": {"tensorflow":"2.21.0","keras":"3.13.2","numpy":"2.1.3"},
   "local_frozen_ensemble_found_in_project_search": false,
   "Drive_search": "Connected NeuroInsight New folder found; model export and CombinedModel v2 ZIP not returned by targeted searches in this connection",
   "next_integration": [
     "Materialize the existing frozen ensemble, original package and prepared reference inputs locally",
-    "Create isolated audited runtime without changing current Python packages",
+    "Isolated audited runtime installed; MRI/clinical members load and actual clinical forward parity passed",
     "Build and pin reference fixture; pass actual model inference parity",
     "Review and identify the new-case preparation pipeline",
     "Run one reviewed prepared-case API request and QC the report before extending access"
