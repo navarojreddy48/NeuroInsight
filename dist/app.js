@@ -7,6 +7,7 @@ const names={CN:'Cognitively Normal',MCI:'Mild Cognitive Impairment',AD:'Alzheim
 function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;}
 function showPage(page){document.querySelectorAll('.page').forEach(e=>e.hidden=e.id!==`page-${page}`);document.querySelectorAll('.nav').forEach(e=>{e.classList.toggle('active',e.dataset.page===page);if(e.dataset.page===page)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');});$('breadcrumb').textContent={workspace:'New analysis',example:'Research result',model:'Model & evidence',connection:'Service connection'}[page];if(page==='example')renderResult(result??sample);$('main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showPage('workspace');});
 $('service-badge').addEventListener('click',()=>showPage('connection'));
 function clinical(){return Object.fromEntries(clinicalKeys.map(k=>[k,$(k).value===''?null:Number($(k).value)]));}
 function line(parent,label,value){const r=text('div','','review-line');r.append(text('span',label),text('strong',value));parent.append(r);}

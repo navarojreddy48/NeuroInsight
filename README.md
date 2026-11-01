@@ -41,7 +41,11 @@ Build the parity fixture with the existing prepared files (no model is run by th
 Set configuration in the current PowerShell session, using actual paths and the SHA printed above. Do not put real tokens in source control or send them in chat. `backend/.env.example` lists all variables; environment files are not automatically loaded.
 
 ```powershell
-$env:NEURO_SERVICE_TOKEN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$tokenBytes = New-Object byte[] 32
+$rng.GetBytes($tokenBytes)
+$env:NEURO_SERVICE_TOKEN = [Convert]::ToBase64String($tokenBytes)
+$rng.Dispose()
 $env:NEURO_MODEL_PATH = 'D:\NeuroInsight New\YOUR_MODEL_FOLDER\FIXED_PRIMARY_ENSEMBLE.keras'
 $env:NEURO_MODEL_PACKAGE = 'D:\NeuroInsight New\YOUR_EXTRACTED_ORIGINAL_PACKAGE'
 $env:NEURO_REFERENCE_NPZ = 'D:\NeuroInsight New\NeuroInsight_Web_Portal_v1\runtime\verified_reference.npz'
