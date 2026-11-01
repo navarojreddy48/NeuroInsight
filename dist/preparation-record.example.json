@@ -1,0 +1,10 @@
+{
+  "case_id": "RESEARCH-001",
+  "pipeline_id": "REPLACE_WITH_OPERATOR_APPROVED_PIPELINE_ID",
+  "reviewed": true,
+  "paired_subject": true,
+  "registration_passed": true,
+  "grid_mm": [2, 2, 2],
+  "mri_sha256": "REPLACE_WITH_SHA256_OF_PREPARED_MRI_NPY",
+  "pet_sha256": "REPLACE_WITH_SHA256_OF_PREPARED_PET_NPY"
+}

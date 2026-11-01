@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {readHeader,validateServiceUrl,checkClinical,validateResult} from './dist/validation.js';
+assert.equal(validateServiceUrl('http://127.0.0.1:8000'),'http://127.0.0.1:8000');
+assert.equal(validateServiceUrl('https://api.example.org/'),'https://api.example.org');
+for(const url of ['http://api.example.org','https://user:secret@api.example.org','https://api.example.org/v1','https://api.example.org/?token=a'])assert.throws(()=>validateServiceUrl(url));
+const c={age:70,sex:1,mmse:28,adas_cog13:null,cdr_global:.5,apoe4:0};assert.equal(checkClinical(c),true);assert.throws(()=>checkClinical({...c,mmse:31}));assert.throws(()=>checkClinical({...c,sex:3}));
+function fakeVolume(shape='(128, 128, 128, 1)',dtype='<f4'){let h=`{'descr': '${dtype}', 'fortran_order': False, 'shape': ${shape}, }`;h=h.padEnd(117,' ')+'\n';const b=Buffer.alloc(128);b.set([147,78,85,77,80,89,1,0]);b.writeUInt16LE(118,8);b.write(h,10);return {name:'mri.npy',size:128+128**3*4,slice:()=>new Blob([b])};}
+assert.equal(await readHeader(fakeVolume()),true);await assert.rejects(()=>readHeader(fakeVolume('(128, 128, 1)')));await assert.rejects(()=>readHeader(fakeVolume(undefined,'<f8')));await assert.rejects(()=>readHeader({...fakeVolume(),name:'mri.nii.gz'}));await assert.rejects(()=>readHeader({...fakeVolume(),size:1000000000}));
+const r={schema:'neuroinsight.research.v1',case_id:'CASE-001',research_only:true,model_sha256:'6dbdfa82eba42eaf097acb4b4fc93228eb25bfb8cf3b8d3955b9b8445d71adfe',predicted_class:'CN',probabilities:{CN:.6,MCI:.3,AD:.1},explanations:{status:'not_generated'}};assert.equal(validateResult(r,'CASE-001'),true);assert.throws(()=>validateResult({...r,case_id:'OTHER'},'CASE-001'));assert.throws(()=>validateResult({...r,predicted_class:'AD'},'CASE-001'));assert.throws(()=>validateResult({...r,probabilities:{CN:1.2,MCI:-.1,AD:-.1}},'CASE-001'));assert.throws(()=>validateResult({...r,explanations:{status:'cached'}},'CASE-001'));
+const app=readFileSync(new URL('dist/app.js',import.meta.url),'utf8');assert(!/localStorage|sessionStorage|innerHTML/.test(app));console.log('PASS: frontend volume, clinical, service URL and result identity checks; no persistent token storage or HTML injection sink.');

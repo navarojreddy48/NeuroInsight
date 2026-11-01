@@ -1,0 +1,1 @@
+{"name":"neuroinsight-research-portal","private":true,"type":"module","scripts":{"test":"node test_frontend.mjs"}}

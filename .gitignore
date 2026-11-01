@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.keras
+*.npy
+*.nii
+*.nii.gz
+*.zip
+*.tar.gz
+*.log
+.venv/
+runtime/
+QA_REPORT.json
