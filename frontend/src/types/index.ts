@@ -57,3 +57,4 @@ export interface ServiceConnection {
   token: string;
   health: ServiceHealth;
 }
+

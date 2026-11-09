@@ -1,4 +1,5 @@
 import {Activity} from 'lucide-react';
+import {Link} from 'react-router-dom';
 
 export default function Footer() {
   return (
@@ -10,7 +11,7 @@ export default function Footer() {
           
           {/* LEFT SECTION (5 COLS): BRAND & DESCRIPTION */}
           <div className="md:col-span-5 space-y-4">
-            <a href="#home" className="flex items-center gap-3">
+            <Link to="/" className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B2B55] to-[#06152F] border border-[#08D9F2]/40 flex items-center justify-center text-[#08D9F2]">
                 <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0-1.32 4.24 3 3 0 0 0 .34 5.58 2.5 2.5 0 0 0 2.96 3.08A2.5 2.5 0 0 0 12 19.5a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 12 4.5Z" />
@@ -25,7 +26,7 @@ export default function Footer() {
                   AI for Brain Health
                 </span>
               </div>
-            </a>
+            </Link>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm font-normal">
               An explainable multimodal AI system integrating 3D structural MRI, amyloid PET radiotracer distribution, and clinical data to study Alzheimer's disease classification.
@@ -39,10 +40,10 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm font-medium">
               <li>
-                <a href="#home" className="hover:text-[#08D9F2] transition-colors">Home</a>
+                <Link to="/" className="hover:text-[#08D9F2] transition-colors">Home</Link>
               </li>
               <li>
-                <a href="#about" className="hover:text-[#08D9F2] transition-colors">About</a>
+                <Link to="/about" className="hover:text-[#08D9F2] transition-colors">About</Link>
               </li>
               <li>
                 <a href="#features" className="hover:text-[#08D9F2] transition-colors">Features</a>
@@ -95,3 +96,4 @@ export default function Footer() {
     </footer>
   );
 }
+
