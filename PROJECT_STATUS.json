@@ -1,10 +1,10 @@
 {
-  "stage": "V3 raw static AV45 workflow implemented; actual end-to-end integration pending authentic model and external tool environments",
+  "stage": "V3 workstation validation completed for one prepared reference and one raw NIfTI pair",
   "audience": "Researchers and clinicians",
   "first_compute_target": "Local research workstation",
   "original_models_and_manifest_modified": false,
   "new_model_training": false,
-  "actual_frozen_model_executed_through_new_API": false,
+  "actual_frozen_model_executed_through_new_API": true,
   "raw_scan_preprocessing_implemented": true,
   "new_case_explanations_implemented": true,
   "public_patient_service_ready": false,
@@ -20,13 +20,13 @@
     "keras": "3.13.2",
     "numpy": "2.1.3"
   },
-  "local_frozen_ensemble_found_in_project_search": false,
+  "local_frozen_ensemble_found_in_project_search": true,
   "Drive_search": "Connected NeuroInsight New folder found; model export and CombinedModel v2 ZIP not returned by targeted searches in this connection",
   "next_integration": [
-    "Configure original SynthStrip and SynthSeg environments with pinned tools profile",
-    "Materialize canonical ensemble and prepared reference inputs; pass startup parity",
-    "Run one paired raw case and inspect registration, preparation, prediction and fresh EAI"
+    "Launch the loopback website and API with Start_Local.ps1 and connect using the operator token."
   ],
-  "actual_raw_end_to_end_verified": false,
-  "raw_scope": "3D T1 MRI and static attenuation-corrected AV45 PET; NIfTI or single-series DICOM ZIP; declared 6 or 8 mm resolution"
+  "actual_raw_end_to_end_verified": true,
+  "raw_scope": "3D T1 MRI and static attenuation-corrected AV45 PET; NIfTI or single-series DICOM ZIP; declared 6 or 8 mm resolution",
+  "local_raw_tools_configured": true,
+  "raw_validation_report": "runtime/real_raw_integration/RAW_VALIDATION_RESULT.json"
 }

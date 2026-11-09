@@ -29,7 +29,11 @@ class RawTools:
         entry=self.profile()[name]
         args=[v.format(**{k:str(x) for k,x in values.items()}) for v in entry['argv']]
         # Never pass user commands or shell syntax to a shell. Do not save tool stdout containing PHI.
-        try:subprocess.run(args,check=True,timeout=3600,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,shell=False)
+        child_env = os.environ.copy()
+        if name == 'synthseg' and os.name == 'nt':
+            # Keep the legacy CPU tool's efficient kernels separate from model parity settings.
+            child_env['TF_ENABLE_ONEDNN_OPTS'] = '1'
+        try:subprocess.run(args,check=True,timeout=3600,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,shell=False,env=child_env)
         except (subprocess.SubprocessError,OSError):raise RawHold(name+' failed or timed out; no prediction was produced.') from None
 
 class RawPipeline:
@@ -107,7 +111,10 @@ class RawPipeline:
         bm=sitk.GetArrayFromImage(mask)>0
         if bm.sum()<1000:raise RawHold('Brain mask is empty or too small.')
         stage('Generating cerebellar segmentation / reference ROI')
-        segpath=native/'segmentation.nii.gz';self.tools.run('synthseg',{'input':mri_path,'segmentation':segpath})
+        crop_path = native / 'segmentation_crop.nii.gz'
+        crop = self.module('crop').prepare_crop(mri_path, maskpath, crop_path, native / 'segmentation_crop.json')
+        segpath = native / 'segmentation.nii.gz'
+        self.tools.run('synthseg', {'input': crop_path, 'segmentation': segpath})
         seg=sitk.ReadImage(str(segpath),sitk.sitkUInt16)
         seg=sitk.Resample(seg,mri,sitk.Transform(3,sitk.sitkIdentity),sitk.sitkNearestNeighbor,0,sitk.sitkUInt16)
         labels=sitk.GetArrayFromImage(seg);roi_array=self.module('roi').make_roi(labels)
@@ -136,4 +143,4 @@ class RawPipeline:
         m,p,derived,metrics=self.module('tensor').make_tensors(*images,self.locks['policy'])
         analysis=sitk.GetArrayFromImage(derived['analysis_mask_grid2mm.nii.gz'])>0
         for name,array in [('mri.npy',m),('pet.npy',p),('analysis_mask.npy',analysis.astype(np.uint8))]:np.save(folder/name,array,allow_pickle=False)
-        return m[None],p[None],{'mode':'raw','automatic_checks_passed':True,'actual_visual_review_completed':False,'registration':{k:summary[k] for k in ['brain_inside_PET_FOV_fraction','independent_start_max_difference_mm','review_flags']},'metrics':metrics,'input_metadata':meta,'source_pins':self.locks['sources']}
+        return m[None],p[None],{'mode':'raw','automatic_checks_passed':True,'actual_visual_review_completed':False,'registration':{k:summary[k] for k in ['brain_inside_PET_FOV_fraction','independent_start_max_difference_mm','review_flags']},'metrics':metrics,'segmentation_crop':{k:crop[k] for k in ['margin_mm','original_size','crop_index','crop_size','mask_voxels_retained','mask_voxels_discarded']},'input_metadata':meta,'source_pins':self.locks['sources']}

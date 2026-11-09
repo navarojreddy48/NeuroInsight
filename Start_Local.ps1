@@ -13,6 +13,8 @@ if(Test-Path -LiteralPath $assetConfig){
 foreach($port in @($WebPort,$ApiPort)){if(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue){throw "Port $port is already in use. Stop the previous local service or choose another port."}}
 $runDirectory=Join-Path $projectRoot 'runtime'
 New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
+# Match the audited CPU reference before TensorFlow is imported.
+if(-not $env:TF_ENABLE_ONEDNN_OPTS){$env:TF_ENABLE_ONEDNN_OPTS='0'}
 $env:NEURO_ALLOWED_ORIGINS="http://127.0.0.1:$WebPort"
 $webProcess=Start-Process -FilePath $localPython -ArgumentList @('-m','http.server',"$WebPort",'--bind','127.0.0.1','--directory','dist') -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDirectory 'web.out.log') -RedirectStandardError (Join-Path $runDirectory 'web.err.log')
 try {

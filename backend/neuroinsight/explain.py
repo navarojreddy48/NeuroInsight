@@ -65,3 +65,44 @@ class ExplainEngine:
                 heat=np.take(maps[ref],center[axis],axis);msk=np.take(mask,center[axis],axis)
                 axes[row,axis].imshow(np.ma.masked_where(~msk,heat),origin='lower',cmap='coolwarm',alpha=.55,vmin=-limit,vmax=limit);axes[row,axis].axis('off');axes[row,axis].set_title(ref+' · tensor '+['z','y','x'][axis])
         fig.suptitle(mod.upper()+f' · current predicted class {target}\nThree-plane preview of a full 3D, 32 mm patch-response map');fig.tight_layout();fig.savefig(path,dpi=120);plt.close(fig)
+
+    def generate_gradcam(self,mri,pet,clinical,probabilities,target,out,stage,case_id='CASE',mask=None):
+        out.mkdir(exist_ok=True)
+        members=self.model.members()
+        xx={'mri':mri,'pet':pet}
+        weights={'mri':.1,'pet':.2,'clinical':.7}
+        encoded=self.model.encode(clinical,self.model.state)[None]
+        xai=self.module('clinical_xai')
+        package=Path(self.model.package)
+        vpath=package/'xai_visuals.py'
+        vspec=importlib.util.spec_from_file_location('web_xai_visuals',vpath)
+        xai_visuals=importlib.util.module_from_spec(vspec)
+        vspec.loader.exec_module(xai_visuals)
+        cams={}
+        for mod in ['mri','pet']:
+            stage(f'Computing {mod.upper()} 3D Grad-CAM')
+            inp_vol=xx[mod]
+            prefix,tail,shape=xai.make_probe(members[mod],mod,inp_vol)
+            cams[mod]=xai.gradcam(prefix,tail,inp_vol,target,weights[mod])
+            np.savez_compressed(out/f'{mod.upper()}_NATIVE_CAM.npz',signed=cams[mod]['signed'],positive=cams[mod]['positive'],normalized_positive=cams[mod]['normalized_positive'])
+        stage('Computing exact clinical grouped Shapley: 64 coalitions / 32 backgrounds')
+        bg=package/'BACKGROUND32.json'
+        manifest=json.loads((package/'XAI_PAYLOAD_SHA256.json').read_text())
+        if digest(package/'XAI_PAYLOAD_SHA256.json')!=self.locks['xai_manifest_sha256'] or digest(bg)!=self.locks['background_sha256']:
+            raise ValueError('Pinned clinical explanation source changed.')
+        background=json.loads(bg.read_text())
+        image_probs={'mri':self.model.member_probabilities('mri',mri),'pet':self.model.member_probabilities('pet',pet)}
+        with self.model._inference_lock:
+            clinical_result=xai.clinical_shapley(members['clinical'],encoded[0],background['encoded'],xai.groups(self.model.state),target,weights,image_probs)
+        (out/'CLINICAL_SHAPLEY.json').write_text(json.dumps(clinical_result,allow_nan=False))
+        stage('Rendering 3D Grad-CAM overlays and clinical Shapley chart')
+        pred_class=['CN','MCI','AD'][target]
+        target_prob=float(probabilities[pred_class])
+        if mask is None or not mask.any():
+            mask=(mri[0,...,0]!=0)|(pet[0,...,0]!=0)
+            if not mask.any():mask=np.ones((128,128,128),bool)
+        images={'mri':mri[0,...,0],'pet':pet[0,...,0]}
+        quality=xai_visuals.render(images,mask,cams,clinical_result,case_id,'research',pred_class,target_prob,out)
+        summary={'status':'generated_for_current_case','method':'3D Grad-CAM + Grouped Clinical Shapley','target_class_index':target,'predicted_class':pred_class,'model_sha256':self.model.model_sha,'image_stats':{m:{k:val for k,val in cams[m].items() if k not in ['signed','positive','normalized_positive']} for m in cams},'display_quality':quality,'clinical':clinical_result,'artifact_sha256':{p.name:digest(p) for p in out.iterdir() if p.name.endswith(('.npz','.png')) or p.name in ['CLINICAL_SHAPLEY.json','GRADCAM_RESULT.json']}}
+        (out/'GRADCAM_RESULT.json').write_text(json.dumps(summary,indent=2))
+        return summary

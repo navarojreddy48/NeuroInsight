@@ -1,0 +1,12 @@
+{
+  "status": "REAL_MODEL_API_ROUNDTRIP_PASSED",
+  "subject_id": "041_S_6786",
+  "job_id": "20cc0f12dd5c47da9e02551cf1604829",
+  "probabilities": {
+    "CN": 0.6410777568817139,
+    "MCI": 0.2953760325908661,
+    "AD": 0.06354619562625885
+  },
+  "mock_model": false,
+  "test_partition_accessed": false
+}

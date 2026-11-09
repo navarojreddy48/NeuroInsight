@@ -31,6 +31,10 @@
     "clinical_xai": {
       "path": "best_models_late_fusion_xai_v2/xai.py",
       "sha256": "5d507f29054b44199347f358034072dd8f5d59bdb31a68a34a47e14480b7131f"
+    },
+    "crop": {
+      "path": "Colab_registration/resolved94_to_ROI_v1/embedded/helpers/crop_helper.py",
+      "sha256": "ed3a02517894d879dbdf4c7b8c7047ecb9ed47cfc9a45777e0f7da868c7fa4a5"
     }
   },
   "policy": {

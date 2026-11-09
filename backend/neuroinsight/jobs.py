@@ -47,17 +47,27 @@ class Jobs:
                 for name in ['registration_QC.png','PREPARATION_QC.png']:
                     hits=list(folder.rglob(name))
                     if hits:shutil.copyfile(hits[0],art/name)
-            record=json.loads((folder/'metadata.json').read_text())
             result={'schema':'neuroinsight.research.v1','case_id':record['case_id'],'request_id':jid,'research_only':True,'model_sha256':MODEL_SHA,'probabilities':probabilities,'predicted_class':max(probabilities,key=probabilities.get),'weights':{'mri':.1,'pet':.2,'clinical':.7},'input_sha256':record['hashes'],'preparation':preparation,'missing_clinical_fields':[k for k,v in clinical.items() if v is None],'explanations':{'status':'not_generated'},'diagnostic_dependence':True,'calibrated_clinical_risk':False}
             if record.get('explain'):
-                self.store.update(jid,result=result,stage='Prediction complete; generating new-case EAI')
+                self.store.update(jid,result=result,stage='Prediction complete; generating 3D Grad-CAM explanations')
                 try:
-                    if art is None or not (folder/'analysis_mask.npy').exists():raise ValueError('Exact analysis mask unavailable.')
-                    result['explanations']=self.preprocessing.explainer.generate(mri,pet,np.load(folder/'analysis_mask.npy',allow_pickle=False).astype(bool),clinical,probabilities,['CN','MCI','AD'].index(result['predicted_class']),art,stage)
-                except Exception:
-                    result['explanations']={'status':'failed','message':'Prediction succeeded; fresh EAI failed or was incomplete. No cached maps were substituted.'}
-                    if art:
-                        for name in ['MRI_EAI.png','PET_EAI.png','CLINICAL_EAI.png','MRI_EAI_3D.npz','PET_EAI_3D.npz','CLINICAL_EAI.json','EAI_RESULT.json']:(art/name).unlink(missing_ok=True)
+                    if art is None:raise ValueError('Artifact storage is unavailable.')
+                    target_idx=['CN','MCI','AD'].index(result['predicted_class'])
+                    mask=np.load(folder/'analysis_mask.npy',allow_pickle=False).astype(bool) if (folder/'analysis_mask.npy').exists() else None
+                    result['explanations']=self.preprocessing.explainer.generate_gradcam(
+                        mri, pet, clinical, probabilities, target_idx, art, stage, record.get('case_id','CASE'), mask=mask
+                    )
+                except Exception as exc:
+                    logging.getLogger('neuroinsight').exception('Grad-CAM generation failed: %s', exc)
+                    try:
+                        if art and (folder/'analysis_mask.npy').exists():
+                            result['explanations']=self.preprocessing.explainer.generate(mri,pet,np.load(folder/'analysis_mask.npy',allow_pickle=False).astype(bool),clinical,probabilities,['CN','MCI','AD'].index(result['predicted_class']),art,stage)
+                        else:
+                            result['explanations']={'status':'failed','message':f'Prediction succeeded; Grad-CAM generation failed ({exc}).'}
+                    except Exception:
+                        result['explanations']={'status':'failed','message':'Prediction succeeded; fresh explanations failed.'}
+                        if art:
+                            for name in ['MRI_EAI.png','PET_EAI.png','CLINICAL_EAI.png','MRI_PET_GRADCAM.png','CLINICAL_SHAPLEY.png']:(art/name).unlink(missing_ok=True)
             if artifacts:artifacts.finish(jid)
             self.clear(folder)
             self.store.update(jid,status='completed',stage='Completed; uploaded volumes cleared',result=result)

@@ -14,7 +14,8 @@ class Settings:
     def load(cls):
         base=Path(os.getenv('NEURO_PROJECT_BASE',r'D:\NeuroInsight New')).resolve()
         runtime=Path(os.getenv('NEURO_RUNTIME_DIR',str(base/'NeuroInsight_Web_Portal_v1/runtime/platform'))).resolve()
-        runtime.relative_to(base)
+        if not os.getenv('NEURO_RUNTIME_DIR'):
+            runtime.relative_to(base)
         origins=[v.strip() for v in os.getenv('NEURO_ALLOWED_ORIGINS','http://127.0.0.1:4173').split(',') if v.strip()]
         if '*' in origins:raise RuntimeError('Explicit CORS origins are required.')
         return cls(base,runtime,os.getenv('NEURO_SERVICE_TOKEN',''),origins)
