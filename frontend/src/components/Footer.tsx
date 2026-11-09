@@ -63,8 +63,10 @@ export default function Footer() {
               Platform
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm font-medium">
-              <li className="text-slate-500">
-                <span>Dashboard</span> <span className="text-[10px] text-slate-600">(Protected)</span>
+              <li>
+                <Link to="/dashboard" className="text-slate-300 hover:text-[#08D9F2] transition-colors flex items-center gap-1.5">
+                  <span>Dashboard</span> <span className="text-[10px] text-emerald-400 font-semibold">(Live)</span>
+                </Link>
               </li>
               <li className="text-slate-500">
                 <span>Brain Analysis</span> <span className="text-[10px] text-slate-600">(Protected)</span>
