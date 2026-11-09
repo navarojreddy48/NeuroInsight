@@ -1,0 +1,75 @@
+import {ArrowRight, ChevronRight, Sparkles} from 'lucide-react';
+import BrainIllustration from './BrainIllustration';
+
+export default function HeroSection() {
+  return (
+    <section id="home" className="relative bg-[#06152F] pt-12 pb-24 lg:pt-16 lg:pb-32 px-6 lg:px-12 overflow-hidden">
+      
+      {/* Background Neural Grid and Subtle Lighting */}
+      <div className="absolute inset-0 bg-[radial-gradient(#0B2B55_1px,transparent_1px)] [background-size:24px_24px] opacity-35 pointer-events-none" />
+      <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-[#078BFF]/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-10 left-10 w-[450px] h-[450px] bg-[#08D9F2]/10 rounded-full blur-[90px] pointer-events-none" />
+
+      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
+        
+        {/* LEFT COLUMN: HERO CONTENT (7 COLS) */}
+        <div className="lg:col-span-7 space-y-6 text-left">
+          
+          {/* Small Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#08D9F2]/40 bg-[#0B2B55]/50 backdrop-blur-sm text-xs font-bold tracking-wider text-[#08D9F2] uppercase shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-[#08D9F2] animate-pulse" />
+            <span>AI-Powered Neuroscience Platform</span>
+          </div>
+
+          {/* Main Headline */}
+          <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-white tracking-tight leading-[1.12]">
+            Understanding the Brain Through{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#08D9F2] to-[#078BFF]">
+              Artificial Intelligence
+            </span>
+          </h1>
+
+          {/* Supporting Description */}
+          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl font-normal">
+            NeuroInsight combines advanced brain imaging, clinical information, and multimodal deep learning to explore Alzheimer's disease detection and explainable brain analysis.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            {/* Primary Button */}
+            <a
+              href="#about"
+              className="inline-flex items-center gap-2.5 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm sm:text-base px-8 py-4 rounded-xl shadow-xl shadow-[#08D9F2]/25 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
+            >
+              <span>Get Started</span>
+              <ArrowRight size={18} strokeWidth={2.5} />
+            </a>
+
+            {/* Secondary Button */}
+            <a
+              href="#features"
+              className="inline-flex items-center gap-2 bg-transparent hover:bg-[#0B2B55]/60 text-white font-semibold text-sm sm:text-base px-7 py-4 rounded-xl border border-slate-500 hover:border-[#08D9F2] backdrop-blur-sm transition-all duration-200"
+            >
+              <span>Explore Platform</span>
+              <ChevronRight size={18} className="text-[#08D9F2]" />
+            </a>
+          </div>
+
+          {/* Supporting Multimodal Line */}
+          <div className="pt-4 flex items-center gap-2 text-xs text-slate-400 font-medium">
+            <Sparkles size={14} className="text-[#08D9F2]" />
+            <span>Multimodal AI &nbsp;|&nbsp; Brain MRI &nbsp;|&nbsp; Amyloid PET &nbsp;|&nbsp; Explainable AI</span>
+          </div>
+
+        </div>
+
+        {/* RIGHT COLUMN: 3D REALISTIC BRAIN ILLUSTRATION (5 COLS) */}
+        <div className="lg:col-span-5 flex items-center justify-center">
+          <BrainIllustration />
+        </div>
+
+      </div>
+
+    </section>
+  );
+}
