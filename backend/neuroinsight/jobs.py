@@ -72,9 +72,10 @@ class Jobs:
             self.clear(folder)
             self.store.update(jid,status='completed',stage='Completed; uploaded volumes cleared',result=result)
         except Exception as exc:
+            import traceback
             from .raw_pipeline import RawHold
             message=str(exc) if isinstance(exc,RawHold) else 'Input preparation or inference failed. Ask the operator to check compatibility; no prediction was produced.'
-            logging.getLogger('neuroinsight').error('Prediction worker failed for job %s; no result returned.',jid)
+            logging.getLogger('neuroinsight').error('Prediction worker failed for job %s: %s\n%s', jid, exc, traceback.format_exc())
             self.clear(folder)
             self.store.update(jid,status='failed',stage=current_stage+' failed; uploaded volumes cleared',error=message)
         finally:

@@ -26,6 +26,7 @@ class RawTools:
         try:self.profile();return True
         except (OSError,ValueError,KeyError,TypeError):return False
     def run(self,name,values):
+        import logging
         entry=self.profile()[name]
         args=[v.format(**{k:str(x) for k,x in values.items()}) for v in entry['argv']]
         # Never pass user commands or shell syntax to a shell. Do not save tool stdout containing PHI.
@@ -33,8 +34,19 @@ class RawTools:
         if name == 'synthseg' and os.name == 'nt':
             # Keep the legacy CPU tool's efficient kernels separate from model parity settings.
             child_env['TF_ENABLE_ONEDNN_OPTS'] = '1'
-        try:subprocess.run(args,check=True,timeout=3600,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,shell=False,env=child_env)
-        except (subprocess.SubprocessError,OSError):raise RawHold(name+' failed or timed out; no prediction was produced.') from None
+        try:
+            proc = subprocess.run(args, capture_output=True, text=True, timeout=3600, shell=False, env=child_env)
+            if proc.returncode != 0:
+                logging.getLogger('neuroinsight').error(
+                    'Tool %s failed (exit %s):\nSTDOUT: %s\nSTDERR: %s',
+                    name, proc.returncode, (proc.stdout or '')[-3000:], (proc.stderr or '')[-3000:]
+                )
+                raise RawHold(name+' failed or timed out; no prediction was produced.')
+        except (subprocess.SubprocessError,OSError) as err:
+            if isinstance(err, RawHold):
+                raise
+            logging.getLogger('neuroinsight').error('Tool %s subprocess exception: %s', name, err)
+            raise RawHold(name+' failed or timed out; no prediction was produced.') from None
 
 class RawPipeline:
     def __init__(self,base,locks,tools):self.base=Path(base);self.locks=locks;self.tools=tools

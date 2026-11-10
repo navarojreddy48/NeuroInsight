@@ -91,3 +91,4 @@ def revoke_session(db: Session, token: str) -> bool:
     result = db.execute(stmt)
     db.commit()
     return result.rowcount > 0
+
