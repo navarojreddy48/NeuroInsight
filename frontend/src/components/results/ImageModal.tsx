@@ -6,7 +6,6 @@ interface ImageModalProps {
   title: string;
   subtitle?: string;
   imageUrl?: string;
-  svgContent?: React.ReactNode;
 }
 
 export default function ImageModal({
@@ -15,7 +14,6 @@ export default function ImageModal({
   title,
   subtitle,
   imageUrl,
-  svgContent,
 }: ImageModalProps) {
   if (!isOpen) return null;
 
@@ -65,8 +63,8 @@ export default function ImageModal({
               className="max-h-full max-w-full object-contain rounded-lg"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center max-w-md">
-              {svgContent}
+            <div className="text-center text-slate-400 text-xs py-12">
+              Imaging artifact preview unavailable
             </div>
           )}
         </div>

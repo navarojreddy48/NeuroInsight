@@ -189,6 +189,31 @@ export async function fetchArtifactBlobUrl(jobId: string, name: string): Promise
   }
 }
 
+export async function fetchSliceBlobUrl(
+  jobId: string,
+  modality: 'mri' | 'pet',
+  plane: 'axial' | 'coronal' | 'sagittal' = 'axial',
+  sliceIdx?: number
+): Promise<string | null> {
+  try {
+    const params = new URLSearchParams({plane});
+    if (sliceIdx !== undefined) {
+      params.append('slice_idx', String(sliceIdx));
+    }
+    const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/slice/${modality}?${params.toString()}`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
 export async function downloadPredictionReport(jobId: string, caseId?: string): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/report`, {
     headers: {

@@ -180,6 +180,7 @@ export default function Result() {
             {/* 3. Multimodal Imaging Analysis Section */}
             <MultimodalImagingSection
               result={job.result}
+              jobId={job.id}
               qcArtifactUrl={qcArtifactUrl}
             />
 

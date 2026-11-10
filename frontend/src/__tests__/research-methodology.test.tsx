@@ -102,12 +102,14 @@ describe('Research & Methodology Page Unit Tests', () => {
     expect(container.textContent).not.toContain('0.10 × P(MRI)');
   });
 
-  it('renders MultimodalFusionSection with equal distribution late fusion weights', () => {
-    render(<MultimodalFusionSection />);
+  it('renders MultimodalFusionSection with tri-branch decision synthesis and no artificial weights', () => {
+    const {container} = render(<MultimodalFusionSection />);
 
-    expect(screen.getByText('Equal Distribution: 33.3% / 33.3% / 33.3%')).toBeDefined();
-    expect(screen.getAllByText('33.3%').length).toBe(3);
+    expect(screen.getByText('Tri-Branch Decision Synthesis')).toBeDefined();
+    expect(screen.getByText(/Late Fusion: Probability-Level Decision Synthesis/i)).toBeDefined();
     expect(screen.getByText(/Why Late Fusion over Early/i)).toBeDefined();
+    expect(container.textContent).not.toContain('0.10 × P(MRI)');
+    expect(container.textContent).not.toContain('33.3% / 33.3% / 33.3%');
   });
 
   it('renders ClassificationOverview with CN, MCI, AD and regulatory disclaimer without performance figures', () => {

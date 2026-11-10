@@ -11,8 +11,8 @@ export default function ModelPerformanceCard() {
     },
     {
       label: 'Modality Fusion Strategy',
-      value: 'Equal-weight probability synthesis (33.3% MRI · 33.3% PET · 33.3% Clinical)',
-      badge: 'Equal ⅓',
+      value: 'Decoupled subnetwork probability synthesis across MRI, PET, and Clinical branches',
+      badge: 'Tri-Branch',
       color: 'border-cyan-200 bg-cyan-50/40',
     },
     {

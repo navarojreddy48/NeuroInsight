@@ -26,7 +26,7 @@ export default function CohortDistributionChart() {
     {
       step: '04',
       title: 'Consensus Synthesis & XAI',
-      desc: 'Equal-weight late probability consensus (⅓ each) paired with 3D Grad-CAM and Shapley feature attributions.',
+      desc: 'Late probability consensus across modalities paired with 3D Grad-CAM and Shapley feature attributions.',
       badge: 'Decision & XAI',
       color: 'border-emerald-200 bg-emerald-50/50 text-emerald-600',
     },

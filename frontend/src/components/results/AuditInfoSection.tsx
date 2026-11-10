@@ -69,7 +69,7 @@ export default function AuditInfoSection({
                 Late-Fusion 3D ResNet + Multimodal Ensemble
               </div>
               <div className="text-[11px] text-slate-500">
-                Weights: Equal distribution (33.3% MRI · 33.3% PET · 33.3% Clinical)
+                Ensemble: Decoupled subnetwork probability synthesis (MRI, PET, Clinical)
               </div>
             </div>
 

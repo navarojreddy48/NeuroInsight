@@ -47,6 +47,13 @@ def test_derived_artifacts_are_authenticated_and_bounded(client,config):
     assert {v['name'] for v in client.get(url,headers=HEADERS).json()['files']}=={'mri.npy','pet.npy'}
     assert client.get(url+'/mri.npy',headers=HEADERS).content==a
     assert client.get(url+'/metadata.json',headers=HEADERS).status_code==404
+    # Genuine slice endpoint verification
+    assert client.get(f'/api/predictions/{jid}/slice/mri').status_code==401
+    res_mri = client.get(f'/api/predictions/{jid}/slice/mri', headers=HEADERS)
+    assert res_mri.status_code==200 and res_mri.headers['content-type']=='image/png' and len(res_mri.content) > 100
+    res_pet = client.get(f'/api/predictions/{jid}/slice/pet?plane=coronal', headers=HEADERS)
+    assert res_pet.status_code==200 and res_pet.headers['content-type']=='image/png' and len(res_pet.content) > 100
+    assert client.get(f'/api/predictions/{jid}/slice/invalid', headers=HEADERS).status_code==404
 def test_fresh_eai_binds_target_and_produces_full_3d_arrays(config,monkeypatch):
     package=config.base/'best_models_late_fusion_xai_v2';monkeypatch.syspath_prepend(str(package))
     class Output:

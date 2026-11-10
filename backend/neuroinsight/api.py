@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI,File,Form,Header,HTTPException,Request,UploadFile,Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
@@ -21,7 +21,6 @@ from .schemas import Clinical,Preparation,RawMetadata
 from .raw_pipeline import RawPipeline,RawTools
 from .explain import ExplainEngine
 from .artifacts import Artifacts,ALLOWED
-from fastapi.responses import FileResponse
 from .settings import Settings
 from .database import get_db, check_db_connection, close_db_engine
 from .models import ResearchSubject, ClinicalMetadata, PredictionRecord, Job, AuditLog
@@ -385,6 +384,80 @@ def create_app(settings=None,model_factory=None):
         try:path=app.state.artifacts.verified(jid,name)
         except (OSError,ValueError,KeyError):raise HTTPException(409,'Artifact unavailable or failed its integrity check.') from None
         return FileResponse(path,filename=name,headers={'Cache-Control':'no-store'})
+    @app.get('/api/predictions/{jid}/slice/{modality}')
+    async def slice_view(jid: str, modality: str, request: Request, plane: str = 'axial', slice_idx: int | None = None):
+        get_row(jid, request)
+        modality = modality.lower().strip()
+        if modality not in ['mri', 'pet']:
+            raise HTTPException(404, 'Invalid modality. Choose mri or pet.')
+        filename = f'{modality}.npy'
+        folder = app.state.artifacts.folder(jid)
+        target = folder / filename
+        if not target.is_file():
+            raise HTTPException(404, f'{modality.upper()} volume artifact is unavailable for this prediction.')
+        try:
+            app.state.artifacts.verified(jid, filename)
+        except Exception:
+            raise HTTPException(409, 'Volume artifact integrity check failed.')
+        import numpy as np
+        import io
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        try:
+            vol = np.load(target, allow_pickle=False)
+            if vol.ndim == 4:
+                vol = vol[..., 0]
+            if vol.ndim != 3:
+                raise ValueError('Volume is not 3D.')
+            plane_map = {'axial': 0, 'coronal': 1, 'sagittal': 2}
+            axis = plane_map.get(plane.lower().strip(), 0)
+            mask_path = folder / 'analysis_mask.npy'
+            mask = None
+            if mask_path.is_file():
+                try:
+                    mask = np.load(mask_path, allow_pickle=False).astype(bool)
+                except Exception:
+                    mask = None
+            if slice_idx is None:
+                if mask is not None and mask.any():
+                    coords = np.argwhere(mask)
+                    slice_idx = int(np.median(coords[:, axis]))
+                else:
+                    slice_idx = vol.shape[axis] // 2
+            slice_idx = max(0, min(slice_idx, vol.shape[axis] - 1))
+            slice_2d = np.take(vol, slice_idx, axis=axis).T
+            mask_2d = np.take(mask, slice_idx, axis=axis).T if mask is not None else None
+            fig, ax = plt.subplots(figsize=(4.5, 4.5), facecolor='black')
+            ax.set_facecolor('black')
+            if modality == 'mri':
+                valid = slice_2d[mask_2d] if mask_2d is not None and mask_2d.any() else slice_2d
+                lo, hi = np.percentile(valid, [1, 99]) if len(valid) > 0 else (float(slice_2d.min()), float(slice_2d.max()))
+                if hi <= lo:
+                    hi = lo + 1e-5
+                norm = np.clip((slice_2d - lo) / (hi - lo), 0, 1)
+                if mask_2d is not None:
+                    norm = np.where(mask_2d, norm, 0)
+                ax.imshow(norm, cmap='gray', origin='lower')
+            else:
+                valid = slice_2d[mask_2d] if mask_2d is not None and mask_2d.any() else slice_2d
+                lo = 0.0
+                hi = float(np.percentile(valid[valid > 0], 98)) if (valid > 0).any() else 2.5
+                if hi <= lo:
+                    hi = 2.5
+                norm = np.clip(slice_2d / hi, 0, 1)
+                if mask_2d is not None:
+                    norm = np.where(mask_2d, norm, 0)
+                ax.imshow(norm, cmap='turbo', origin='lower', vmin=0, vmax=1)
+            ax.axis('off')
+            fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+            buf = io.BytesIO()
+            fig.savefig(buf, format='png', facecolor='black', dpi=110, pad_inches=0)
+            plt.close(fig)
+            buf.seek(0)
+            return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+        except Exception as e:
+            raise HTTPException(500, f'Failed to render genuine {modality.upper()} slice: {e}')
     @app.get('/api/preparation-template')
     async def template():
         return {'case_id':'RESEARCH-001','pipeline_id':locks['pipeline_id'],'reviewed':True,'paired_subject':True,'registration_passed':True,'grid_mm':[2,2,2],'mri_sha256':'REPLACE_WITH_PREPARED_MRI_SHA256','pet_sha256':'REPLACE_WITH_PREPARED_PET_SHA256'}
