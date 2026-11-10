@@ -125,3 +125,4 @@ export default function ProbabilityDistributionCard({
     </div>
   );
 }
+

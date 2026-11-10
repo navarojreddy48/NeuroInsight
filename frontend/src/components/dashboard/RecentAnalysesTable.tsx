@@ -116,13 +116,13 @@ export default function RecentAnalysesTable() {
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
 
-          <button
-            onClick={() => {}}
+          <Link
+            to="/history"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#078BFF] hover:text-[#066fd1] px-3.5 py-1.5 rounded-xl border border-[#DFE9F5] hover:bg-[#F3F7FD] transition-colors"
           >
             <span>View All History</span>
             <ArrowRight size={13} />
-          </button>
+          </Link>
         </div>
       </div>
 

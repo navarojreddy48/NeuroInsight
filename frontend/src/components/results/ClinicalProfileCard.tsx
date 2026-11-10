@@ -130,3 +130,4 @@ export default function ClinicalProfileCard({result}: ClinicalProfileCardProps) 
     </div>
   );
 }
+

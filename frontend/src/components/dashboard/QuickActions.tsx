@@ -16,7 +16,7 @@ export default function QuickActions() {
       title: 'View Analysis History',
       description: 'Explore previously completed prediction jobs.',
       icon: History,
-      path: '/dashboard',
+      path: '/history',
       color: '#08D9F2',
       iconBg: 'bg-cyan-100 text-[#08D9F2]',
       borderHover: 'hover:border-[#08D9F2]/50',

@@ -111,3 +111,4 @@ export default function ResultHeader({job, onPrint, onDownloadReport}: ResultHea
     </div>
   );
 }
+

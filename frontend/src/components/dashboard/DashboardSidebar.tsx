@@ -27,6 +27,7 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
 
   const isPredictActive = location.pathname === '/predict' || location.pathname === '/analysis';
   const isDashboardActive = location.pathname === '/dashboard';
+  const isHistoryActive = location.pathname === '/history';
 
   const navigationItems: NavItem[] = [
     {
@@ -43,9 +44,9 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
     },
     {
       name: 'Analysis History',
-      path: '/dashboard',
+      path: '/history',
       icon: History,
-      active: false,
+      active: isHistoryActive,
     },
     {
       name: 'Data Management',
