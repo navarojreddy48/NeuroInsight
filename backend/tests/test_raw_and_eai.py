@@ -117,3 +117,55 @@ def test_raw_orchestration_reuses_original_smoothing_and_tensor_math(config):
     assert upstream['additional_gaussian_fwhm_mm']==pytest.approx(np.sqrt(28))
     assert upstream['reference_ratio_mean_check']==pytest.approx(1.,abs=1e-6)
     assert metrics['actual_visual_review_completed'] is False
+
+def test_gradcam_overlay_rendering_and_alignment(client, config):
+    from PIL import Image
+    a, b = arrays()
+    jid = send(client, a, b).json()['id']
+    assert wait(client, jid)['status'] == 'completed'
+    folder = config.runtime / 'artifacts' / jid
+    folder.mkdir(parents=True, exist_ok=True)
+
+    # Create mask with brain sphere
+    z, y, x = np.mgrid[:128, :128, :128]
+    mask = ((x - 64)**2 + (y - 64)**2 + (z - 64)**2 < 30**2).astype(np.uint8)
+    np.save(folder / 'analysis_mask.npy', mask)
+
+    # Save MRI CAM with positive peak inside mask
+    mri_cam = np.zeros((16, 16, 16), np.float32)
+    mri_cam[7:9, 7:9, 7:9] = 0.05
+    np.savez_compressed(folder / 'MRI_NATIVE_CAM.npz', signed=mri_cam, positive=mri_cam, normalized_positive=mri_cam / 0.05)
+
+    # Save PET CAM with signed attribution inside mask
+    pet_cam = np.zeros((8, 8, 8), np.float32)
+    pet_cam[3:5, 3:5, 3:5] = -0.01
+    np.savez_compressed(folder / 'PET_NATIVE_CAM.npz', signed=pet_cam, positive=np.zeros_like(pet_cam), normalized_positive=np.zeros_like(pet_cam))
+
+    # Update FINISHED.json so verified() succeeds
+    client.app.state.artifacts.finish(jid)
+
+    # Test MRI Grad-CAM endpoint
+    res_mri = client.get(f'/api/predictions/{jid}/gradcam/mri', headers=HEADERS)
+    assert res_mri.status_code == 200
+    assert res_mri.headers['content-type'] == 'image/png'
+    img_mri = Image.open(io.BytesIO(res_mri.content))
+    arr_mri = np.array(img_mri)
+    diff_mri = np.abs(arr_mri[:,:,0].astype(int) - arr_mri[:,:,1].astype(int)) + np.abs(arr_mri[:,:,1].astype(int) - arr_mri[:,:,2].astype(int))
+    assert np.count_nonzero(diff_mri > 20) > 1000
+
+    # Test PET Grad-CAM endpoint
+    res_pet = client.get(f'/api/predictions/{jid}/gradcam/pet', headers=HEADERS)
+    assert res_pet.status_code == 200
+    assert res_pet.headers['content-type'] == 'image/png'
+    img_pet = Image.open(io.BytesIO(res_pet.content))
+    arr_pet = np.array(img_pet)
+    diff_pet = np.abs(arr_pet[:,:,0].astype(int) - arr_pet[:,:,1].astype(int)) + np.abs(arr_pet[:,:,1].astype(int) - arr_pet[:,:,2].astype(int))
+    assert np.count_nonzero(diff_pet > 20) > 1000
+
+    # Test Dual Grad-CAM endpoint
+    res_dual = client.get(f'/api/predictions/{jid}/gradcam/dual', headers=HEADERS)
+    assert res_dual.status_code == 200
+    assert res_dual.headers['content-type'] == 'image/png'
+    img_dual = Image.open(io.BytesIO(res_dual.content))
+    assert img_dual.size[0] > 1000 and img_dual.size[1] > 600
+

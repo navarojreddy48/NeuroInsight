@@ -1,5 +1,5 @@
 import {useState, useEffect} from 'react';
-import {Brain, ZoomIn, Sparkles, Info, ImageOff, Loader2, Activity, Layers} from 'lucide-react';
+import {Brain, ZoomIn, Info, ImageOff, Loader2, Activity, Layers} from 'lucide-react';
 import ImageModal from './ImageModal';
 import {fetchGradCamBlobUrl} from '../../services/api';
 import type {TargetClass, ExplanationData} from '../../types';
@@ -101,11 +101,8 @@ export default function GradCamSection({
       ? (blobUrls.mri ?? mriEaiArtifactUrl ?? null)
       : (blobUrls.pet ?? petEaiArtifactUrl ?? null);
 
-  const classDescriptions: Record<TargetClass, string> = {
-    CN: 'Cortical gradients indicate uniform parenchymal preservation without localized signal dropout in temporal or hippocampal formations.',
-    MCI: 'Localized gradient concentration identified in the medial temporal lobe, hippocampus, and posterior precuneus, signifying early neurostructural vulnerability.',
-    AD: 'Prominent 3D gradient activations localized in bilateral temporoparietal cortices and precuneus, aligning with characteristic Alzheimer neurodegenerative and amyloid deposition patterns.',
-  };
+  const attributionNote =
+    `3D Grad-CAM visualizes spatial voxel regions where deep convolutional representations provided positive gradient sensitivity for target class ${predictedClass}. Intensities reflect relative neural network response within the intracranial brain mask, representing mathematical feature saliency rather than histological proof of disease pathology or biological causation.`;
 
   const getModalMeta = () => {
     if (activeTab === 'dual') {
@@ -288,14 +285,14 @@ export default function GradCamSection({
               </div>
             </div>
 
-            {/* Anatomical Region Interpretation */}
+            {/* Model Attribution Interpretation */}
             <div className="bg-[#071A36] p-3.5 rounded-xl border border-[#0B2B55] text-xs text-slate-300 space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-white">
-                <Sparkles size={13} className="text-[#08D9F2]" />
-                <span>Regional Neuroanatomical Significance</span>
+                <Info size={13} className="text-[#08D9F2]" />
+                <span>Model Gradient Attribution &amp; Diagnostic Scope</span>
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                {classDescriptions[predictedClass]}
+                {attributionNote}
               </p>
             </div>
 

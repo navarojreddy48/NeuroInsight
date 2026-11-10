@@ -467,110 +467,189 @@ def create_app(settings=None,model_factory=None):
             raise HTTPException(404, 'Invalid modality. Choose dual, mri, or pet.')
         folder = app.state.artifacts.folder(jid)
 
-        if modality == 'dual':
-            filename = 'MRI_PET_GRADCAM.png'
-            target = folder / filename
-            if not target.is_file():
-                raise HTTPException(404, 'Dual Grad-CAM artifact is unavailable for this prediction.')
-            try:
-                app.state.artifacts.verified(jid, filename)
-            except Exception:
-                raise HTTPException(409, 'Dual Grad-CAM artifact integrity check failed.')
-            return FileResponse(target, filename=filename, headers={'Cache-Control': 'no-store'})
-
-        # Modality is 'mri' or 'pet'
-        cam_file = f'{modality.upper()}_NATIVE_CAM.npz'
-        vol_file = f'{modality}.npy'
-        target_cam = folder / cam_file
-        target_vol = folder / vol_file
-
         import io
         import numpy as np
-
-        if not target_cam.is_file() or not target_vol.is_file():
-            # If native CAM is absent, attempt to extract modality row from verified MRI_PET_GRADCAM.png
-            combined_target = folder / 'MRI_PET_GRADCAM.png'
-            if combined_target.is_file():
-                try:
-                    app.state.artifacts.verified(jid, 'MRI_PET_GRADCAM.png')
-                    from PIL import Image
-                    combined_img = Image.open(combined_target)
-                    w, h = combined_img.size
-                    crop_box = (0, 60, w, int(h * 0.53)) if modality == 'mri' else (0, int(h * 0.53), w, h)
-                    cropped = combined_img.crop(crop_box)
-                    buf = io.BytesIO()
-                    cropped.save(buf, format='PNG')
-                    buf.seek(0)
-                    return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
-                except Exception:
-                    pass
-            raise HTTPException(404, f'{modality.upper()} Grad-CAM artifact is unavailable for this prediction.')
-
-        try:
-            app.state.artifacts.verified(jid, cam_file)
-            app.state.artifacts.verified(jid, vol_file)
-        except Exception:
-            raise HTTPException(409, f'{modality.upper()} Grad-CAM artifact integrity check failed.')
-
         from scipy.ndimage import zoom
         import matplotlib
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
 
-        try:
-            vol = np.load(target_vol, allow_pickle=False)
+        pred_class = row.get('predicted_class') or (row.get('result', {}) or {}).get('predicted_class', 'CN')
+
+        # Load mask if present
+        mask_path = folder / 'analysis_mask.npy'
+        mask = None
+        if mask_path.is_file():
+            try:
+                mask = np.load(mask_path, allow_pickle=False).astype(bool)
+            except Exception:
+                mask = None
+
+        def load_modality_data(mod: str):
+            c_file = f'{mod.upper()}_NATIVE_CAM.npz'
+            v_file = f'{mod}.npy'
+            t_cam = folder / c_file
+            t_vol = folder / v_file
+            if not t_cam.is_file() or not t_vol.is_file():
+                return None, None
+            try:
+                app.state.artifacts.verified(jid, c_file)
+                app.state.artifacts.verified(jid, v_file)
+            except Exception:
+                raise HTTPException(409, f'{mod.upper()} Grad-CAM artifact integrity check failed.')
+
+            vol = np.load(t_vol, allow_pickle=False)
             if vol.ndim == 4:
                 vol = vol[..., 0]
-            cam_data = np.load(target_cam, allow_pickle=False)
-            cam = cam_data['normalized_positive']
+            cam_data = np.load(t_cam, allow_pickle=False)
+            return vol, cam_data
 
-            mask_path = folder / 'analysis_mask.npy'
-            mask = None
-            if mask_path.is_file():
-                try:
-                    mask = np.load(mask_path, allow_pickle=False).astype(bool)
-                except Exception:
-                    mask = None
-            if mask is None or not mask.any():
-                mask = (vol != 0)
-                if not mask.any():
-                    mask = np.ones((128, 128, 128), bool)
+        def process_cam_overlay(vol, cam_data, m_mask, is_mri: bool):
+            if m_mask is None or not m_mask.any():
+                m_mask = (vol != 0)
+                if not m_mask.any():
+                    m_mask = np.ones(vol.shape, bool)
 
-            heat = zoom(cam, np.array(vol.shape) / np.array(cam.shape), order=1, mode='nearest', grid_mode=True)
-            lo, hi = np.percentile(vol[mask], [1, 99])
+            # Window anatomical volume to [0, 1] within mask
+            valid_voxels = vol[m_mask]
+            lo, hi = np.percentile(valid_voxels, [1, 99]) if len(valid_voxels) > 0 else (0.0, 1.0)
             if hi <= lo:
                 hi = lo + 1e-5
             base = np.clip((vol - lo) / (hi - lo), 0, 1)
-            base = np.where(mask, base, 0)
+            base = np.where(m_mask, base, 0.0)
 
-            coords = np.argwhere(mask)
-            planes = ['Axial', 'Coronal', 'Sagittal']
+            raw_pos = cam_data.get('positive', None)
+            raw_signed = cam_data.get('signed', None)
 
-            fig, axes = plt.subplots(1, 3, figsize=(11, 4.0), facecolor='#06152F')
+            if is_mri:
+                # MRI: Resample positive CAM and normalize within intracranial mask
+                cam_arr = raw_pos if raw_pos is not None else np.maximum(raw_signed, 0)
+                zoom_factors = np.array(vol.shape) / np.array(cam_arr.shape)
+                cam_up = zoom(cam_arr, zoom_factors, order=1, mode='nearest', grid_mode=True)
+                cam_brain = np.where(m_mask, cam_up, 0.0)
+                peak = float(cam_brain.max())
+                norm_cam = (cam_brain / peak) if peak > 1e-9 else np.zeros_like(cam_brain)
+            else:
+                # PET: Inspect positive vs signed attribution
+                pos_arr = raw_pos if raw_pos is not None else np.maximum(raw_signed, 0)
+                zoom_factors = np.array(vol.shape) / np.array(pos_arr.shape)
+                pos_up = zoom(pos_arr, zoom_factors, order=1, mode='nearest', grid_mode=True)
+                pos_brain = np.where(m_mask, pos_up, 0.0)
+
+                # Check if positive CAM has genuine brain attribution (> 1e-6)
+                if float(pos_brain.max()) > 1e-6:
+                    norm_cam = pos_brain / float(pos_brain.max())
+                elif raw_signed is not None:
+                    # When class gradients oppose target class, signed attribution is negative inside brain
+                    signed_up = zoom(raw_signed, zoom_factors, order=1, mode='nearest', grid_mode=True)
+                    signed_brain = np.where(m_mask, np.abs(signed_up), 0.0)
+                    s_peak = float(signed_brain.max())
+                    norm_cam = (signed_brain / s_peak) if s_peak > 1e-9 else np.zeros_like(signed_brain)
+                else:
+                    norm_cam = np.zeros_like(pos_brain)
+
+            return base, norm_cam, m_mask
+
+        planes = ['Axial', 'Coronal', 'Sagittal']
+
+        try:
+            if modality in ['mri', 'pet']:
+                vol, cam_data = load_modality_data(modality)
+                if vol is None:
+                    raise HTTPException(404, f'{modality.upper()} Grad-CAM artifact is unavailable for this prediction.')
+
+                base, norm_cam, active_mask = process_cam_overlay(vol, cam_data, mask, is_mri=(modality == 'mri'))
+                coords = np.argwhere(active_mask)
+                center_slices = [round(float(np.quantile(coords[:, a], 0.5))) for a in range(3)]
+
+                fig, axes = plt.subplots(1, 3, figsize=(11.5, 4.2), facecolor='#06152F')
+                for axis in range(3):
+                    idx = center_slices[axis]
+                    grey = np.take(base, idx, axis).T
+                    h = np.take(norm_cam, idx, axis).T
+                    rgb = np.repeat(grey[..., None], 3, axis=-1)
+                    colors = plt.get_cmap('turbo')(h)[..., :3]
+                    alpha = np.where(h > 0.05, 0.18 + 0.47 * (h - 0.05) / 0.95, 0.0)[..., None]
+                    blended = np.clip(rgb * (1 - alpha) + colors * alpha, 0, 1)
+
+                    ax = axes[axis]
+                    ax.set_facecolor('#06152F')
+                    ax.imshow(blended, origin='lower')
+                    ax.axis('off')
+                    ax.set_title(f'{modality.upper()} · {planes[axis]} (Slice {idx})', color='white', fontsize=11, fontweight='bold', pad=8)
+
+                mod_title = 'T1 Structural MRI' if modality == 'mri' else '18F-AV45 Amyloid PET'
+                fig.suptitle(f'{mod_title} · 3D Grad-CAM Attribution Map (Target: {pred_class})', color='#08D9F2', fontsize=12, fontweight='bold', y=0.98)
+                fig.tight_layout(rect=(0, 0, 1, 0.92))
+
+                buf = io.BytesIO()
+                fig.savefig(buf, format='png', dpi=120, facecolor='#06152F')
+                plt.close(fig)
+                buf.seek(0)
+                return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+
+            # Modality is 'dual'
+            mri_vol, mri_cam = load_modality_data('mri')
+            pet_vol, pet_cam = load_modality_data('pet')
+
+            if mri_vol is None or pet_vol is None:
+                # Fall back to existing verified MRI_PET_GRADCAM.png if available
+                target = folder / 'MRI_PET_GRADCAM.png'
+                if target.is_file():
+                    try:
+                        app.state.artifacts.verified(jid, 'MRI_PET_GRADCAM.png')
+                        return FileResponse(target, filename='MRI_PET_GRADCAM.png', headers={'Cache-Control': 'no-store'})
+                    except Exception:
+                        pass
+                raise HTTPException(404, 'Dual Grad-CAM artifact is unavailable for this prediction.')
+
+            mri_base, mri_norm, active_mask = process_cam_overlay(mri_vol, mri_cam, mask, is_mri=True)
+            pet_base, pet_norm, _ = process_cam_overlay(pet_vol, pet_cam, active_mask, is_mri=False)
+
+            coords = np.argwhere(active_mask)
+            center_slices = [round(float(np.quantile(coords[:, a], 0.5))) for a in range(3)]
+
+            fig, axes = plt.subplots(2, 3, figsize=(11.5, 6.8), facecolor='#06152F')
             for axis in range(3):
-                idx = round(float(np.quantile(coords[:, axis], 0.5)))
-                grey = np.take(base, idx, axis).T
-                h = np.take(heat, idx, axis).T
-                rgb = np.repeat(grey[..., None], 3, axis=-1)
-                colors = plt.get_cmap('turbo')(h)[..., :3]
-                alpha = 0.55 * h[..., None]
-                rgb = rgb * (1 - alpha) + colors * alpha
-                ax = axes[axis]
-                ax.set_facecolor('#06152F')
-                ax.imshow(np.clip(rgb, 0, 1), origin='lower')
-                ax.axis('off')
-                ax.set_title(f'{modality.upper()} · {planes[axis]} (Slice {idx})', color='white', fontsize=11, fontweight='bold', pad=8)
+                idx = center_slices[axis]
+                # Row 0: MRI
+                grey_m = np.take(mri_base, idx, axis).T
+                h_m = np.take(mri_norm, idx, axis).T
+                rgb_m = np.repeat(grey_m[..., None], 3, axis=-1)
+                col_m = plt.get_cmap('turbo')(h_m)[..., :3]
+                alpha_m = np.where(h_m > 0.05, 0.18 + 0.47 * (h_m - 0.05) / 0.95, 0.0)[..., None]
+                blended_m = np.clip(rgb_m * (1 - alpha_m) + col_m * alpha_m, 0, 1)
 
-            pred_class = row.get('predicted_class') or (row.get('result', {}) or {}).get('predicted_class', 'Target')
-            mod_title = 'T1 Structural MRI' if modality == 'mri' else '18F-AV45 Amyloid PET'
-            fig.suptitle(f'{mod_title} · 3D Grad-CAM Activation Map (Target: {pred_class})', color='#08D9F2', fontsize=12, fontweight='bold', y=0.98)
-            fig.tight_layout(rect=(0, 0, 1, 0.92))
+                ax_m = axes[0, axis]
+                ax_m.set_facecolor('#06152F')
+                ax_m.imshow(blended_m, origin='lower')
+                ax_m.axis('off')
+                ax_m.set_title(f'MRI (T1) · {planes[axis]} (Slice {idx})', color='white', fontsize=10, fontweight='bold', pad=6)
+
+                # Row 1: PET
+                grey_p = np.take(pet_base, idx, axis).T
+                h_p = np.take(pet_norm, idx, axis).T
+                rgb_p = np.repeat(grey_p[..., None], 3, axis=-1)
+                col_p = plt.get_cmap('turbo')(h_p)[..., :3]
+                alpha_p = np.where(h_p > 0.05, 0.18 + 0.47 * (h_p - 0.05) / 0.95, 0.0)[..., None]
+                blended_p = np.clip(rgb_p * (1 - alpha_p) + col_p * alpha_p, 0, 1)
+
+                ax_p = axes[1, axis]
+                ax_p.set_facecolor('#06152F')
+                ax_p.imshow(blended_p, origin='lower')
+                ax_p.axis('off')
+                ax_p.set_title(f'PET (18F-AV45) · {planes[axis]} (Slice {idx})', color='white', fontsize=10, fontweight='bold', pad=6)
+
+            fig.suptitle(f'Dual-Modality 3D Grad-CAM Activation Projections · Target: {pred_class}', color='#08D9F2', fontsize=12, fontweight='bold', y=0.98)
+            fig.tight_layout(rect=(0, 0, 1, 0.94))
 
             buf = io.BytesIO()
             fig.savefig(buf, format='png', dpi=120, facecolor='#06152F')
             plt.close(fig)
             buf.seek(0)
             return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+        except HTTPException:
+            raise
         except Exception as e:
             raise HTTPException(500, f'Failed to render genuine {modality.upper()} Grad-CAM: {e}')
     @app.get('/api/preparation-template')
