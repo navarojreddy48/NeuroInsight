@@ -121,7 +121,7 @@ export default function ClinicalProfileCard({result}: ClinicalProfileCardProps) 
 
       <div className="pt-2 text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-100">
         <span className="flex items-center gap-1.5">
-          <CheckCircle2 size={13} className="text-emerald-500" /> Clinical feature calibration verified against 300-subject ADNI cohort.
+          <CheckCircle2 size={13} className="text-emerald-500" /> Clinical feature calibration verified against standardized reference parameters.
         </span>
         <span className="font-mono text-slate-400 text-[10px]">
           Missing values imputed via training medians

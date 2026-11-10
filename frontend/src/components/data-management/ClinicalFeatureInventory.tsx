@@ -26,15 +26,6 @@ export default function ClinicalFeatureInventory({features}: ClinicalFeatureInve
       missing_handling: 'Explicit null; encoded with missingness indicator',
     },
     {
-      name: 'Education',
-      field: 'education',
-      type: 'Continuous',
-      range: 'Years of formal education',
-      encoding: 'Standardized feature scale',
-      description: 'Total completed years of formal educational attainment.',
-      missing_handling: 'Explicit null; standardized with demographic profile',
-    },
-    {
       name: 'MMSE',
       field: 'mmse',
       type: 'Continuous / Score',

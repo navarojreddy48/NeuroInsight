@@ -39,7 +39,7 @@ export default function HistoryDistribution({jobs}: HistoryDistributionProps) {
         {/* Distinct Cohort Disclaimer Badge */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 font-medium">
           <Info size={12} className="text-[#078BFF] shrink-0" />
-          <span>Local store metrics (distinct from 300-subject balanced training cohort)</span>
+          <span>Local store metrics from completed analyses</span>
         </div>
       </div>
 

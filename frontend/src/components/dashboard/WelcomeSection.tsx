@@ -19,7 +19,7 @@ export default function WelcomeSection() {
           Clinical Research Dashboard
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 max-w-2xl font-normal leading-relaxed">
-          Monitor multimodal brain imaging research, prediction activity, and AI model performance from one unified workspace.
+          Monitor multimodal brain imaging research, prediction activity, and AI inference specifications from one unified workspace.
         </p>
       </div>
 
@@ -31,10 +31,10 @@ export default function WelcomeSection() {
           <span>{currentDate}</span>
         </div>
 
-        {/* Research Cohort Status Badge */}
+        {/* Research Pipeline Status Badge */}
         <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#071A36] text-white border border-[#0B2B55] shadow-xs text-xs font-bold">
           <Database size={14} className="text-[#08D9F2]" />
-          <span>300 Subjects · Research Cohort</span>
+          <span>Multimodal Pipeline Active</span>
         </div>
       </div>
     </div>

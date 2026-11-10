@@ -35,7 +35,7 @@ export default function TechnologySection() {
     {
       title: 'Clinical Data Integration',
       subtitle: 'Demographics & Cognitive Scores',
-      description: 'Integrate age, sex, education, MMSE, ADAS-Cog, CDR, and APOE4 information.',
+      description: 'Integrate age, sex, MMSE, ADAS-Cog, CDR Global, and APOE4 information.',
       icon: ClipboardCheck,
       color: '#10B981',
       bgColor: 'bg-emerald-100 text-[#10B981]',

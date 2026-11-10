@@ -1,28 +1,25 @@
-import {Users, Layers, Activity, AlertCircle} from 'lucide-react';
+import {Brain, Layers, Activity, Boxes, AlertCircle} from 'lucide-react';
 
 export default function ResearchCohortSection() {
-  const cohortBreakdown = [
+  const diagnosticSpectrum = [
     {
       group: 'CN (Cognitively Normal)',
-      count: 100,
-      percentage: '33.3%',
+      stage: 'Normal Control Baseline',
       color: '#078BFF',
-      desc: 'Healthy control subjects with verified normal cognitive baseline scores.'
+      desc: 'Normal cognitive function, intact hippocampal volume on T1 MRI, and negative cortical amyloid radiotracer retention.',
     },
     {
       group: 'MCI (Mild Cognitive Impairment)',
-      count: 100,
-      percentage: '33.3%',
+      stage: 'Prodromal Continuum',
       color: '#08D9F2',
-      desc: 'Subjects meeting consensus criteria for prodromal amnestic impairment.'
+      desc: 'Measurable memory deficit with preserved functional independence, localized medial temporal atrophy, and intermediate amyloid burden.',
     },
     {
       group: "AD (Alzheimer's Disease)",
-      count: 100,
-      percentage: '33.3%',
+      stage: 'Clinical Dementia',
       color: '#8B5CF6',
-      desc: 'Subjects diagnosed with mild-to-moderate clinical Alzheimer’s dementia.'
-    }
+      desc: 'Significant multi-domain cognitive decline, pronounced temporoparietal cortical atrophy, and elevated neocortical amyloid deposition.',
+    },
   ];
 
   return (
@@ -32,36 +29,36 @@ export default function ResearchCohortSection() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#078BFF]/10 border border-[#078BFF]/20 text-xs font-bold text-[#078BFF] uppercase tracking-wider">
-            Dataset Characterization
+            Diagnostic Classification Framework
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#10264A] tracking-tight">
-            Our Research Cohort
+            Diagnostic Classification Continuum
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            A balanced research dataset curated for training and benchmarking multimodal deep learning models across uniform diagnostic strata.
+            A trilateral classification framework designed to differentiate cross-domain neuroimaging and clinical patterns across the Alzheimer’s disease trajectory.
           </p>
         </div>
 
-        {/* 4 SUMMARY STATISTIC CARDS */}
+        {/* 4 SUMMARY ARCHITECTURE CARDS */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           
           <div className="p-6 rounded-3xl bg-[#F3F8FF] border border-blue-100 flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center shrink-0">
-              <Users size={28} strokeWidth={2.2} />
+              <Brain size={28} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-black text-[#10264A]">300</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Subjects</div>
+              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">128³</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Structural MRI Grid</div>
             </div>
           </div>
 
           <div className="p-6 rounded-3xl bg-[#F3F8FF] border border-blue-100 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-cyan-100 text-[#08D9F2] flex items-center justify-center shrink-0">
               <Layers size={28} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-black text-[#10264A]">300</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">T1 MRI Scans</div>
+              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">18F-AV45</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Amyloid PET Tracer</div>
             </div>
           </div>
 
@@ -70,18 +67,18 @@ export default function ResearchCohortSection() {
               <Activity size={28} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-black text-[#10264A]">300</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">18F-AV45 PET Scans</div>
+              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">15-D</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Clinical Vector</div>
             </div>
           </div>
 
           <div className="p-6 rounded-3xl bg-[#F3F8FF] border border-blue-100 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-cyan-100 text-[#08D9F2] flex items-center justify-center shrink-0">
-              <div className="text-xl font-black text-[#08D9F2]">1:1:1</div>
+            <div className="w-14 h-14 rounded-2xl bg-[#078BFF]/15 text-[#078BFF] flex items-center justify-center shrink-0">
+              <Boxes size={28} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-black text-[#10264A]">100 ea.</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Uniform Classes</div>
+              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">3 Classes</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Softmax Spectrum</div>
             </div>
           </div>
 
@@ -91,48 +88,48 @@ export default function ResearchCohortSection() {
         <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-lg font-bold text-[#10264A]">Diagnostic Stratification Balance</h3>
-              <p className="text-xs text-slate-500">Each cohort stratum is strictly balanced to mitigate algorithmic class imbalance bias.</p>
+              <h3 className="text-lg font-bold text-[#10264A]">Trilateral Spectrum Representation</h3>
+              <p className="text-xs text-slate-500">Each diagnostic stratum captures distinct biological and psychometric disease manifestations.</p>
             </div>
-            <span className="text-xs font-mono font-bold text-slate-500 px-3 py-1 bg-white rounded-lg border border-slate-200 shrink-0">
-              N = 300 Total Cohort
+            <span className="text-xs font-mono font-bold text-[#078BFF] px-3 py-1 bg-white rounded-lg border border-slate-200 shrink-0">
+              Trilateral Softmax Architecture
             </span>
           </div>
 
           {/* Segmented Progress Bar */}
           <div className="h-4 rounded-full overflow-hidden flex bg-slate-200">
-            <div className="h-full bg-[#078BFF] w-1/3" title="CN: 100 subjects (33.3%)" />
-            <div className="h-full bg-[#08D9F2] w-1/3" title="MCI: 100 subjects (33.3%)" />
-            <div className="h-full bg-[#8B5CF6] w-1/3" title="AD: 100 subjects (33.3%)" />
+            <div className="h-full bg-[#078BFF] w-1/3" title="CN: Baseline Control" />
+            <div className="h-full bg-[#08D9F2] w-1/3" title="MCI: Prodromal Continuum" />
+            <div className="h-full bg-[#8B5CF6] w-1/3" title="AD: Clinical Dementia" />
           </div>
 
-          {/* 3 Detail Cards for Each 100-subject group */}
+          {/* 3 Detail Cards for Each group */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            {cohortBreakdown.map((item) => (
+            {diagnosticSpectrum.map((item) => (
               <div key={item.group} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full" style={{backgroundColor: item.color}} />
                     <span className="text-sm font-bold text-[#10264A]">{item.group.split(' ')[0]}</span>
                   </div>
-                  <span className="text-sm font-extrabold text-[#10264A]">
-                    {item.count} <span className="text-xs text-slate-400 font-normal">({item.percentage})</span>
+                  <span className="text-xs font-bold text-slate-500">
+                    {item.stage}
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-slate-500">{item.group}</div>
-                <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                <div className="text-xs font-semibold text-slate-600">{item.group}</div>
+                <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* EXPLICIT RESEARCH COHORT DISCLAIMER BANNER */}
+        {/* EXPLICIT RESEARCH DISCLAIMER BANNER */}
         <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-4">
           <AlertCircle size={22} className="text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="text-sm font-bold">Research Cohort Dataset Specification Note</h4>
+            <h4 className="text-sm font-bold">Investigational Decision-Support Disclaimer</h4>
             <p className="text-xs text-amber-800 leading-relaxed">
-              These figures describe the fixed research cohort dataset (300 subjects: 100 CN, 100 MCI, 100 AD; 300 T1 MRI scans, and 300 18F-AV45 PET scans) utilized for computational model training, cross-validation, and interpretability research. They represent the experimental cohort sample size and do not denote clinical prediction accuracy claims, diagnostic guarantees, or prospective patient counts.
+              NeuroInsight is an experimental deep learning research framework developed for academic analysis and multimodal explainability investigation. Predictions represent probabilistic subnetwork consensus and do not constitute an autonomous medical device or clinical diagnostic finding.
             </p>
           </div>
         </div>
@@ -141,4 +138,3 @@ export default function ResearchCohortSection() {
     </section>
   );
 }
-

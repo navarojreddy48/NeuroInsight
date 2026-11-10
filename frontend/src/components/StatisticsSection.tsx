@@ -1,24 +1,24 @@
-import {Users, Scan, Layers3, Boxes} from 'lucide-react';
+import {Layers, Scan, Cpu, Boxes} from 'lucide-react';
 
 export default function StatisticsSection() {
   const stats = [
     {
-      value: '300',
-      label: 'Total Subjects',
-      sublabel: 'Balanced Research Cohort',
-      icon: Users,
+      value: '3',
+      label: 'Integrated Modalities',
+      sublabel: 'T1 MRI · AV45 PET · Clinical',
+      icon: Layers,
     },
     {
-      value: '300',
-      label: 'T1 MRI Scans',
-      sublabel: 'Structural 3D Volumes',
+      value: '128³',
+      label: 'Isotropic Voxel Grid',
+      sublabel: '2.0mm Resampled Space',
       icon: Scan,
     },
     {
-      value: '300',
-      label: '18F-AV45 PET Scans',
-      sublabel: 'Reference-Normalized',
-      icon: Layers3,
+      value: '14.8M',
+      label: 'Model Parameters',
+      sublabel: 'Audited Frozen Checkpoint',
+      icon: Cpu,
     },
     {
       value: '3',

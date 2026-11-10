@@ -25,7 +25,7 @@ export default function PlatformOverview() {
       description: 'Combine demographic, cognitive, and genetic information to support multimodal analysis.',
       details: [
         'Standardized cognitive batteries (MMSE & ADAS-Cog)',
-        'Clinical Dementia Rating (CDR sum of boxes)',
+        'Clinical Dementia Rating (CDR Global staging)',
         'APOE-ε4 allelic risk quantification & age factors'
       ],
       icon: Database,

@@ -4,10 +4,9 @@ export default function MultimodalOverview() {
   const clinicalFeatures = [
     'Age',
     'Sex',
-    'Education',
     'MMSE',
-    'ADAS-Cog',
-    'CDR-SB',
+    'ADAS-Cog13',
+    'CDR Global',
     'APOE4',
   ];
 
@@ -45,7 +44,7 @@ export default function MultimodalOverview() {
               </span>
             </div>
             <h4 className="text-base font-bold text-[#142B4E]">T1-weighted MRI</h4>
-            <div className="text-xs font-semibold text-[#078BFF] mt-0.5">300 Scans Evaluated</div>
+            <div className="text-xs font-semibold text-[#078BFF] mt-0.5">Structural Volumetric Modality</div>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
               High-resolution 3D volumetric scans mapping hippocampal preservation, ventricular dilation, and cortical thinning.
             </p>
@@ -67,7 +66,7 @@ export default function MultimodalOverview() {
               </span>
             </div>
             <h4 className="text-base font-bold text-[#142B4E]">18F-AV45 Amyloid PET</h4>
-            <div className="text-xs font-semibold text-[#8B5CF6] mt-0.5">300 Scans Evaluated</div>
+            <div className="text-xs font-semibold text-[#8B5CF6] mt-0.5">Molecular Tracer Kinetics</div>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
               Radiotracer concentration distribution capturing cortical amyloid plaque burden across precuneus and frontal lobes.
             </p>
@@ -89,7 +88,7 @@ export default function MultimodalOverview() {
               </span>
             </div>
             <h4 className="text-base font-bold text-[#142B4E]">Clinical Information</h4>
-            <div className="text-xs font-semibold text-[#06B6D4] mt-0.5">7 Validated Biomarkers</div>
+            <div className="text-xs font-semibold text-[#06B6D4] mt-0.5">6 Validated Variables</div>
             <div className="pt-2 flex flex-wrap gap-1.5">
               {clinicalFeatures.map((feat) => (
                 <span

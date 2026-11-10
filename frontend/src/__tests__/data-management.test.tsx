@@ -148,7 +148,7 @@ describe('Data Management & Privacy Page Unit Tests', () => {
     });
   });
 
-  it('renders all four Dataset Overview cards distinguishing expected vs actual PostgreSQL counts', () => {
+  it('renders all four Dataset Overview cards displaying PostgreSQL counts', () => {
     render(<DatasetOverviewCards overview={mockOverview} loading={false} />);
 
     expect(screen.getAllByText('Research Subjects')[0]).toBeDefined();
@@ -156,23 +156,22 @@ describe('Data Management & Privacy Page Unit Tests', () => {
     expect(screen.getAllByText('18F-AV45 PET Records')[0]).toBeDefined();
     expect(screen.getAllByText('Clinical Records')[0]).toBeDefined();
 
-    // Check truthful telemetry alert
-    expect(screen.getByText(/Truthful Telemetry:/i)).toBeDefined();
-    expect(screen.getAllByText(/Expected Cohort Targets/i)[0]).toBeDefined();
-    expect(screen.getAllByText(/Actual PostgreSQL Records/i)[0]).toBeDefined();
+    // Check relational telemetry alert
+    expect(screen.getByText(/Relational Telemetry:/i)).toBeDefined();
+    expect(screen.getAllByText(/Registered Subject Cases/i)[0]).toBeDefined();
   });
 
-  it('renders Cohort Composition reference distribution chart with 100 CN, 100 MCI, 100 AD and empty DB note', () => {
+  it('renders Cohort Composition reference distribution chart without unsupported population claims', () => {
     render(<CohortCompositionChart actualSubjectsCount={0} />);
 
     expect(
-      screen.getByText('Finalized Research Cohort — Reference Distribution')
+      screen.getByText('Diagnostic Classification Schema — Reference Architecture')
     ).toBeDefined();
     expect(screen.getByText('Cognitively Normal')).toBeDefined();
     expect(screen.getByText('Mild Cognitive Impairment')).toBeDefined();
     expect(screen.getByText("Alzheimer's Disease")).toBeDefined();
-    expect(screen.getByText(/N = 300 Balanced Cohort/i)).toBeDefined();
-    expect(screen.getByText(/starts completely fresh and empty/i)).toBeDefined();
+    expect(screen.getByText('Tri-Class Schema')).toBeDefined();
+    expect(screen.getByText(/Database Storage Architecture/i)).toBeDefined();
   });
 
   it('renders PostgreSQL Database Status card with engine and revision information', () => {
@@ -206,17 +205,17 @@ describe('Data Management & Privacy Page Unit Tests', () => {
     expect(screen.getByText(/No random or manufactured completeness percentages/i)).toBeDefined();
   });
 
-  it('renders Clinical Feature Inventory listing all 7 features accurately', () => {
+  it('renders Clinical Feature Inventory listing the 6 backend features accurately', () => {
     render(<ClinicalFeatureInventory />);
 
     expect(screen.getByText('Clinical Feature Inventory & Schema')).toBeDefined();
     expect(screen.getByText('Age')).toBeDefined();
     expect(screen.getByText('Sex')).toBeDefined();
-    expect(screen.getByText('Education')).toBeDefined();
     expect(screen.getByText('MMSE')).toBeDefined();
     expect(screen.getByText('ADAS-Cog13')).toBeDefined();
     expect(screen.getByText('CDR Global')).toBeDefined();
     expect(screen.getByText('APOE4')).toBeDefined();
+    expect(screen.queryByText('Education')).toBeNull();
     expect(screen.getByText(/Individual patient scores and raw values are never returned/i)).toBeDefined();
   });
 

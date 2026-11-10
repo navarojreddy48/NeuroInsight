@@ -1,42 +1,42 @@
-import {Users, Scan, Layers, Network} from 'lucide-react';
+import {Layers, Scan, Activity, Network} from 'lucide-react';
 
 export default function StatisticsCards() {
   const cards = [
     {
-      title: 'Total Research Subjects',
-      value: '300',
-      subtitle: 'Balanced Research Cohort',
-      icon: Users,
+      title: 'Multimodal Analysis',
+      value: '3 Modalities',
+      subtitle: 'MRI · PET · Clinical Ingestion',
+      icon: Layers,
       color: '#078BFF',
       iconBg: 'bg-[#078BFF]/10 text-[#078BFF]',
-      badge: 'N = 300',
+      badge: 'Integrated',
     },
     {
-      title: 'T1 MRI Scans',
-      value: '300',
-      subtitle: 'Structural Brain Imaging',
+      title: 'MRI Morphometry',
+      value: '128³ Voxels',
+      subtitle: '2.0mm Isotropic Resampling',
       icon: Scan,
       color: '#078BFF',
       iconBg: 'bg-[#078BFF]/10 text-[#078BFF]',
-      badge: 'Volumetric',
+      badge: 'Structural',
     },
     {
-      title: '18F-AV45 PET Scans',
-      value: '300',
-      subtitle: 'Amyloid Imaging',
-      icon: Layers,
+      title: 'PET Tracer Kinetics',
+      value: '18F-AV45',
+      subtitle: 'Cerebellar SUVR Normalized',
+      icon: Activity,
       color: '#8B5CF6',
       iconBg: 'bg-purple-100 text-[#8B5CF6]',
-      badge: 'Tracer SUVR',
+      badge: 'Molecular',
     },
     {
-      title: 'Prediction Classes',
-      value: '3',
-      subtitle: 'CN · MCI · AD',
+      title: 'Classification Target',
+      value: '3 Classes',
+      subtitle: 'CN · MCI · AD Consensus',
       icon: Network,
       color: '#08D9F2',
       iconBg: 'bg-cyan-100 text-[#08D9F2]',
-      badge: 'Tri-Class',
+      badge: 'Softmax',
     },
   ];
 
@@ -59,7 +59,7 @@ export default function StatisticsCards() {
             </div>
 
             <div className="space-y-1">
-              <div className="text-3xl font-extrabold text-[#142B4E] tracking-tight">
+              <div className="text-2xl lg:text-3xl font-extrabold text-[#142B4E] tracking-tight">
                 {card.value}
               </div>
               <div className="text-xs font-bold text-[#142B4E]">
@@ -75,4 +75,3 @@ export default function StatisticsCards() {
     </div>
   );
 }
-

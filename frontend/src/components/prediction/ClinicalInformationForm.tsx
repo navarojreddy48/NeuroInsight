@@ -40,7 +40,7 @@ export default function ClinicalInformationForm({
             </h3>
           </div>
           <p className="text-xs text-slate-500">
-            Provide subject details to enhance prediction accuracy.
+            Provide subject details to integrate cognitive and demographic variables into multimodal inference.
           </p>
         </div>
 

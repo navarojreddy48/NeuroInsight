@@ -28,7 +28,7 @@ export default function DatasetIntegrityCard({
     {
       name: 'Missing Clinical Records Handling',
       status: checks?.missing_clinical_records?.status ?? 'Not yet verified',
-      details: checks?.missing_clinical_records?.details ?? 'Handled per case via strict 7-field schema with explicit nulls',
+      details: checks?.missing_clinical_records?.details ?? 'Handled per case via strict 6-field schema with explicit nulls',
     },
     {
       name: 'Duplicate Records Verification',
@@ -43,7 +43,7 @@ export default function DatasetIntegrityCard({
     {
       name: 'Storage File Existence',
       status: checks?.file_existence?.status ?? 'Not yet verified',
-      details: checks?.file_existence?.details ?? 'Full 300-case volume files not mounted in local runtime',
+      details: checks?.file_existence?.details ?? 'External volume repository files not mounted in local runtime',
     },
   ];
 

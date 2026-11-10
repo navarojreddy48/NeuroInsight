@@ -59,8 +59,8 @@ export default function MultimodalAvailability({overview}: MultimodalAvailabilit
 
           <div className="space-y-2 text-xs pt-1 border-t border-slate-100">
             <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-500">Expected Cohort Scans:</span>
-              <span className="font-bold text-slate-800">{mri?.expected ?? 300} Scans</span>
+              <span className="text-slate-500">Voxel Grid Resolution:</span>
+              <span className="font-bold text-slate-800">128³ @ 2.0mm Isotropic</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-50">
               <span className="text-slate-500">Verified Files in Local Mount:</span>
@@ -98,8 +98,8 @@ export default function MultimodalAvailability({overview}: MultimodalAvailabilit
 
           <div className="space-y-2 text-xs pt-1 border-t border-slate-100">
             <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-500">Expected Cohort Scans:</span>
-              <span className="font-bold text-slate-800">{pet?.expected ?? 300} Scans</span>
+              <span className="text-slate-500">Radiotracer Specification:</span>
+              <span className="font-bold text-slate-800">18F-AV45 Amyloid Uptake</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-50">
               <span className="text-slate-500">Verified Files in Local Mount:</span>
@@ -137,8 +137,8 @@ export default function MultimodalAvailability({overview}: MultimodalAvailabilit
 
           <div className="space-y-2 text-xs pt-1 border-t border-slate-100">
             <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-500">Expected Cohort Profiles:</span>
-              <span className="font-bold text-slate-800">{clin?.expected ?? 300} Profiles</span>
+              <span className="text-slate-500">Clinical Variable Schema:</span>
+              <span className="font-bold text-slate-800">6 Core Variables (15 Encoded)</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-50">
               <span className="text-slate-500">Actual PostgreSQL Records:</span>
@@ -155,7 +155,7 @@ export default function MultimodalAvailability({overview}: MultimodalAvailabilit
           </div>
 
           <p className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-            Strict 7-feature inventory. Unavailable values require explicit nulls; encoded with missingness flags.
+            Strict 6-variable schema. Unavailable values require explicit nulls; encoded with missingness flags.
           </p>
         </div>
       </div>

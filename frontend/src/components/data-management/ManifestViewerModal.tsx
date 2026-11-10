@@ -66,9 +66,9 @@ export default function ManifestViewerModal({
               {/* Counts Grid */}
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="p-3 rounded-xl border border-slate-100 bg-slate-50/50">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Expected Subjects</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Subjects in Manifest</span>
                   <div className="text-base font-extrabold text-[#142B4E] mt-0.5">
-                    {manifest?.expected_subjects ?? 300}
+                    {manifest?.expected_subjects ? manifest.expected_subjects : 'Pending Mount'}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl border border-slate-100 bg-slate-50/50">

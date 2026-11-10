@@ -109,7 +109,7 @@ export default function ClassificationSection() {
             Three Classes. One Intelligent Platform.
           </h2>
           <p className="text-sm sm:text-base text-[#64748B] font-normal leading-relaxed">
-            The multimodal models are trained and validated across a balanced 300-subject cohort spanning three primary stages of the cognitive health continuum.
+            The multimodal models classify brain health across three primary stages of the cognitive health continuum.
           </p>
         </div>
 
@@ -149,8 +149,8 @@ export default function ClassificationSection() {
               </div>
 
               <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-500">Research Class Target</span>
-                <span className={cls.tagColor}>100 Subject Cohort</span>
+                <span className="text-slate-500">Diagnostic Category</span>
+                <span className={cls.tagColor}>Tri-Class Target</span>
               </div>
             </div>
           ))}

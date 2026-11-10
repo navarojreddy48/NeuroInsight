@@ -183,7 +183,7 @@ export default function DataManagement() {
         {/* 1. Dataset Overview Cards (4 cards: Subjects, MRI, PET, Clinical) */}
         <DatasetOverviewCards overview={overview} loading={loading} />
 
-        {/* 2. Cohort Composition (100 CN, 100 MCI, 100 AD Reference Distribution) */}
+        {/* 2. Diagnostic Classification Schema (Reference Distribution) */}
         <CohortCompositionChart actualSubjectsCount={overview?.database_counts?.subjects ?? 0} />
 
         {/* 3. Multimodal Availability (T1 MRI, 18F-AV45 Amyloid PET, Clinical Metadata) */}

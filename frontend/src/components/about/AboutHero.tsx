@@ -52,8 +52,8 @@ export default function AboutHero() {
           {/* Sub-features list */}
           <div className="pt-6 border-t border-[#0B2B55]/70 grid grid-cols-3 gap-4 text-slate-400 text-xs">
             <div>
-              <div className="font-bold text-white text-sm">300 Scans</div>
-              <div>Cohorts Evaluated</div>
+              <div className="font-bold text-white text-sm">3 Modalities</div>
+              <div>Cross-Domain Fusion</div>
             </div>
             <div>
               <div className="font-bold text-white text-sm">Multimodal</div>

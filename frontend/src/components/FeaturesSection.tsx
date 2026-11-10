@@ -22,7 +22,7 @@ export default function FeaturesSection() {
       title: 'Clinical Data Integration',
       badge: 'Multi-Variable Vector',
       desc: 'Integrate demographic, cognitive, and genetic variables for multimodal analysis.',
-      details: 'Unified encoding of Age, Sex, Education, MMSE, ADAS-Cog 13, CDR, and APOE ε4 allele status.',
+      details: 'Unified encoding of Age, Sex, MMSE, ADAS-Cog 13, CDR Global, and APOE ε4 allele status.',
       icon: Database,
       color: 'emerald',
     },

@@ -23,7 +23,7 @@ export default function Dashboard() {
       {/* 2. Research Statistics KPI Cards */}
       <StatisticsCards />
 
-      {/* 3. Analytics Section: Cohort Distribution & Model Evaluation Side-by-Side */}
+      {/* 3. Workflow & AI Inference Specifications Side-by-Side */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CohortDistributionChart />
         <ModelPerformanceCard />
