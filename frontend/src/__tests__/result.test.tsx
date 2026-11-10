@@ -134,6 +134,10 @@ describe('Prediction Results & Explainability Page Unit Tests', () => {
     expect(screen.getByText(/MRI \(T1\) · Structural Modality/i)).toBeDefined();
     expect(screen.getByText(/PET \(18F-AV45\) · Amyloid Radiotracer/i)).toBeDefined();
     expect(screen.getAllByText(/128 × 128 × 128 voxels/i).length).toBeGreaterThan(0);
+    expect(screen.getByLabelText(/MRI Slice Depth Slider/i)).toBeDefined();
+    expect(screen.getByLabelText(/PET Slice Depth Slider/i)).toBeDefined();
+    expect(screen.getAllByText(/Slice 65 \/ 128/i).length).toBe(2);
+    expect(screen.getAllByText(/Interactive Slice Navigation/i).length).toBe(2);
   });
 
   it('renders GradCamSection with explainability context and color legend', () => {
