@@ -54,6 +54,10 @@ def test_derived_artifacts_are_authenticated_and_bounded(client,config):
     res_pet = client.get(f'/api/predictions/{jid}/slice/pet?plane=coronal', headers=HEADERS)
     assert res_pet.status_code==200 and res_pet.headers['content-type']=='image/png' and len(res_pet.content) > 100
     assert client.get(f'/api/predictions/{jid}/slice/invalid', headers=HEADERS).status_code==404
+    # Grad-CAM endpoint verification
+    assert client.get(f'/api/predictions/{jid}/gradcam/dual').status_code==401
+    assert client.get(f'/api/predictions/{jid}/gradcam/invalid', headers=HEADERS).status_code==404
+    assert client.get(f'/api/predictions/{jid}/gradcam/dual', headers=HEADERS).status_code==404
 def test_fresh_eai_binds_target_and_produces_full_3d_arrays(config,monkeypatch):
     package=config.base/'best_models_late_fusion_xai_v2';monkeypatch.syspath_prepend(str(package))
     class Output:

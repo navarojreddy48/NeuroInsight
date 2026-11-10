@@ -186,6 +186,7 @@ export default function Result() {
 
             {/* 4. Explainable AI: 3D Grad-CAM Brain Activation Analysis */}
             <GradCamSection
+              jobId={job.id}
               explanations={job.result.explanations}
               predictedClass={job.result.predicted_class}
               gradcamArtifactUrl={gradcamArtifactUrl}

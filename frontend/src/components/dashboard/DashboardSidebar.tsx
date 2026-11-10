@@ -33,6 +33,7 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
     location.pathname === '/research-methodology' ||
     location.pathname === '/research' ||
     location.pathname === '/methodology';
+  const isReportsActive = location.pathname === '/reports';
 
   const navigationItems: NavItem[] = [
     {
@@ -67,9 +68,9 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
     },
     {
       name: 'Reports',
-      path: '/dashboard',
+      path: '/reports',
       icon: FileText,
-      active: false,
+      active: isReportsActive,
     },
     {
       name: 'About Platform',

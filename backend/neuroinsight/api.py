@@ -458,6 +458,121 @@ def create_app(settings=None,model_factory=None):
             return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
         except Exception as e:
             raise HTTPException(500, f'Failed to render genuine {modality.upper()} slice: {e}')
+
+    @app.get('/api/predictions/{jid}/gradcam/{modality}')
+    async def gradcam_view(jid: str, modality: str, request: Request):
+        row = get_row(jid, request)
+        modality = modality.lower().strip()
+        if modality not in ['dual', 'mri', 'pet']:
+            raise HTTPException(404, 'Invalid modality. Choose dual, mri, or pet.')
+        folder = app.state.artifacts.folder(jid)
+
+        if modality == 'dual':
+            filename = 'MRI_PET_GRADCAM.png'
+            target = folder / filename
+            if not target.is_file():
+                raise HTTPException(404, 'Dual Grad-CAM artifact is unavailable for this prediction.')
+            try:
+                app.state.artifacts.verified(jid, filename)
+            except Exception:
+                raise HTTPException(409, 'Dual Grad-CAM artifact integrity check failed.')
+            return FileResponse(target, filename=filename, headers={'Cache-Control': 'no-store'})
+
+        # Modality is 'mri' or 'pet'
+        cam_file = f'{modality.upper()}_NATIVE_CAM.npz'
+        vol_file = f'{modality}.npy'
+        target_cam = folder / cam_file
+        target_vol = folder / vol_file
+
+        import io
+        import numpy as np
+
+        if not target_cam.is_file() or not target_vol.is_file():
+            # If native CAM is absent, attempt to extract modality row from verified MRI_PET_GRADCAM.png
+            combined_target = folder / 'MRI_PET_GRADCAM.png'
+            if combined_target.is_file():
+                try:
+                    app.state.artifacts.verified(jid, 'MRI_PET_GRADCAM.png')
+                    from PIL import Image
+                    combined_img = Image.open(combined_target)
+                    w, h = combined_img.size
+                    crop_box = (0, 60, w, int(h * 0.53)) if modality == 'mri' else (0, int(h * 0.53), w, h)
+                    cropped = combined_img.crop(crop_box)
+                    buf = io.BytesIO()
+                    cropped.save(buf, format='PNG')
+                    buf.seek(0)
+                    return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+                except Exception:
+                    pass
+            raise HTTPException(404, f'{modality.upper()} Grad-CAM artifact is unavailable for this prediction.')
+
+        try:
+            app.state.artifacts.verified(jid, cam_file)
+            app.state.artifacts.verified(jid, vol_file)
+        except Exception:
+            raise HTTPException(409, f'{modality.upper()} Grad-CAM artifact integrity check failed.')
+
+        from scipy.ndimage import zoom
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+
+        try:
+            vol = np.load(target_vol, allow_pickle=False)
+            if vol.ndim == 4:
+                vol = vol[..., 0]
+            cam_data = np.load(target_cam, allow_pickle=False)
+            cam = cam_data['normalized_positive']
+
+            mask_path = folder / 'analysis_mask.npy'
+            mask = None
+            if mask_path.is_file():
+                try:
+                    mask = np.load(mask_path, allow_pickle=False).astype(bool)
+                except Exception:
+                    mask = None
+            if mask is None or not mask.any():
+                mask = (vol != 0)
+                if not mask.any():
+                    mask = np.ones((128, 128, 128), bool)
+
+            heat = zoom(cam, np.array(vol.shape) / np.array(cam.shape), order=1, mode='nearest', grid_mode=True)
+            lo, hi = np.percentile(vol[mask], [1, 99])
+            if hi <= lo:
+                hi = lo + 1e-5
+            base = np.clip((vol - lo) / (hi - lo), 0, 1)
+            base = np.where(mask, base, 0)
+
+            coords = np.argwhere(mask)
+            planes = ['Axial', 'Coronal', 'Sagittal']
+
+            fig, axes = plt.subplots(1, 3, figsize=(11, 4.0), facecolor='#06152F')
+            for axis in range(3):
+                idx = round(float(np.quantile(coords[:, axis], 0.5)))
+                grey = np.take(base, idx, axis).T
+                h = np.take(heat, idx, axis).T
+                rgb = np.repeat(grey[..., None], 3, axis=-1)
+                colors = plt.get_cmap('turbo')(h)[..., :3]
+                alpha = 0.55 * h[..., None]
+                rgb = rgb * (1 - alpha) + colors * alpha
+                ax = axes[axis]
+                ax.set_facecolor('#06152F')
+                ax.imshow(np.clip(rgb, 0, 1), origin='lower')
+                ax.axis('off')
+                ax.set_title(f'{modality.upper()} · {planes[axis]} (Slice {idx})', color='white', fontsize=11, fontweight='bold', pad=8)
+
+            pred_class = row.get('predicted_class') or (row.get('result', {}) or {}).get('predicted_class', 'Target')
+            mod_title = 'T1 Structural MRI' if modality == 'mri' else '18F-AV45 Amyloid PET'
+            fig.suptitle(f'{mod_title} · 3D Grad-CAM Activation Map (Target: {pred_class})', color='#08D9F2', fontsize=12, fontweight='bold', y=0.98)
+            fig.tight_layout(rect=(0, 0, 1, 0.92))
+
+            buf = io.BytesIO()
+            fig.savefig(buf, format='png', dpi=120, facecolor='#06152F')
+            plt.close(fig)
+            buf.seek(0)
+            return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+        except Exception as e:
+            raise HTTPException(500, f'Failed to render genuine {modality.upper()} Grad-CAM: {e}')
     @app.get('/api/preparation-template')
     async def template():
         return {'case_id':'RESEARCH-001','pipeline_id':locks['pipeline_id'],'reviewed':True,'paired_subject':True,'registration_passed':True,'grid_mm':[2,2,2],'mri_sha256':'REPLACE_WITH_PREPARED_MRI_SHA256','pet_sha256':'REPLACE_WITH_PREPARED_PET_SHA256'}

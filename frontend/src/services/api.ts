@@ -214,6 +214,25 @@ export async function fetchSliceBlobUrl(
   }
 }
 
+export async function fetchGradCamBlobUrl(
+  jobId: string,
+  modality: 'dual' | 'mri' | 'pet'
+): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/gradcam/${modality}`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
 export async function downloadPredictionReport(jobId: string, caseId?: string): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/report`, {
     headers: {

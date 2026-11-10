@@ -1,4 +1,4 @@
-import {render, screen, cleanup} from '@testing-library/react';
+import {render, screen, fireEvent, cleanup} from '@testing-library/react';
 import {describe, it, expect, afterEach} from 'vitest';
 import {MemoryRouter} from 'react-router-dom';
 import PrimaryResultCard from '../components/results/PrimaryResultCard';
@@ -145,13 +145,60 @@ describe('Prediction Results & Explainability Page Unit Tests', () => {
       <GradCamSection
         explanations={mockResult.explanations}
         predictedClass={mockResult.predicted_class}
-        gradcamArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam.png"
+        gradcamArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-dual.png"
+        mriEaiArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-mri.png"
+        petEaiArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-pet.png"
       />
     );
 
     expect(screen.getByText('3D Grad-CAM Brain Activation Analysis')).toBeDefined();
     expect(screen.getByText('Low Regional Attribution')).toBeDefined();
     expect(screen.getByText('Peak Gradient Activation')).toBeDefined();
+    expect(screen.getByRole('button', {name: /Dual Overlay/i})).toBeDefined();
+    expect(screen.getByRole('button', {name: /MRI Grad-CAM/i})).toBeDefined();
+    expect(screen.getByRole('button', {name: /PET Grad-CAM/i})).toBeDefined();
+
+    // Initial tab is Dual Overlay
+    expect(screen.getByText(/Dual Modality \(MRI \+ PET\) Projections/i)).toBeDefined();
+    const initialImg = screen.getByAltText(/DUAL 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
+    expect(initialImg.src).toContain('mock-gradcam-dual.png');
+
+    // Switch to MRI Grad-CAM
+    fireEvent.click(screen.getByRole('button', {name: /MRI Grad-CAM/i}));
+    expect(screen.getByText(/Structural T1 MRI \(MedicalNet ResNet-18 Probe\)/i)).toBeDefined();
+    const mriImg = screen.getByAltText(/MRI 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
+    expect(mriImg.src).toContain('mock-gradcam-mri.png');
+
+    // Switch to PET Grad-CAM
+    fireEvent.click(screen.getByRole('button', {name: /PET Grad-CAM/i}));
+    expect(screen.getByText(/Molecular 18F-AV45 PET \(Compact CNN Probe\)/i)).toBeDefined();
+    const petImg = screen.getByAltText(/PET 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
+    expect(petImg.src).toContain('mock-gradcam-pet.png');
+  });
+
+  it('renders honest unavailable state when MRI or PET Grad-CAM artifact is missing', () => {
+    render(
+      <GradCamSection
+        explanations={mockResult.explanations}
+        predictedClass={mockResult.predicted_class}
+        gradcamArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-dual.png"
+        mriEaiArtifactUrl={null}
+        petEaiArtifactUrl={null}
+      />
+    );
+
+    // Initial dual overlay works
+    expect(screen.getByRole('button', {name: /Dual Overlay/i})).toBeDefined();
+
+    // Switch to MRI Grad-CAM where mri artifact is null: MUST NOT fall back to dual image
+    fireEvent.click(screen.getByRole('button', {name: /MRI Grad-CAM/i}));
+    expect(screen.getByText(/MRI \(T1\) Grad-CAM visualization unavailable/i)).toBeDefined();
+    expect(screen.queryByAltText(/MRI 3D Grad-CAM Activation Overlay/i)).toBeNull();
+
+    // Switch to PET Grad-CAM where pet artifact is null: MUST NOT fall back to dual image
+    fireEvent.click(screen.getByRole('button', {name: /PET Grad-CAM/i}));
+    expect(screen.getByText(/PET \(18F-AV45\) Grad-CAM visualization unavailable/i)).toBeDefined();
+    expect(screen.queryByAltText(/PET 3D Grad-CAM Activation Overlay/i)).toBeNull();
   });
 
   it('renders GradCamSection empty state when artifacts are not generated', () => {

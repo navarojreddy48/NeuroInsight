@@ -7,6 +7,7 @@ import Result from './pages/Result';
 import History from './pages/History';
 import DataManagement from './pages/DataManagement';
 import ResearchMethodology from './pages/ResearchMethodology';
+import Reports from './pages/Reports';
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/research-methodology" element={<ResearchMethodology />} />
         <Route path="/research" element={<Navigate to="/research-methodology" replace />} />
         <Route path="/methodology" element={<Navigate to="/research-methodology" replace />} />
+        <Route path="/reports" element={<Reports />} />
         {/* Wildcard redirects back to Landing Page */}
         <Route path="*" element={<Home />} />
       </Routes>

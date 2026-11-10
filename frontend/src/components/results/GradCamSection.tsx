@@ -1,9 +1,11 @@
-import {useState} from 'react';
-import {Brain, ZoomIn, Sparkles, Info} from 'lucide-react';
+import {useState, useEffect} from 'react';
+import {Brain, ZoomIn, Sparkles, Info, ImageOff, Loader2, Activity, Layers} from 'lucide-react';
 import ImageModal from './ImageModal';
+import {fetchGradCamBlobUrl} from '../../services/api';
 import type {TargetClass, ExplanationData} from '../../types';
 
 interface GradCamSectionProps {
+  jobId?: string;
   explanations?: ExplanationData;
   predictedClass: TargetClass;
   gradcamArtifactUrl?: string | null;
@@ -12,6 +14,7 @@ interface GradCamSectionProps {
 }
 
 export default function GradCamSection({
+  jobId,
   explanations,
   predictedClass,
   gradcamArtifactUrl,
@@ -20,22 +23,110 @@ export default function GradCamSection({
 }: GradCamSectionProps) {
   const [activeTab, setActiveTab] = useState<'dual' | 'mri' | 'pet'>('dual');
   const [modalOpen, setModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // Cache fetched blob URLs for each tab
+  const [blobUrls, setBlobUrls] = useState<{
+    dual?: string | null;
+    mri?: string | null;
+    pet?: string | null;
+  }>({
+    dual: gradcamArtifactUrl || null,
+    mri: mriEaiArtifactUrl || null,
+    pet: petEaiArtifactUrl || null,
+  });
+
+  // Sync props if they change
+  useEffect(() => {
+    setBlobUrls((prev) => ({
+      ...prev,
+      dual: prev.dual || gradcamArtifactUrl || null,
+      mri: prev.mri || mriEaiArtifactUrl || null,
+      pet: prev.pet || petEaiArtifactUrl || null,
+    }));
+  }, [gradcamArtifactUrl, mriEaiArtifactUrl, petEaiArtifactUrl]);
+
+  // Dynamically load the visualization for the selected tab if missing
+  useEffect(() => {
+    let active = true;
+
+    if (!jobId) return;
+
+    // Check if current tab is already loaded
+    if (blobUrls[activeTab]) return;
+
+    setLoading(true);
+
+    fetchGradCamBlobUrl(jobId, activeTab).then((url) => {
+      if (!active) {
+        if (url && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url);
+        return;
+      }
+      setBlobUrls((prev) => ({
+        ...prev,
+        [activeTab]: url,
+      }));
+      setLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [jobId, activeTab, blobUrls]);
+
+  // Clean up blob URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      Object.values(blobUrls).forEach((url) => {
+        if (url && typeof URL.revokeObjectURL === 'function' && url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      });
+    };
+  }, []);
 
   const isGenerated = explanations?.status === 'generated_for_current_case';
-  const hasArtifact = Boolean(gradcamArtifactUrl || mriEaiArtifactUrl || petEaiArtifactUrl);
+  const hasArtifact = Boolean(
+    gradcamArtifactUrl ||
+    mriEaiArtifactUrl ||
+    petEaiArtifactUrl ||
+    jobId
+  );
 
+  // Modality-specific URL selection: STRICTLY ISOLATED (no cross-modality fallback)
   const activeImageUrl =
     activeTab === 'dual'
-      ? (gradcamArtifactUrl || mriEaiArtifactUrl)
+      ? (blobUrls.dual ?? gradcamArtifactUrl ?? null)
       : activeTab === 'mri'
-      ? (mriEaiArtifactUrl || gradcamArtifactUrl)
-      : (petEaiArtifactUrl || gradcamArtifactUrl);
+      ? (blobUrls.mri ?? mriEaiArtifactUrl ?? null)
+      : (blobUrls.pet ?? petEaiArtifactUrl ?? null);
 
   const classDescriptions: Record<TargetClass, string> = {
     CN: 'Cortical gradients indicate uniform parenchymal preservation without localized signal dropout in temporal or hippocampal formations.',
     MCI: 'Localized gradient concentration identified in the medial temporal lobe, hippocampus, and posterior precuneus, signifying early neurostructural vulnerability.',
     AD: 'Prominent 3D gradient activations localized in bilateral temporoparietal cortices and precuneus, aligning with characteristic Alzheimer neurodegenerative and amyloid deposition patterns.',
   };
+
+  const getModalMeta = () => {
+    if (activeTab === 'dual') {
+      return {
+        title: `Dual 3D Grad-CAM Brain Activation Map (${predictedClass})`,
+        subtitle: 'Dual-Modality (T1 MRI & 18F-AV45 PET) Tri-Planar Activation Projections (Axial, Coronal, Sagittal)',
+      };
+    }
+    if (activeTab === 'mri') {
+      return {
+        title: `MRI (T1) 3D Grad-CAM Brain Activation Map (${predictedClass})`,
+        subtitle: 'Structural T1-Weighted MRI Tri-Planar Activation Projections (MedicalNet 3D ResNet-18 Probe)',
+      };
+    }
+    return {
+      title: `PET (18F-AV45) 3D Grad-CAM Brain Activation Map (${predictedClass})`,
+      subtitle: 'Molecular 18F-AV45 Amyloid PET Tri-Planar Activation Projections (Compact 3D CNN Probe)',
+    };
+  };
+
+  const modalMeta = getModalMeta();
 
   return (
     <div className="bg-[#06152F] rounded-2xl border border-[#0B2B55] p-6 text-white shadow-md space-y-6">
@@ -63,35 +154,38 @@ export default function GradCamSection({
             <button
               type="button"
               onClick={() => setActiveTab('dual')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'dual'
                   ? 'bg-[#078BFF] text-white shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Dual Overlay
+              <Layers size={13} />
+              <span>Dual Overlay</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('mri')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'mri'
                   ? 'bg-[#078BFF] text-white shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              MRI Grad-CAM
+              <Brain size={13} />
+              <span>MRI Grad-CAM</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('pet')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'pet'
                   ? 'bg-[#078BFF] text-white shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              PET Grad-CAM
+              <Activity size={13} />
+              <span>PET Grad-CAM</span>
             </button>
           </div>
         )}
@@ -102,30 +196,78 @@ export default function GradCamSection({
         <div className="space-y-4">
           {/* Artifact Preview Screen */}
           <div
-            onClick={() => setModalOpen(true)}
-            className="relative rounded-2xl bg-black border border-slate-800 p-4 min-h-[300px] flex items-center justify-center overflow-hidden cursor-pointer group shadow-2xl"
+            onClick={() => {
+              if (activeImageUrl) {
+                setModalOpen(true);
+              }
+            }}
+            className={`relative rounded-2xl bg-black border border-slate-800 p-4 min-h-[300px] flex items-center justify-center overflow-hidden group shadow-2xl ${
+              activeImageUrl ? 'cursor-pointer' : ''
+            }`}
           >
-            {activeImageUrl ? (
-              <img
-                src={activeImageUrl}
-                alt="3D Grad-CAM Activation Overlay"
-                className="max-h-[460px] w-auto object-contain rounded-xl"
-              />
+            {loading ? (
+              <div className="flex flex-col items-center gap-2 text-slate-400 text-xs py-16">
+                <Loader2 size={24} className="animate-spin text-[#08D9F2]" />
+                <span>
+                  Loading authentic {activeTab === 'dual' ? 'Dual' : activeTab.toUpperCase()} Grad-CAM visualization...
+                </span>
+              </div>
+            ) : activeImageUrl ? (
+              <>
+                <img
+                  src={activeImageUrl}
+                  alt={`${activeTab.toUpperCase()} 3D Grad-CAM Activation Overlay`}
+                  className="max-h-[460px] w-auto object-contain rounded-xl"
+                />
+
+                {/* Hover Expand Overlay */}
+                <div className="absolute inset-0 bg-[#06152F]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white text-xs font-bold backdrop-blur-2xs">
+                  <ZoomIn size={20} className="text-[#08D9F2]" />
+                  <span>Click for Fullscreen High-Resolution Inspection</span>
+                </div>
+
+                {/* Modality & Probe Tag Badge */}
+                <div className="absolute top-4 left-4 bg-[#071A36]/90 border border-[#0B2B55] px-3 py-1 rounded-lg text-[11px] font-mono text-[#08D9F2] backdrop-blur-xs flex items-center gap-2">
+                  <span>Target: {predictedClass}</span>
+                  <span>•</span>
+                  <span>
+                    {activeTab === 'dual'
+                      ? 'Dual Modality (MRI + PET) Projections'
+                      : activeTab === 'mri'
+                      ? 'Structural T1 MRI (MedicalNet ResNet-18 Probe)'
+                      : 'Molecular 18F-AV45 PET (Compact CNN Probe)'}
+                  </span>
+                </div>
+
+                {/* View Plane Tag */}
+                <div className="absolute bottom-4 right-4 bg-black/80 border border-slate-700/80 px-2.5 py-1 rounded-md text-[10px] font-mono text-slate-300">
+                  {activeTab === 'dual'
+                    ? 'Row 1: MRI · Row 2: PET (Axial · Coronal · Sagittal)'
+                    : `${activeTab.toUpperCase()} (Axial · Coronal · Sagittal)`}
+                </div>
+              </>
             ) : (
-              <div className="text-center text-slate-400 text-xs py-12">
-                Loading authentic Grad-CAM tensor projection...
+              /* Honest Unavailable State when specific modality artifact is missing */
+              <div className="text-center p-8 space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
+                  <ImageOff size={18} />
+                </div>
+                <div className="text-xs font-bold text-slate-300">
+                  {activeTab === 'mri'
+                    ? 'MRI (T1) Grad-CAM visualization unavailable'
+                    : activeTab === 'pet'
+                    ? 'PET (18F-AV45) Grad-CAM visualization unavailable'
+                    : 'Dual Grad-CAM visualization unavailable'}
+                </div>
+                <p className="text-[11px] text-slate-500 max-w-[320px] leading-relaxed mx-auto">
+                  {activeTab === 'mri'
+                    ? 'The structural MRI activation map could not be retrieved for this prediction.'
+                    : activeTab === 'pet'
+                    ? 'The molecular PET radiotracer activation map could not be retrieved for this prediction.'
+                    : 'The combined explainability artifact is not present in the record store.'}
+                </p>
               </div>
             )}
-
-            {/* Hover Expand Overlay */}
-            <div className="absolute inset-0 bg-[#06152F]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white text-xs font-bold backdrop-blur-2xs">
-              <ZoomIn size={20} className="text-[#08D9F2]" />
-              <span>Click for Fullscreen High-Resolution Inspection</span>
-            </div>
-
-            <div className="absolute top-4 left-4 bg-[#071A36]/90 border border-[#0B2B55] px-3 py-1 rounded-lg text-[11px] font-mono text-[#08D9F2] backdrop-blur-xs">
-              Target Category: {predictedClass} · ResNet3D Layer 4 Probe
-            </div>
           </div>
 
           {/* Color Scale Legend & Region Interpretation */}
@@ -186,8 +328,8 @@ export default function GradCamSection({
       <ImageModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={`3D Grad-CAM Brain Activation Map (${predictedClass})`}
-        subtitle="Gradient-weighted Class Activation Mapping · Dual Axial & Multi-Slice ResNet3D Projections"
+        title={modalMeta.title}
+        subtitle={modalMeta.subtitle}
         imageUrl={activeImageUrl || undefined}
       />
     </div>
