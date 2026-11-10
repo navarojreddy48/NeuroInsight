@@ -1,4 +1,11 @@
-import type {Job, ServiceHealth} from '../types';
+import type {
+  Job,
+  ServiceHealth,
+  DatasetOverview,
+  DatasetManifestInfo,
+  DatasetValidationSummary,
+  ClinicalFeaturesResponse,
+} from '../types';
 
 export const API_BASE_URL = 'http://127.0.0.1:8000';
 export const SERVICE_TOKEN = 'NeuroInsight-Local-Operator-Session-Token-2026-Ready';
@@ -197,6 +204,87 @@ export async function downloadPredictionReport(jobId: string, caseId?: string): 
   const a = document.createElement('a');
   a.href = url;
   a.download = `NeuroInsight_${caseId || jobId}_report.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export async function fetchDatasetOverview(): Promise<DatasetOverview | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/dataset/overview`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchDatasetManifest(): Promise<DatasetManifestInfo | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/dataset/manifest`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchDatasetValidation(): Promise<DatasetValidationSummary | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/dataset/validation`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchClinicalFeatures(): Promise<ClinicalFeaturesResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/dataset/clinical-features`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadDatasetSummary(): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/dataset/summary-export`, {
+    headers: {
+      Authorization: `Bearer ${SERVICE_TOKEN}`,
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to export dataset summary (HTTP ${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `NeuroInsight_Dataset_Summary.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

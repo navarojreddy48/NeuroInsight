@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Predict from './pages/Predict';
 import Result from './pages/Result';
 import History from './pages/History';
+import DataManagement from './pages/DataManagement';
 
 export default function App() {
   return (
@@ -19,6 +20,8 @@ export default function App() {
         <Route path="/results/:id" element={<Result />} />
         <Route path="/results" element={<Navigate to="/dashboard" replace />} />
         <Route path="/history" element={<History />} />
+        <Route path="/data-management" element={<DataManagement />} />
+        <Route path="/data" element={<Navigate to="/data-management" replace />} />
         {/* Wildcard redirects back to Landing Page */}
         <Route path="*" element={<Home />} />
       </Routes>

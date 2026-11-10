@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
+from sqlalchemy import select, func
 from validation import MODEL_SHA
 from .schemas import Clinical,Preparation,RawMetadata
 from .raw_pipeline import RawPipeline,RawTools
@@ -23,6 +24,7 @@ from .artifacts import Artifacts,ALLOWED
 from fastapi.responses import FileResponse
 from .settings import Settings
 from .database import get_db, check_db_connection, close_db_engine
+from .models import ResearchSubject, ClinicalMetadata, PredictionRecord, Job, AuditLog
 from .store import Store,Conflict,public
 from .preprocessing import PreparationEngine,digest
 from .jobs import Jobs
@@ -89,6 +91,268 @@ def create_app(settings=None,model_factory=None):
         return {'schema':'neuroinsight.research.v1','ready':app.state.model is not None,'model_sha256':MODEL_SHA,'message':app.state.reason,'pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':app.state.raw_tools.ready(),'raw_static_av45_only':True,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':bool(getattr(app.state.model,'eai_capable',False)),'retention_hours':cfg.retention_hours,'database':'postgresql','database_connected':db_ready}
     @app.get('/api/model-info')
     async def info():return locks['model_info']|{'pipeline_id':locks['pipeline_id'],'ready':app.state.model is not None,'retention_hours':cfg.retention_hours}
+
+    @app.get('/api/dataset/overview')
+    async def dataset_overview(request:Request,db:Session=Depends(get_db)):
+        subject_count=db.execute(select(func.count(ResearchSubject.case_id))).scalar_one()
+        clinical_count=db.execute(select(func.count(ClinicalMetadata.id))).scalar_one()
+        prediction_count=db.execute(select(func.count(PredictionRecord.id))).scalar_one()
+        job_count=db.execute(select(func.count(Job.id))).scalar_one()
+        db_ready, _ = check_db_connection()
+
+        manifest_candidates=[
+            cfg.base.parent/'NeuroInsight_300_MRI_PET_download_manifest.csv',
+            cfg.base/'NeuroInsight_300_MRI_PET_download_manifest.csv',
+        ]
+        manifest_found=any(p.exists() for p in manifest_candidates)
+
+        return {
+            'schema':'neuroinsight.dataset.v1',
+            'expected_cohort':{
+                'total_subjects':300,
+                'cn':100,
+                'mci':100,
+                'ad':100,
+                'expected_mri':300,
+                'expected_pet':300,
+                'expected_clinical':300,
+            },
+            'database_counts':{
+                'subjects':subject_count,
+                'clinical_records':clinical_count,
+                'prediction_records':prediction_count,
+                'jobs_total':job_count,
+            },
+            'modalities':{
+                'mri':{
+                    'name':'T1-weighted 3D MRI',
+                    'expected':300,
+                    'verified_files':0,
+                    'storage_status':'Missing from Local Workspace',
+                    'processing_status':'Not Verified',
+                    'status':'Not Verified',
+                },
+                'pet':{
+                    'name':'18F-AV45 Amyloid PET',
+                    'expected':300,
+                    'verified_files':0,
+                    'storage_status':'Missing from Local Workspace',
+                    'processing_status':'Not Verified',
+                    'status':'Not Verified',
+                },
+                'clinical':{
+                    'name':'Standardized Clinical Metadata',
+                    'expected':300,
+                    'database_records':clinical_count,
+                    'storage_status':'PostgreSQL 16',
+                    'processing_status':'Active Schema',
+                    'status':'Available' if clinical_count>0 else 'Partially Available',
+                },
+            },
+            'database_status':{
+                'engine':'PostgreSQL 16',
+                'connected':db_ready,
+                'ready':db_ready,
+                'migration_revision':'9b10e6ef25ca',
+                'active_tables':[
+                    'jobs',
+                    'research_subjects',
+                    'clinical_metadata',
+                    'prediction_records',
+                    'model_metadata',
+                    'audit_logs',
+                ],
+                'pool_configured':True,
+            },
+            'manifest':{
+                'filename':'NeuroInsight_300_MRI_PET_download_manifest.csv',
+                'exists':manifest_found,
+                'status':'Available' if manifest_found else 'Not Available',
+                'message':'Manifest file verified present.' if manifest_found else 'Manifest file "NeuroInsight_300_MRI_PET_download_manifest.csv" is not present in local workspace. No replacement manifest is generated.',
+            },
+            'cohort_reference_distribution':{
+                'title':'Finalized Research Cohort — Reference Distribution',
+                'note':'The PostgreSQL database currently starts empty. These values describe the reference research cohort definition, not populated database rows.',
+                'classes':[
+                    {'class_name':'Cognitively Normal (CN)','code':'CN','count':100,'percentage':33.33,'color':'#078BFF'},
+                    {'class_name':'Mild Cognitive Impairment (MCI)','code':'MCI','count':100,'percentage':33.33,'color':'#08D9F2'},
+                    {'class_name':'Alzheimer\'s Disease (AD)','code':'AD','count':100,'percentage':33.34,'color':'#8B5CF6'},
+                ],
+            },
+        }
+
+    @app.get('/api/dataset/manifest')
+    async def dataset_manifest(request:Request):
+        manifest_candidates=[
+            cfg.base.parent/'NeuroInsight_300_MRI_PET_download_manifest.csv',
+            cfg.base/'NeuroInsight_300_MRI_PET_download_manifest.csv',
+        ]
+        manifest_path=None
+        for p in manifest_candidates:
+            if p.exists():
+                manifest_path=p
+                break
+
+        if manifest_path is None:
+            return {
+                'exists':False,
+                'filename':'NeuroInsight_300_MRI_PET_download_manifest.csv',
+                'expected_subjects':300,
+                'mri_image_ids':None,
+                'pet_image_ids':None,
+                'validation_status':'Missing',
+                'message':'Manifest file "NeuroInsight_300_MRI_PET_download_manifest.csv" is not present in local workspace. No replacement manifest is generated.',
+            }
+
+        import csv
+        with open(manifest_path,'r',encoding='utf-8') as f:
+            reader=list(csv.DictReader(f))
+            mri_ids=sum(1 for r in reader if r.get('mri_image_id'))
+            pet_ids=sum(1 for r in reader if r.get('pet_image_id'))
+            return {
+                'exists':True,
+                'filename':manifest_path.name,
+                'expected_subjects':len(reader),
+                'mri_image_ids':mri_ids,
+                'pet_image_ids':pet_ids,
+                'validation_status':'Verified Present',
+                'message':f'Verified {len(reader)} entries in manifest.',
+            }
+
+    @app.get('/api/dataset/validation')
+    async def dataset_validation(request:Request,db:Session=Depends(get_db)):
+        dup_subjects=db.execute(
+            select(ResearchSubject.case_id,func.count(ResearchSubject.case_id))
+            .group_by(ResearchSubject.case_id)
+            .having(func.count(ResearchSubject.case_id)>1)
+        ).all()
+
+        return {
+            'status':'Not yet verified',
+            'summary':'Cohort-wide validation has not been executed across external datasets. Submitted cases undergo per-job admission checks.',
+            'checks':{
+                'subject_id_consistency':{'status':'Not yet verified','details':'Requires cohort manifest reconciliation'},
+                'mri_pet_pairing':{'status':'Not yet verified','details':'Verified per submission via grid geometry and timestamps'},
+                'missing_clinical_records':{'status':'Not yet verified','details':'Handled per case via strict 6-field schema with explicit nulls'},
+                'duplicate_records':{'status':'Verified Clean' if len(dup_subjects)==0 else 'Duplicates Detected','duplicates_count':len(dup_subjects)},
+                'manifest_consistency':{'status':'Not yet verified','details':'Manifest file pending retrieval from audited repository'},
+                'file_existence':{'status':'Not yet verified','details':'Full 300-case volume files not mounted in local runtime'},
+            },
+            'last_validated':None,
+        }
+
+    @app.get('/api/dataset/clinical-features')
+    async def clinical_features():
+        return {
+            'features':[
+                {
+                    'name':'Age',
+                    'field':'age',
+                    'type':'Continuous',
+                    'range':'18 – 120 years',
+                    'encoding':'Standardized (z-score via training mean/std)',
+                    'description':'Patient chronological age at the time of baseline cognitive evaluation.',
+                    'missing_handling':'Explicit null; imputed via training cohort median (73.25 years)',
+                },
+                {
+                    'name':'Sex',
+                    'field':'sex',
+                    'type':'Categorical',
+                    'range':'1, 2',
+                    'encoding':'One-hot / Category indicator (1 = Category 1, 2 = Category 2)',
+                    'description':'Source-coded biological sex from ADNI registry; no invented gender mappings.',
+                    'missing_handling':'Explicit null; encoded with missingness indicator',
+                },
+                {
+                    'name':'Education',
+                    'field':'education',
+                    'type':'Continuous',
+                    'range':'Years of formal education',
+                    'encoding':'Standardized feature scale',
+                    'description':'Total completed years of formal educational attainment.',
+                    'missing_handling':'Explicit null; standardized with demographic profile',
+                },
+                {
+                    'name':'MMSE',
+                    'field':'mmse',
+                    'type':'Continuous / Score',
+                    'range':'0 – 30 points',
+                    'encoding':'Standardized (z-score via training mean/std)',
+                    'description':'Mini-Mental State Examination; global screening tool for cognitive impairment.',
+                    'missing_handling':'Explicit null; imputed via training cohort median (29.0 points)',
+                },
+                {
+                    'name':'ADAS-Cog13',
+                    'field':'adas_cog13',
+                    'type':'Continuous / Score',
+                    'range':'0 – 85 points',
+                    'encoding':'Standardized (z-score via training mean/std)',
+                    'description':'Alzheimer\'s Disease Assessment Scale - Cognitive Subscale (13-item version).',
+                    'missing_handling':'Explicit null; imputed via training cohort median (9.33 points)',
+                },
+                {
+                    'name':'CDR Global',
+                    'field':'cdr_global',
+                    'type':'Categorical / Staging',
+                    'range':'0, 0.5, 1, 2, 3',
+                    'encoding':'Global impairment rating scale',
+                    'description':'Clinical Dementia Rating Global score (not sum-of-boxes); core dementia staging metric.',
+                    'missing_handling':'Explicit null; imputed via training cohort median (0.0 points)',
+                },
+                {
+                    'name':'APOE4',
+                    'field':'apoe4',
+                    'type':'Discrete / Allele Count',
+                    'range':'0, 1, 2 alleles',
+                    'encoding':'Categorical carrier indicator (0 = Non-carrier, 1/2 = Carrier)',
+                    'description':'Apolipoprotein E ε4 major genetic susceptibility allele count.',
+                    'missing_handling':'Explicit null; encoded with unknown genotype flag',
+                },
+            ],
+            'privacy_notice':'Individual subject scores and clinical records are never returned by public APIs.',
+        }
+
+    @app.get('/api/dataset/summary-export')
+    async def dataset_summary_export(request:Request,db:Session=Depends(get_db)):
+        subject_count=db.execute(select(func.count(ResearchSubject.case_id))).scalar_one()
+        clinical_count=db.execute(select(func.count(ClinicalMetadata.id))).scalar_one()
+        prediction_count=db.execute(select(func.count(PredictionRecord.id))).scalar_one()
+        job_count=db.execute(select(func.count(Job.id))).scalar_one()
+        db_ready, _ = check_db_connection()
+
+        export_data={
+            'title':'NeuroInsight Research Platform — Dataset & Privacy Summary',
+            'timestamp':time.time(),
+            'iso_timestamp':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
+            'expected_cohort':{
+                'total_subjects':300,
+                'cn':100,
+                'mci':100,
+                'ad':100,
+                't1_mri_scans':300,
+                'av45_pet_scans':300,
+            },
+            'database_actual':{
+                'database_engine':'PostgreSQL 16',
+                'connected':db_ready,
+                'subjects_count':subject_count,
+                'clinical_records_count':clinical_count,
+                'prediction_records_count':prediction_count,
+                'jobs_count':job_count,
+            },
+            'modality_verification':{
+                't1_mri':'Not Verified',
+                'av45_pet':'Not Verified',
+                'clinical_metadata':'Active Schema / Strict JSON Validation',
+            },
+            'validation_status':'Not yet verified',
+            'governance':{
+                'disclaimer':'Investigational research decision support platform. Outputs do not constitute an independent clinical diagnosis.',
+                'auth':'Bearer token required; loopback binding only.',
+                'storage':'No raw scans or patient clinical records exposed.',
+            },
+        }
+        return JSONResponse(export_data,headers={'Content-Disposition':'attachment; filename="NeuroInsight_Dataset_Summary.json"'})
     @app.get('/api/predictions')
     async def history(request:Request,db:Session=Depends(get_db)):
         app.state.store.expired(cfg.retention_hours)

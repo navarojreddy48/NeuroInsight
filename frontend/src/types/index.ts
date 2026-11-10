@@ -90,10 +90,120 @@ export interface ServiceHealth {
   prepared_volume_inference?: boolean;
   raw_scan_preprocessing?: boolean;
   new_case_explanations?: boolean;
+  database?: string;
+  database_connected?: boolean;
 }
 
 export interface ServiceConnection {
   url: string;
   token: string;
   health: ServiceHealth;
+}
+
+export interface DatasetOverview {
+  schema: string;
+  expected_cohort: {
+    total_subjects: number;
+    cn: number;
+    mci: number;
+    ad: number;
+    expected_mri: number;
+    expected_pet: number;
+    expected_clinical: number;
+  };
+  database_counts: {
+    subjects: number;
+    clinical_records: number;
+    prediction_records: number;
+    jobs_total: number;
+  };
+  modalities: {
+    mri: {
+      name: string;
+      expected: number;
+      verified_files: number;
+      storage_status: string;
+      processing_status: string;
+      status: 'Available' | 'Partially Available' | 'Missing' | 'Not Verified' | 'Unknown';
+    };
+    pet: {
+      name: string;
+      expected: number;
+      verified_files: number;
+      storage_status: string;
+      processing_status: string;
+      status: 'Available' | 'Partially Available' | 'Missing' | 'Not Verified' | 'Unknown';
+    };
+    clinical: {
+      name: string;
+      expected: number;
+      database_records: number;
+      storage_status: string;
+      processing_status: string;
+      status: 'Available' | 'Partially Available' | 'Missing' | 'Not Verified' | 'Unknown';
+    };
+  };
+  database_status: {
+    engine: string;
+    connected: boolean;
+    ready: boolean;
+    migration_revision: string;
+    active_tables: string[];
+    pool_configured: boolean;
+  };
+  manifest: {
+    filename: string;
+    exists: boolean;
+    status: string;
+    message: string;
+  };
+  cohort_reference_distribution: {
+    title: string;
+    note: string;
+    classes: {
+      class_name: string;
+      code: string;
+      count: number;
+      percentage: number;
+      color: string;
+    }[];
+  };
+}
+
+export interface DatasetManifestInfo {
+  exists: boolean;
+  filename: string;
+  expected_subjects: number;
+  mri_image_ids: number | null;
+  pet_image_ids: number | null;
+  validation_status: string;
+  message: string;
+}
+
+export interface DatasetValidationCheck {
+  status: string;
+  details?: string;
+  duplicates_count?: number;
+}
+
+export interface DatasetValidationSummary {
+  status: string;
+  summary: string;
+  checks: Record<string, DatasetValidationCheck>;
+  last_validated: string | null;
+}
+
+export interface ClinicalFeatureItem {
+  name: string;
+  field: string;
+  type: string;
+  range: string;
+  encoding: string;
+  description: string;
+  missing_handling: string;
+}
+
+export interface ClinicalFeaturesResponse {
+  features: ClinicalFeatureItem[];
+  privacy_notice: string;
 }
