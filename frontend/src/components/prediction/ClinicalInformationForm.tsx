@@ -43,8 +43,27 @@ export default function ClinicalInformationForm({
           </p>
         </div>
 
-        {/* 3-Column Grid for 6 Clinical Features */}
+        {/* Form Inputs Grid */}
         <div className="space-y-4">
+          {/* Subject / Case Identifier */}
+          <div className="space-y-1">
+            <label htmlFor="case-id-input" className="text-xs font-bold text-[#142B4E] flex items-center justify-between">
+              <span>Subject / Case ID</span>
+              <span className="text-[10px] font-normal text-slate-400">e.g. ADNI-041-S-6786 or CASE-001</span>
+            </label>
+            <input
+              id="case-id-input"
+              aria-label="Subject / Case ID"
+              type="text"
+              value={values.caseId}
+              onChange={(e) => onChange('caseId', e.target.value)}
+              placeholder="e.g. ADNI-041-S-6786"
+              maxLength={40}
+              className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold font-mono text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
+            />
+            {errors.caseId && <div className="text-[10px] text-rose-600 font-semibold">{errors.caseId}</div>}
+          </div>
+
           {/* Row 1: Age, Sex, MMSE */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Age */}

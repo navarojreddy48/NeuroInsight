@@ -107,6 +107,11 @@ export default function Predict() {
   const validateInputs = (): boolean => {
     const errs: Record<string, string> = {};
 
+    const trimmedCaseId = clinicalValues.caseId.trim();
+    if (trimmedCaseId && !/^[A-Za-z0-9_-]{3,40}$/.test(trimmedCaseId)) {
+      errs.caseId = 'Subject / Case ID must be 3-40 characters (letters, numbers, hyphens, underscores).';
+    }
+
     if (!mriFile || !petFile) {
       setError('Add the required paired volumes (T1 MRI and 18F-AV45 PET scans are required).');
       return false;

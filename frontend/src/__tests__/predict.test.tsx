@@ -61,6 +61,7 @@ describe('Brain Analysis & Prediction Page Unit Tests', () => {
       />
     );
 
+    expect(screen.getByLabelText(/Subject \/ Case ID/i)).toBeDefined();
     expect(screen.getByLabelText(/Age/i)).toBeDefined();
     expect(screen.getByLabelText(/Biological Sex/i)).toBeDefined();
     expect(screen.queryByLabelText(/Education/i)).toBeNull();
