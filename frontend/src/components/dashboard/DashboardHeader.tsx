@@ -1,5 +1,5 @@
 import {useState, useEffect, useRef} from 'react';
-import {Link} from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 import {
   Menu,
   Bell,
@@ -13,12 +13,16 @@ import {
 } from 'lucide-react';
 import {fetchHealth} from '../../services/api';
 import type {ServiceHealth} from '../../types';
+import {useAuth} from '../../context/AuthContext';
 
 interface DashboardHeaderProps {
   onOpenMobile: () => void;
 }
 
 export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
+  const {user, logout} = useAuth();
+  const navigate = useNavigate();
+
   const [engineState, setEngineState] = useState<'checking' | 'ready' | 'offline'>('checking');
   const [healthData, setHealthData] = useState<ServiceHealth | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -26,6 +30,10 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
 
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  const displayName = user?.full_name || 'Dr. Navaroj Reddy';
+  const displayRole = user?.role ? (user.role === 'researcher' ? 'Research Investigator' : user.role) : 'Research User';
+  const displayEmail = user?.email || 'operator@neuroinsight.local';
 
   // Check health on mount and periodically
   const checkServiceHealth = async () => {
@@ -175,8 +183,8 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
               <User size={16} className="text-white" />
             </div>
             <div className="hidden sm:flex flex-col text-left">
-              <span className="text-xs font-bold text-white leading-tight">Dr. Navaroj Reddy</span>
-              <span className="text-[10px] font-medium text-slate-400">Research User</span>
+              <span className="text-xs font-bold text-white leading-tight">{displayName}</span>
+              <span className="text-[10px] font-medium text-slate-400">{displayRole}</span>
             </div>
             <ChevronDown size={14} className="text-slate-400 hidden sm:block" />
           </button>
@@ -184,8 +192,8 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
           {profileOpen && (
             <div className="absolute right-0 mt-3 w-56 bg-white rounded-2xl border border-[#DFE9F5] shadow-xl p-3 z-50 animate-in fade-in duration-150 space-y-1">
               <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                <div className="text-xs font-bold text-[#142B4E]">Dr. Navaroj Reddy</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate">Research Operator #041</div>
+                <div className="text-xs font-bold text-[#142B4E]">{displayName}</div>
+                <div className="text-[10px] text-slate-400 font-mono truncate">{displayEmail}</div>
               </div>
 
               <Link
@@ -196,13 +204,18 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
                 <span>About Platform</span>
               </Link>
 
-              <Link
-                to="/"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+              <button
+                type="button"
+                onClick={async () => {
+                  setProfileOpen(false);
+                  await logout();
+                  navigate('/', {replace: true});
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
               >
                 <LogOut size={14} />
-                <span>Return to Landing</span>
-              </Link>
+                <span>Sign Out</span>
+              </button>
             </div>
           )}
         </div>

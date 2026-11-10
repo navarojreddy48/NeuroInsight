@@ -5,10 +5,24 @@ import type {
   DatasetManifestInfo,
   DatasetValidationSummary,
   ClinicalFeaturesResponse,
+  User,
+  AuthResponse,
+  LoginCredentials,
+  RegisterData,
 } from '../types';
 
 export const API_BASE_URL = 'http://127.0.0.1:8000';
 export const SERVICE_TOKEN = 'NeuroInsight-Local-Operator-Session-Token-2026-Ready';
+
+export function getAuthToken(): string {
+  try {
+    const userToken = localStorage.getItem('neuroinsight_token');
+    if (userToken) return userToken;
+  } catch {
+    // Ignore in non-browser or test environments
+  }
+  return SERVICE_TOKEN;
+}
 
 export interface ModelInfo {
   name: string;
@@ -38,7 +52,7 @@ export async function fetchHealth(): Promise<{connected: boolean; health?: Servi
   try {
     const res = await fetch(`${API_BASE_URL}/api/health`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -57,7 +71,7 @@ export async function fetchModelInfo(): Promise<ModelInfo | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/model-info`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -72,7 +86,7 @@ export async function fetchPredictions(): Promise<{items: Job[]; error?: string}
   try {
     const res = await fetch(`${API_BASE_URL}/api/predictions`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -95,7 +109,7 @@ export function uploadPrediction(
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${API_BASE_URL}/api/predictions`);
-    xhr.setRequestHeader('Authorization', `Bearer ${SERVICE_TOKEN}`);
+    xhr.setRequestHeader('Authorization', `Bearer ${getAuthToken()}`);
     xhr.setRequestHeader('Idempotency-Key', idempotencyKey);
     xhr.timeout = 180000;
 
@@ -131,7 +145,7 @@ export function uploadPrediction(
 export async function fetchJobStatus(jobId: string): Promise<Job> {
   const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/status`, {
     headers: {
-      Authorization: `Bearer ${SERVICE_TOKEN}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
     cache: 'no-store',
   });
@@ -144,7 +158,7 @@ export async function fetchJobStatus(jobId: string): Promise<Job> {
 export async function fetchPrediction(jobId: string): Promise<Job> {
   const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}`, {
     headers: {
-      Authorization: `Bearer ${SERVICE_TOKEN}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
     cache: 'no-store',
   });
@@ -161,7 +175,7 @@ export async function fetchArtifacts(jobId: string): Promise<{name: string; byte
   try {
     const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/artifacts`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -177,7 +191,7 @@ export async function fetchArtifactBlobUrl(jobId: string, name: string): Promise
   try {
     const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/artifacts/${name}`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -202,7 +216,7 @@ export async function fetchSliceBlobUrl(
     }
     const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/slice/${modality}?${params.toString()}`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -221,7 +235,7 @@ export async function fetchGradCamBlobUrl(
   try {
     const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/gradcam/${modality}`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -236,7 +250,7 @@ export async function fetchGradCamBlobUrl(
 export async function downloadPredictionReport(jobId: string, caseId?: string): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/report`, {
     headers: {
-      Authorization: `Bearer ${SERVICE_TOKEN}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
     cache: 'no-store',
   });
@@ -258,7 +272,7 @@ export async function fetchDatasetOverview(): Promise<DatasetOverview | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/dataset/overview`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -273,7 +287,7 @@ export async function fetchDatasetManifest(): Promise<DatasetManifestInfo | null
   try {
     const res = await fetch(`${API_BASE_URL}/api/dataset/manifest`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -288,7 +302,7 @@ export async function fetchDatasetValidation(): Promise<DatasetValidationSummary
   try {
     const res = await fetch(`${API_BASE_URL}/api/dataset/validation`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -303,7 +317,7 @@ export async function fetchClinicalFeatures(): Promise<ClinicalFeaturesResponse 
   try {
     const res = await fetch(`${API_BASE_URL}/api/dataset/clinical-features`, {
       headers: {
-        Authorization: `Bearer ${SERVICE_TOKEN}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       cache: 'no-store',
     });
@@ -317,7 +331,7 @@ export async function fetchClinicalFeatures(): Promise<ClinicalFeaturesResponse 
 export async function downloadDatasetSummary(): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/api/dataset/summary-export`, {
     headers: {
-      Authorization: `Bearer ${SERVICE_TOKEN}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
     cache: 'no-store',
   });
@@ -333,4 +347,65 @@ export async function downloadDatasetSummary(): Promise<void> {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+
+export async function apiLogin(credentials: LoginCredentials): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(credentials),
+  });
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.detail || `Login failed (HTTP ${res.status})`);
+  }
+  return res.json();
+}
+
+export async function apiRegister(data: RegisterData): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.detail || `Registration failed (HTTP ${res.status})`);
+  }
+  return res.json();
+}
+
+export async function apiGetMe(): Promise<User | null> {
+  const token = getAuthToken();
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function apiLogout(): Promise<void> {
+  const token = getAuthToken();
+  try {
+    await fetch(`${API_BASE_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch {
+    // Best-effort logout
+  }
 }

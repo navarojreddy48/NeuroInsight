@@ -32,7 +32,7 @@ def isolate_test_database():
     with test_engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE TABLE audit_logs, prediction_records, clinical_metadata, jobs, research_subjects, model_metadata CASCADE"
+                "TRUNCATE TABLE user_sessions, users, audit_logs, prediction_records, clinical_metadata, jobs, research_subjects, model_metadata CASCADE"
             )
         )
     yield

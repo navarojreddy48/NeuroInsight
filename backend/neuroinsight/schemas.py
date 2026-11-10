@@ -41,3 +41,25 @@ class RawMetadata(BaseModel):
     paired_subject:Literal[True]
     attenuation_corrected:Literal[True]
     t1_weighted_mri:Literal[True]
+
+class UserRegisterRequest(BaseModel):
+    model_config = ConfigDict(extra='ignore')
+    email: str
+    password: str
+    full_name: str
+    role: str = 'researcher'
+
+class UserLoginRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    email: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: int
+    email: str
+    full_name: str
+    role: str
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserResponse

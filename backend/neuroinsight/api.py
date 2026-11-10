@@ -17,13 +17,14 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from validation import MODEL_SHA
-from .schemas import Clinical,Preparation,RawMetadata
+from .schemas import Clinical,Preparation,RawMetadata,UserRegisterRequest,UserLoginRequest,UserResponse,AuthResponse
 from .raw_pipeline import RawPipeline,RawTools
 from .explain import ExplainEngine
 from .artifacts import Artifacts,ALLOWED
 from .settings import Settings
 from .database import get_db, check_db_connection, close_db_engine
-from .models import ResearchSubject, ClinicalMetadata, PredictionRecord, Job, AuditLog
+from .models import ResearchSubject, ClinicalMetadata, PredictionRecord, Job, AuditLog, User, UserSession
+from .auth import hash_password, verify_password, validate_email, create_session, verify_session, revoke_session
 from .store import Store,Conflict,public
 from .preprocessing import PreparationEngine,digest
 from .jobs import Jobs
@@ -71,18 +72,124 @@ def create_app(settings=None,model_factory=None):
         yield
         await asyncio.to_thread(app.state.jobs.close);store.close();close_db_engine();tempfile.tempdir=old_tempdir
     app=FastAPI(title='NeuroInsight Research Platform',version='2.0.0',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+    public_paths = {'/api/auth/login', '/api/auth/register'}
     @app.middleware('http')
-    async def guards(request,call_next):
-        if request.method!='OPTIONS' and request.url.path.startswith(('/api','/v1')):
-            supplied=request.headers.get('authorization','')
-            if len(cfg.token)<32 or not hmac.compare_digest(supplied,'Bearer '+cfg.token):
-                return JSONResponse({'detail':'Authorized research service token required.'},401,headers={'Cache-Control':'no-store'})
-            request.state.owner=hashlib.sha256(cfg.token.encode()).hexdigest()
-        response=await call_next(request)
-        response.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
+    async def guards(request, call_next):
+        if request.method != 'OPTIONS' and request.url.path.startswith(('/api', '/v1')):
+            if request.url.path not in public_paths:
+                supplied = request.headers.get('authorization', '')
+                token = ''
+                if supplied.startswith('Bearer '):
+                    token = supplied[7:].strip()
+                elif supplied:
+                    token = supplied.strip()
+
+                is_service_token = len(cfg.token) >= 32 and hmac.compare_digest(token, cfg.token)
+
+                if is_service_token:
+                    request.state.owner = hashlib.sha256(cfg.token.encode()).hexdigest()
+                    request.state.user = {
+                        'id': 0,
+                        'email': 'operator@neuroinsight.local',
+                        'full_name': 'Dr. Navaroj Reddy',
+                        'role': 'lead_researcher',
+                    }
+                elif token.startswith('nis_'):
+                    from .database import SessionLocal
+                    with SessionLocal() as db:
+                        user = verify_session(db, token)
+                        if not user:
+                            return JSONResponse({'detail': 'Invalid or expired session token.'}, 401, headers={'Cache-Control': 'no-store'})
+                        request.state.owner = f"user_{user.id}"
+                        request.state.user = {
+                            'id': user.id,
+                            'email': user.email,
+                            'full_name': user.full_name,
+                            'role': user.role,
+                        }
+                else:
+                    return JSONResponse({'detail': 'Authorized research service token or user session required.'}, 401, headers={'Cache-Control': 'no-store'})
+
+        response = await call_next(request)
+        response.headers.update({'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'})
         return response
     # Outer CORS middleware also covers auth/error responses for approved origins.
     app.add_middleware(CORSMiddleware,allow_origins=cfg.origins,allow_methods=['GET','POST','DELETE'],allow_headers=['Authorization','Content-Type','Idempotency-Key'])
+    @app.post('/api/auth/register', response_model=AuthResponse, status_code=201)
+    async def auth_register(payload: UserRegisterRequest, db: Session = Depends(get_db)):
+        email = payload.email.strip().lower()
+        if not validate_email(email):
+            raise HTTPException(422, 'Invalid email address format.')
+        if len(payload.full_name.strip()) < 2:
+            raise HTTPException(422, 'Full name must be at least 2 characters.')
+        if len(payload.password) < 8:
+            raise HTTPException(422, 'Password must be at least 8 characters long.')
+
+        existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+        if existing:
+            raise HTTPException(409, 'An account with this email address already exists.')
+
+        pwd_hash = hash_password(payload.password)
+        new_user = User(
+            email=email,
+            full_name=payload.full_name.strip(),
+            password_hash=pwd_hash,
+            role='researcher',
+            is_active=True,
+        )
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+
+        session = create_session(db, new_user.id)
+        return {
+            'token': session.token,
+            'user': {
+                'id': new_user.id,
+                'email': new_user.email,
+                'full_name': new_user.full_name,
+                'role': new_user.role,
+            }
+        }
+
+    @app.post('/api/auth/login', response_model=AuthResponse)
+    async def auth_login(payload: UserLoginRequest, db: Session = Depends(get_db)):
+        email = payload.email.strip().lower()
+        if not email or not payload.password:
+            raise HTTPException(400, 'Email and password are required.')
+
+        user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+        if not user or not verify_password(payload.password, user.password_hash):
+            raise HTTPException(401, 'Invalid email or password.')
+
+        if not user.is_active:
+            raise HTTPException(403, 'Account is deactivated. Contact platform administrator.')
+
+        session = create_session(db, user.id)
+        return {
+            'token': session.token,
+            'user': {
+                'id': user.id,
+                'email': user.email,
+                'full_name': user.full_name,
+                'role': user.role,
+            }
+        }
+
+    @app.get('/api/auth/me')
+    async def auth_me(request: Request, db: Session = Depends(get_db)):
+        user_info = getattr(request.state, 'user', None)
+        if user_info:
+            return user_info
+        raise HTTPException(401, 'Not authenticated.')
+
+    @app.post('/api/auth/logout')
+    async def auth_logout(request: Request, db: Session = Depends(get_db)):
+        supplied = request.headers.get('authorization', '')
+        token = supplied[7:].strip() if supplied.startswith('Bearer ') else supplied.strip()
+        if token and token.startswith('nis_'):
+            revoke_session(db, token)
+        return {'detail': 'Logged out successfully.'}
     @app.get('/api/health')
     @app.get('/v1/health')
     async def health(request:Request):

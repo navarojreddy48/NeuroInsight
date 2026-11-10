@@ -1,6 +1,7 @@
 import {useState} from 'react';
-import {ArrowRight, Menu, X} from 'lucide-react';
+import {ArrowRight, Menu, X, LayoutDashboard} from 'lucide-react';
 import {Link, useLocation} from 'react-router-dom';
+import {useAuth} from '../context/AuthContext';
 
 interface NavbarProps {
   activeSection?: string;
@@ -9,17 +10,17 @@ interface NavbarProps {
 export default function Navbar({activeSection}: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const {isAuthenticated} = useAuth();
 
   // Determine active item from prop or router pathname
   const isAboutPage = location.pathname.startsWith('/about');
-  const currentActive = activeSection || (isAboutPage ? 'about' : 'home');
+  const isResearchPage = location.pathname.startsWith('/research');
+  const currentActive = activeSection || (isAboutPage ? 'about' : isResearchPage ? 'research' : 'home');
 
   const navLinks = [
-    {name: 'Home', href: isAboutPage ? '/' : '#home', id: 'home', isRouterLink: isAboutPage},
-    {name: 'About', href: isAboutPage ? '#about-hero' : '/about', id: 'about', isRouterLink: !isAboutPage},
-    {name: 'Features', href: '#features', id: 'features', isRouterLink: false},
-    {name: 'Research', href: '#architecture', id: 'architecture', isRouterLink: false},
-    {name: 'Contact', href: '#contact', id: 'contact', isRouterLink: false},
+    {name: 'Home', href: '/', id: 'home'},
+    {name: 'About', href: '/about', id: 'about'},
+    {name: 'Research / Methodology', href: '/research-methodology', id: 'research'},
   ];
 
   return (
@@ -48,61 +49,59 @@ export default function Navbar({activeSection}: NavbarProps) {
           </div>
         </Link>
 
-        {/* Right Section: Navigation Links & CTA */}
+        {/* Right Section: Navigation Links & CTA Buttons */}
         <div className="flex items-center gap-8">
           <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300" aria-label="Main navigation">
             {navLinks.map((link) => {
               const isActive = currentActive === link.id;
-              const linkClasses = `transition-colors duration-200 relative py-1 ${
-                isActive
-                  ? 'text-[#08D9F2] font-bold'
-                  : 'hover:text-[#08D9F2]'
-              }`;
-
-              if (link.isRouterLink) {
-                return (
-                  <Link key={link.name} to={link.href} className={linkClasses}>
-                    {link.name}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#08D9F2] rounded-full shadow-[0_0_8px_#08D9F2]" />
-                    )}
-                  </Link>
-                );
-              }
-
               return (
-                <a
+                <Link
                   key={link.name}
-                  href={link.href}
-                  className={linkClasses}
+                  to={link.href}
+                  className={`transition-colors duration-200 relative py-1 ${
+                    isActive
+                      ? 'text-[#08D9F2] font-bold'
+                      : 'hover:text-[#08D9F2]'
+                  }`}
                 >
                   {link.name}
                   {isActive && (
                     <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#08D9F2] rounded-full shadow-[0_0_8px_#08D9F2]" />
                   )}
-                </a>
+                </Link>
               );
             })}
           </nav>
 
-          {/* Primary CTA Button */}
+          {/* Action Buttons */}
           <div className="flex items-center gap-3">
-            {isAboutPage ? (
-              <a
-                href="#cta"
-                className="inline-flex items-center gap-2 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-[#08D9F2]/20 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
-              >
-                <span>Get Started</span>
-                <ArrowRight size={16} strokeWidth={2.5} />
-              </a>
-            ) : (
+            {isAuthenticated ? (
               <Link
-                to="/about"
-                className="inline-flex items-center gap-2 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-[#08D9F2]/20 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
+                to="/dashboard"
+                className="inline-flex items-center gap-2 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-[#08D9F2]/20 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
               >
-                <span>Get Started</span>
-                <ArrowRight size={16} strokeWidth={2.5} />
+                <LayoutDashboard size={16} />
+                <span>Dashboard</span>
               </Link>
+            ) : (
+              <div className="hidden sm:flex items-center gap-3">
+                {/* Secondary Button: Login */}
+                <Link
+                  to="/login"
+                  className="px-4 py-2 text-sm font-bold text-slate-200 hover:text-white border border-[#0B2B55] hover:border-[#08D9F2] bg-[#071A36]/80 rounded-xl transition-all"
+                >
+                  Login
+                </Link>
+
+                {/* Primary Button: Get Started */}
+                <Link
+                  to="/register"
+                  className="inline-flex items-center gap-2 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm px-5 py-2 rounded-xl shadow-lg shadow-[#08D9F2]/20 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
+                >
+                  <span>Get Started</span>
+                  <ArrowRight size={16} strokeWidth={2.5} />
+                </Link>
+              </div>
             )}
 
             {/* Mobile Menu Toggle Button */}
@@ -122,30 +121,46 @@ export default function Navbar({activeSection}: NavbarProps) {
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
         <div className="md:hidden py-4 border-t border-[#0B2B55] space-y-3 text-sm font-semibold animate-in fade-in duration-200">
-          {navLinks.map((link) => {
-            if (link.isRouterLink) {
-              return (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-slate-200 hover:text-[#08D9F2] transition-colors"
-                >
-                  {link.name}
-                </Link>
-              );
-            }
-            return (
-              <a
-                key={link.name}
-                href={link.href}
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              to={link.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-slate-200 hover:text-[#08D9F2] transition-colors"
+            >
+              {link.name}
+            </Link>
+          ))}
+
+          <div className="pt-3 border-t border-[#0B2B55] flex flex-col gap-2">
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-slate-200 hover:text-[#08D9F2] transition-colors"
+                className="w-full text-center py-2.5 text-sm font-extrabold text-[#06152F] bg-[#08D9F2] rounded-xl shadow-md transition-colors flex items-center justify-center gap-2"
               >
-                {link.name}
-              </a>
-            );
-          })}
+                <LayoutDashboard size={16} />
+                <span>Go to Dashboard</span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-center py-2 text-sm font-bold text-white border border-[#0B2B55] rounded-xl hover:bg-[#0B2B55]/50 transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-center py-2 text-sm font-extrabold text-[#06152F] bg-[#08D9F2] rounded-xl shadow-md transition-colors"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       )}
     </header>

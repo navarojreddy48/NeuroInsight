@@ -1,4 +1,5 @@
 import {ArrowRight, Sparkles} from 'lucide-react';
+import {Link} from 'react-router-dom';
 
 export default function CTASection() {
   return (
@@ -26,13 +27,13 @@ export default function CTASection() {
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-4">
-            <a
-              href="#about"
+            <Link
+              to="/register"
               className="inline-flex items-center gap-2.5 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm sm:text-base px-8 py-4 rounded-xl shadow-xl shadow-[#08D9F2]/25 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
             >
               <span>Get Started</span>
               <ArrowRight size={18} strokeWidth={2.5} />
-            </a>
+            </Link>
 
             <a
               href="#architecture"

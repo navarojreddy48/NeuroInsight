@@ -1,4 +1,5 @@
-import {ArrowRight, ChevronRight, Sparkles} from 'lucide-react';
+import {ArrowRight, ChevronRight, Sparkles, LogIn} from 'lucide-react';
+import {Link} from 'react-router-dom';
 import BrainIllustration from './BrainIllustration';
 
 export default function HeroSection() {
@@ -37,18 +38,27 @@ export default function HeroSection() {
           {/* CTA Buttons */}
           <div className="flex flex-wrap items-center gap-4 pt-2">
             {/* Primary Button */}
-            <a
-              href="#about"
+            <Link
+              to="/register"
               className="inline-flex items-center gap-2.5 bg-[#08D9F2] hover:bg-[#078BFF] text-[#06152F] hover:text-white font-extrabold text-sm sm:text-base px-8 py-4 rounded-xl shadow-xl shadow-[#08D9F2]/25 hover:shadow-[#078BFF]/40 transition-all duration-200 transform hover:-translate-y-0.5"
             >
               <span>Get Started</span>
               <ArrowRight size={18} strokeWidth={2.5} />
-            </a>
+            </Link>
 
-            {/* Secondary Button */}
+            {/* Login Button */}
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 bg-[#071A36] hover:bg-[#0B2B55] text-white font-bold text-sm sm:text-base px-6 py-4 rounded-xl border border-[#0B2B55] hover:border-[#08D9F2] backdrop-blur-sm transition-all duration-200"
+            >
+              <LogIn size={17} className="text-[#08D9F2]" />
+              <span>Login</span>
+            </Link>
+
+            {/* Explore Platform Link */}
             <a
               href="#features"
-              className="inline-flex items-center gap-2 bg-transparent hover:bg-[#0B2B55]/60 text-white font-semibold text-sm sm:text-base px-7 py-4 rounded-xl border border-slate-500 hover:border-[#08D9F2] backdrop-blur-sm transition-all duration-200"
+              className="inline-flex items-center gap-2 bg-transparent hover:bg-[#0B2B55]/60 text-slate-300 hover:text-white font-semibold text-sm sm:text-base px-6 py-4 rounded-xl border border-slate-700 hover:border-slate-500 backdrop-blur-sm transition-all duration-200"
             >
               <span>Explore Platform</span>
               <ChevronRight size={18} className="text-[#08D9F2]" />
