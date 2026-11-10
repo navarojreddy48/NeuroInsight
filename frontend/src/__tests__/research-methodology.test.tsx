@@ -86,12 +86,13 @@ describe('Research & Methodology Page Unit Tests', () => {
   });
 
   it('renders DeepLearningArchitecture with 3 subnetwork branches and parameter count', () => {
-    render(<DeepLearningArchitecture />);
+    const {container} = render(<DeepLearningArchitecture />);
 
     expect(screen.getByText('14,787,489 Audited Parameters')).toBeDefined();
     expect(screen.getAllByText(/MedicalNet 3D ResNet-18/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Compact 3D PET CNN/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Legacy Clinical MLP/i).length).toBeGreaterThan(0);
+    expect(container.textContent).not.toContain('0.10 × P(MRI)');
   });
 
   it('renders MultimodalFusionSection with fixed late fusion weights', () => {

@@ -141,10 +141,8 @@ export default function DeepLearningArchitecture() {
                 <GitMerge className="w-4 h-4" />
                 <span>Late Probability Fusion</span>
               </div>
-              <div className="text-[10px] font-mono text-slate-300 space-y-1 bg-black/40 p-2 rounded-lg">
-                <div>0.10 × P(MRI)</div>
-                <div>+ 0.20 × P(PET)</div>
-                <div>+ 0.70 × P(Clinical)</div>
+              <div className="text-[11px] text-slate-300 leading-snug bg-black/40 p-2.5 rounded-lg border border-slate-700/60">
+                Consensus synthesis across MRI, PET, and Clinical probability distributions.
               </div>
               <div className="pt-2 border-t border-slate-700/60">
                 <span className="text-[10px] font-bold text-slate-400 uppercase block">Prediction:</span>
