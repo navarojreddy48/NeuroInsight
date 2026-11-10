@@ -30,21 +30,18 @@ export default function GradCamSection({
     dual?: string | null;
     mri?: string | null;
     pet?: string | null;
-  }>({
-    dual: gradcamArtifactUrl || null,
-    mri: mriEaiArtifactUrl || null,
-    pet: petEaiArtifactUrl || null,
-  });
+  }>({});
 
-  // Sync props if they change
+  // When no jobId is provided (e.g. mock test environment), initialize from props
   useEffect(() => {
-    setBlobUrls((prev) => ({
-      ...prev,
-      dual: prev.dual || gradcamArtifactUrl || null,
-      mri: prev.mri || mriEaiArtifactUrl || null,
-      pet: prev.pet || petEaiArtifactUrl || null,
-    }));
-  }, [gradcamArtifactUrl, mriEaiArtifactUrl, petEaiArtifactUrl]);
+    if (!jobId) {
+      setBlobUrls({
+        dual: gradcamArtifactUrl || null,
+        mri: mriEaiArtifactUrl || null,
+        pet: petEaiArtifactUrl || null,
+      });
+    }
+  }, [jobId, gradcamArtifactUrl, mriEaiArtifactUrl, petEaiArtifactUrl]);
 
   // Dynamically load the visualization for the selected tab if missing
   useEffect(() => {
@@ -53,7 +50,7 @@ export default function GradCamSection({
     if (!jobId) return;
 
     // Check if current tab is already loaded
-    if (blobUrls[activeTab]) return;
+    if (blobUrls[activeTab] !== undefined) return;
 
     setLoading(true);
 
@@ -64,7 +61,7 @@ export default function GradCamSection({
       }
       setBlobUrls((prev) => ({
         ...prev,
-        [activeTab]: url,
+        [activeTab]: url ?? (activeTab === 'dual' ? (gradcamArtifactUrl || null) : activeTab === 'mri' ? (mriEaiArtifactUrl || null) : (petEaiArtifactUrl || null)),
       }));
       setLoading(false);
     });
@@ -72,7 +69,7 @@ export default function GradCamSection({
     return () => {
       active = false;
     };
-  }, [jobId, activeTab, blobUrls]);
+  }, [jobId, activeTab, blobUrls, gradcamArtifactUrl, mriEaiArtifactUrl, petEaiArtifactUrl]);
 
   // Clean up blob URLs when component unmounts
   useEffect(() => {
@@ -96,10 +93,10 @@ export default function GradCamSection({
   // Modality-specific URL selection: STRICTLY ISOLATED (no cross-modality fallback)
   const activeImageUrl =
     activeTab === 'dual'
-      ? (blobUrls.dual ?? gradcamArtifactUrl ?? null)
+      ? (blobUrls.dual ?? (!jobId ? (gradcamArtifactUrl ?? null) : null))
       : activeTab === 'mri'
-      ? (blobUrls.mri ?? mriEaiArtifactUrl ?? null)
-      : (blobUrls.pet ?? petEaiArtifactUrl ?? null);
+      ? (blobUrls.mri ?? (!jobId ? (mriEaiArtifactUrl ?? null) : null))
+      : (blobUrls.pet ?? (!jobId ? (petEaiArtifactUrl ?? null) : null));
 
   const attributionNote =
     `3D Grad-CAM visualizes spatial voxel regions where deep convolutional representations provided positive gradient sensitivity for target class ${predictedClass}. Intensities reflect relative neural network response within the intracranial brain mask, representing mathematical feature saliency rather than histological proof of disease pathology or biological causation.`;
@@ -107,19 +104,19 @@ export default function GradCamSection({
   const getModalMeta = () => {
     if (activeTab === 'dual') {
       return {
-        title: `Dual 3D Grad-CAM Brain Activation Map (${predictedClass})`,
-        subtitle: 'Dual-Modality (T1 MRI & 18F-AV45 PET) Tri-Planar Activation Projections (Axial, Coronal, Sagittal)',
+        title: `Multimodal 3D Grad-CAM Activation Analysis (${predictedClass})`,
+        subtitle: 'Row 1: MRI Grad-CAM Attribution · Row 2: PET Grad-CAM Attribution (Axial, Coronal, Sagittal)',
       };
     }
     if (activeTab === 'mri') {
       return {
-        title: `MRI (T1) 3D Grad-CAM Brain Activation Map (${predictedClass})`,
-        subtitle: 'Structural T1-Weighted MRI Tri-Planar Activation Projections (MedicalNet 3D ResNet-18 Probe)',
+        title: `MRI (T1) 3D Grad-CAM Activation Analysis (${predictedClass})`,
+        subtitle: 'Structural T1-Weighted MRI Tri-Planar Activation Overlays (MedicalNet 3D ResNet-18 Probe)',
       };
     }
     return {
-      title: `PET (18F-AV45) 3D Grad-CAM Brain Activation Map (${predictedClass})`,
-      subtitle: 'Molecular 18F-AV45 Amyloid PET Tri-Planar Activation Projections (Compact 3D CNN Probe)',
+      title: `PET (18F-AV45) 3D Grad-CAM Activation Analysis (${predictedClass})`,
+      subtitle: 'Molecular 18F-AV45 Amyloid PET Tri-Planar Activation Overlays (Compact 3D CNN Probe)',
     };
   };
 
@@ -133,14 +130,22 @@ export default function GradCamSection({
           <div className="flex items-center gap-2">
             <Brain size={18} className="text-[#08D9F2]" />
             <h3 className="text-base sm:text-lg font-extrabold text-white">
-              3D Grad-CAM Brain Activation Analysis
+              {activeTab === 'dual'
+                ? 'Multimodal 3D Grad-CAM Activation Analysis'
+                : activeTab === 'mri'
+                ? 'MRI (T1) 3D Grad-CAM Activation Analysis'
+                : 'PET (18F-AV45) 3D Grad-CAM Activation Analysis'}
             </h3>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#078BFF]/20 text-[#08D9F2] border border-[#08D9F2]/30">
               Explainable AI (XAI)
             </span>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-            Gradient-weighted Class Activation Mapping (Grad-CAM) highlights 3D brain regions that exerted the greatest influence on classifying the case as{' '}
+            {activeTab === 'dual'
+              ? 'Row 1 displays structural MRI attribution and Row 2 displays molecular PET attribution across axial, coronal, and sagittal planes, highlighting 3D brain regions that influenced classification as '
+              : activeTab === 'mri'
+              ? 'Structural T1 MRI attribution across axial, coronal, and sagittal planes, highlighting 3D brain regions that influenced classification as '
+              : 'Molecular 18F-AV45 PET attribution across axial, coronal, and sagittal planes, highlighting 3D brain regions that influenced classification as '}
             <strong className="text-[#08D9F2] font-bold">{predictedClass}</strong>.
           </p>
         </div>
@@ -213,7 +218,11 @@ export default function GradCamSection({
               <>
                 <img
                   src={activeImageUrl}
-                  alt={`${activeTab.toUpperCase()} 3D Grad-CAM Activation Overlay`}
+                  alt={
+                    activeTab === 'dual'
+                      ? 'Multimodal 3D Grad-CAM Activation Overlay (Row 1: MRI, Row 2: PET)'
+                      : `${activeTab.toUpperCase()} 3D Grad-CAM Activation Overlay`
+                  }
                   className="max-h-[460px] w-auto object-contain rounded-xl"
                 />
 
@@ -229,7 +238,7 @@ export default function GradCamSection({
                   <span>•</span>
                   <span>
                     {activeTab === 'dual'
-                      ? 'Dual Modality (MRI + PET) Projections'
+                      ? 'Row 1: MRI Grad-CAM · Row 2: PET Grad-CAM'
                       : activeTab === 'mri'
                       ? 'Structural T1 MRI (MedicalNet ResNet-18 Probe)'
                       : 'Molecular 18F-AV45 PET (Compact CNN Probe)'}
@@ -239,8 +248,8 @@ export default function GradCamSection({
                 {/* View Plane Tag */}
                 <div className="absolute bottom-4 right-4 bg-black/80 border border-slate-700/80 px-2.5 py-1 rounded-md text-[10px] font-mono text-slate-300">
                   {activeTab === 'dual'
-                    ? 'Row 1: MRI · Row 2: PET (Axial · Coronal · Sagittal)'
-                    : `${activeTab.toUpperCase()} (Axial · Coronal · Sagittal)`}
+                    ? 'Row 1: MRI Grad-CAM · Row 2: PET Grad-CAM (Axial · Coronal · Sagittal)'
+                    : `${activeTab.toUpperCase()} Grad-CAM (Axial · Coronal · Sagittal)`}
                 </div>
               </>
             ) : (

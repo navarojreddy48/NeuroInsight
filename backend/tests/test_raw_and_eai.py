@@ -168,4 +168,16 @@ def test_gradcam_overlay_rendering_and_alignment(client, config):
     assert res_dual.headers['content-type'] == 'image/png'
     img_dual = Image.open(io.BytesIO(res_dual.content))
     assert img_dual.size[0] > 1000 and img_dual.size[1] > 600
+    arr_dual = np.array(img_dual)
+    h_mid = arr_dual.shape[0] // 2
+    row1 = arr_dual[:h_mid, :]
+    row2 = arr_dual[h_mid:, :]
+    diff_r1 = np.abs(row1[:,:,0].astype(int) - row1[:,:,1].astype(int)) + np.abs(row1[:,:,1].astype(int) - row1[:,:,2].astype(int))
+    diff_r2 = np.abs(row2[:,:,0].astype(int) - row2[:,:,1].astype(int)) + np.abs(row2[:,:,1].astype(int) - row2[:,:,2].astype(int))
+    assert np.count_nonzero(diff_r1 > 20) > 1000  # MRI Grad-CAM on Row 1
+    assert np.count_nonzero(diff_r2 > 20) > 1000  # PET Grad-CAM on Row 2
+
+    # Verify cached MRI_PET_GRADCAM.png artifact
+    target = client.app.state.artifacts.verified(jid, 'MRI_PET_GRADCAM.png')
+    assert target.is_file()
 

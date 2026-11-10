@@ -624,7 +624,7 @@ def create_app(settings=None,model_factory=None):
                 ax_m.set_facecolor('#06152F')
                 ax_m.imshow(blended_m, origin='lower')
                 ax_m.axis('off')
-                ax_m.set_title(f'MRI (T1) · {planes[axis]} (Slice {idx})', color='white', fontsize=10, fontweight='bold', pad=6)
+                ax_m.set_title(f'Row 1: MRI (T1) · {planes[axis]} (Slice {idx})', color='white', fontsize=10, fontweight='bold', pad=6)
 
                 # Row 1: PET
                 grey_p = np.take(pet_base, idx, axis).T
@@ -638,16 +638,26 @@ def create_app(settings=None,model_factory=None):
                 ax_p.set_facecolor('#06152F')
                 ax_p.imshow(blended_p, origin='lower')
                 ax_p.axis('off')
-                ax_p.set_title(f'PET (18F-AV45) · {planes[axis]} (Slice {idx})', color='white', fontsize=10, fontweight='bold', pad=6)
+                ax_p.set_title(f'Row 2: PET (18F-AV45) · {planes[axis]} (Slice {idx})', color='white', fontsize=10, fontweight='bold', pad=6)
 
-            fig.suptitle(f'Dual-Modality 3D Grad-CAM Activation Projections · Target: {pred_class}', color='#08D9F2', fontsize=12, fontweight='bold', y=0.98)
+            fig.suptitle(f'Multimodal 3D Grad-CAM Activation Analysis · Target: {pred_class}', color='#08D9F2', fontsize=12, fontweight='bold', y=0.98)
             fig.tight_layout(rect=(0, 0, 1, 0.94))
 
             buf = io.BytesIO()
             fig.savefig(buf, format='png', dpi=120, facecolor='#06152F')
             plt.close(fig)
             buf.seek(0)
-            return Response(content=buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+            img_bytes = buf.getvalue()
+
+            # Cache into folder / 'MRI_PET_GRADCAM.png' and update FINISHED.json if folder is writable
+            try:
+                cam_png_path = folder / 'MRI_PET_GRADCAM.png'
+                cam_png_path.write_bytes(img_bytes)
+                app.state.artifacts.finish(jid)
+            except Exception:
+                pass
+
+            return Response(content=img_bytes, media_type='image/png', headers={'Cache-Control': 'no-store'})
         except HTTPException:
             raise
         except Exception as e:
