@@ -18,7 +18,6 @@ export default function ClinicalShapleySection({
   const featureLabels: Record<string, string> = {
     age: 'Age (Years)',
     sex: 'Biological Sex',
-    education: 'Education (Years)',
     mmse: 'MMSE Cognitive Score',
     adas_cog13: 'ADAS-Cog 13 Score',
     cdr_global: 'CDR Global Dementia Rating',

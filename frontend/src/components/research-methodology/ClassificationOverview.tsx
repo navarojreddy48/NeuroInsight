@@ -10,7 +10,7 @@ export default function ClassificationMethodology() {
       border: 'border-blue-200',
       pillBg: 'bg-blue-100 text-blue-800',
       definition:
-        'Participants demonstrating age- and education-appropriate cognitive performance across standardized batteries, no subjective memory complaints, a global CDR of 0.0, and non-pathological cortical amyloid accumulation.',
+        'Participants demonstrating age-appropriate cognitive performance across standardized batteries, no subjective memory complaints, a global CDR of 0.0, and non-pathological cortical amyloid accumulation.',
       hallmarks: [
         'Preserved hippocampal and entorhinal cortex volumes',
         'Minimal or negative cortical 18F-AV45 amyloid uptake',

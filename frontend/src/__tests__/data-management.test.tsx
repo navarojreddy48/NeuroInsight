@@ -112,7 +112,6 @@ describe('Data Management & Privacy Page Unit Tests', () => {
       features: [
         {name: 'Age', field: 'age', type: 'Continuous', range: '18 – 120 years', encoding: 'Standardized', description: 'Patient age', missing_handling: 'Median'},
         {name: 'Sex', field: 'sex', type: 'Categorical', range: '1, 2', encoding: 'One-hot', description: 'Sex', missing_handling: 'Flag'},
-        {name: 'Education', field: 'education', type: 'Continuous', range: 'Years', encoding: 'Standardized', description: 'Education', missing_handling: 'Standardized'},
         {name: 'MMSE', field: 'mmse', type: 'Continuous', range: '0 – 30 points', encoding: 'Standardized', description: 'MMSE score', missing_handling: 'Median'},
         {name: 'ADAS-Cog13', field: 'adas_cog13', type: 'Continuous', range: '0 – 85 points', encoding: 'Standardized', description: 'ADAS-Cog13 score', missing_handling: 'Median'},
         {name: 'CDR Global', field: 'cdr_global', type: 'Categorical', range: '0, 0.5, 1, 2, 3', encoding: 'Global rating', description: 'CDR Global score', missing_handling: 'Median'},

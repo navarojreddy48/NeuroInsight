@@ -20,7 +20,7 @@ export default function ArchitectureSection() {
     },
     {
       title: 'Clinical Data',
-      desc: 'Age, Sex, Education, MMSE, ADAS-Cog, CDR, APOE4',
+      desc: 'Age, Sex, MMSE, ADAS-Cog, CDR, APOE4',
       detail: 'Standardized neuropsychological and genetic biomarkers',
       icon: ClipboardList,
       badge: 'Input 03',

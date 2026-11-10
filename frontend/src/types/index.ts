@@ -3,7 +3,6 @@ export type TargetClass = 'CN' | 'MCI' | 'AD';
 export interface ClinicalData {
   age: number | null;
   sex: number | null; // 1 = Male, 2 = Female
-  education: number | null;
   mmse: number | null;
   adas_cog13: number | null;
   cdr_global: number | null;

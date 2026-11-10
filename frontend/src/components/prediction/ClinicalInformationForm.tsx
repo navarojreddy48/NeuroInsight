@@ -5,7 +5,6 @@ export interface ClinicalFormValues {
   caseId: string;
   age: number | string;
   sex: '1' | '2';
-  education: number | string;
   mmse: number | string;
   adasCog: number | string;
   cdr: '0' | '0.5' | '1.0' | '2.0' | '3.0';
@@ -44,9 +43,9 @@ export default function ClinicalInformationForm({
           </p>
         </div>
 
-        {/* 3-Column Grid matching Screenshot */}
+        {/* 3-Column Grid for 6 Clinical Features */}
         <div className="space-y-4">
-          {/* Row 1: Age, Sex, Education */}
+          {/* Row 1: Age, Sex, MMSE */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Age */}
             <div className="space-y-1">
@@ -82,26 +81,6 @@ export default function ClinicalInformationForm({
               </select>
             </div>
 
-            {/* Education */}
-            <div className="space-y-1">
-              <label htmlFor="education-input" className="text-xs font-bold text-[#142B4E]">
-                Education (years)
-              </label>
-              <input
-                id="education-input"
-                type="number"
-                min={0}
-                max={30}
-                value={values.education}
-                onChange={(e) => handleNumberChange('education', e)}
-                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
-              />
-              {errors.education && <div className="text-[10px] text-rose-600 font-semibold">{errors.education}</div>}
-            </div>
-          </div>
-
-          {/* Row 2: MMSE, ADAS-Cog, CDR */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* MMSE */}
             <div className="space-y-1">
               <label htmlFor="mmse-input" className="text-xs font-bold text-[#142B4E]">
@@ -118,7 +97,10 @@ export default function ClinicalInformationForm({
               />
               {errors.mmse && <div className="text-[10px] text-rose-600 font-semibold">{errors.mmse}</div>}
             </div>
+          </div>
 
+          {/* Row 2: ADAS-Cog, CDR, APOE4 */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* ADAS-Cog */}
             <div className="space-y-1">
               <label htmlFor="adas-cog-input" className="text-xs font-bold text-[#142B4E]">
@@ -157,10 +139,8 @@ export default function ClinicalInformationForm({
                 <option value="3.0">3.0 (Severe AD)</option>
               </select>
             </div>
-          </div>
 
-          {/* Row 3: APOE4 */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* APOE4 */}
             <div className="space-y-1">
               <label htmlFor="apoe4-select" className="text-xs font-bold text-[#142B4E]">
                 APOE4

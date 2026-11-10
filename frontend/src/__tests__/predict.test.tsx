@@ -48,7 +48,6 @@ describe('Brain Analysis & Prediction Page Unit Tests', () => {
       caseId: 'ADNI-041-S-6786',
       age: 72,
       sex: '1' as const,
-      education: 16,
       mmse: 26,
       adasCog: 11.5,
       cdr: '0.5' as const,
@@ -64,7 +63,7 @@ describe('Brain Analysis & Prediction Page Unit Tests', () => {
 
     expect(screen.getByLabelText(/Age/i)).toBeDefined();
     expect(screen.getByLabelText(/Biological Sex/i)).toBeDefined();
-    expect(screen.getByLabelText(/Education/i)).toBeDefined();
+    expect(screen.queryByLabelText(/Education/i)).toBeNull();
     expect(screen.getByLabelText(/MMSE/i)).toBeDefined();
     expect(screen.getByLabelText(/ADAS-Cog/i)).toBeDefined();
     expect(screen.getByLabelText(/Clinical Dementia Rating/i)).toBeDefined();

@@ -23,12 +23,6 @@ export default function ClinicalProfileCard({result}: ClinicalProfileCardProps) 
       code: missingFields.has('sex') ? undefined : 'Code 1',
     },
     {
-      label: 'Education',
-      key: 'education',
-      value: missingFields.has('education') ? 'Not provided' : '16',
-      unit: missingFields.has('education') ? undefined : 'Years',
-    },
-    {
       label: 'Mini-Mental State Exam (MMSE)',
       key: 'mmse',
       value: missingFields.has('mmse') ? 'Not provided' : '26',

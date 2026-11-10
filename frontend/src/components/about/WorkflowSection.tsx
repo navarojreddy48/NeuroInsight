@@ -12,7 +12,7 @@ export default function WorkflowSection() {
     {
       number: '02',
       title: 'Clinical Data Integration',
-      description: 'Incorporate subject age, sex, education, and validated cognitive scores (MMSE, ADAS-Cog, CDR, APOE4).',
+      description: 'Incorporate subject age, sex, and validated cognitive scores (MMSE, ADAS-Cog, CDR, APOE4).',
       icon: ClipboardCheck,
       color: '#08D9F2',
     },

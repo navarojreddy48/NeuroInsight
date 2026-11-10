@@ -40,7 +40,7 @@ const mockResult: PredictionResult = {
       grid_spacing_mm: [2.0, 2.0, 2.0],
     },
   },
-  missing_clinical_fields: ['education'],
+  missing_clinical_fields: ['apoe4'],
   explanations: {
     status: 'generated_for_current_case',
     target_class_index: 1,
@@ -186,7 +186,7 @@ describe('Prediction Results & Explainability Page Unit Tests', () => {
     expect(screen.getByText('Clinical Assessment Profile')).toBeDefined();
     expect(screen.getByText('Age')).toBeDefined();
     expect(screen.getByText('Mini-Mental State Exam (MMSE)')).toBeDefined();
-    expect(screen.getByText('Education')).toBeDefined();
+    expect(screen.queryByText('Education')).toBeNull();
     expect(screen.getByText('Not provided')).toBeDefined();
   });
 
