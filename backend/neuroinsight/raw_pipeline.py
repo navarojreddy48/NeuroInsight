@@ -34,13 +34,32 @@ class RawTools:
         if name == 'synthseg' and os.name == 'nt':
             # Keep the legacy CPU tool's efficient kernels separate from model parity settings.
             child_env['TF_ENABLE_ONEDNN_OPTS'] = '1'
+            child_env['TF_NUM_INTRAOP_THREADS'] = '1'
+            child_env['TF_NUM_INTEROP_THREADS'] = '1'
+            child_env['OMP_NUM_THREADS'] = '1'
+            child_env['PYTHONUNBUFFERED'] = '1'
         try:
             proc = subprocess.run(args, capture_output=True, text=True, timeout=3600, shell=False, env=child_env)
             if proc.returncode != 0:
-                logging.getLogger('neuroinsight').error(
-                    'Tool %s failed (exit %s):\nSTDOUT: %s\nSTDERR: %s',
-                    name, proc.returncode, (proc.stdout or '')[-3000:], (proc.stderr or '')[-3000:]
-                )
+                if name == 'synthseg' and '--fast' not in args:
+                    logging.getLogger('neuroinsight').warning(
+                        'Tool %s standard run exited %s. Retrying with --fast single-pass mode for constrained host memory...',
+                        name, proc.returncode
+                    )
+                    fast_args = list(args) + ['--fast']
+                    proc_fast = subprocess.run(fast_args, capture_output=True, text=True, timeout=3600, shell=False, env=child_env)
+                    if proc_fast.returncode == 0:
+                        logging.getLogger('neuroinsight').info('SynthSeg fallback (--fast) completed successfully.')
+                        return
+                    logging.getLogger('neuroinsight').error(
+                        'Tool %s fallback failed (exit %s):\nSTDOUT: %s\nSTDERR: %s',
+                        name, proc_fast.returncode, (proc_fast.stdout or '')[-3000:], (proc_fast.stderr or '')[-3000:]
+                    )
+                else:
+                    logging.getLogger('neuroinsight').error(
+                        'Tool %s failed (exit %s):\nSTDOUT: %s\nSTDERR: %s',
+                        name, proc.returncode, (proc.stdout or '')[-3000:], (proc.stderr or '')[-3000:]
+                    )
                 raise RawHold(name+' failed or timed out; no prediction was produced.')
         except (subprocess.SubprocessError,OSError) as err:
             if isinstance(err, RawHold):
