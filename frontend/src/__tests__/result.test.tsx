@@ -25,9 +25,9 @@ const mockResult: PredictionResult = {
     AD: 0.0776136,
   },
   weights: {
-    mri: 0.1,
-    pet: 0.2,
-    clinical: 0.7,
+    mri: 0.333,
+    pet: 0.333,
+    clinical: 0.334,
   },
   input_sha256: {
     mri: '135d03767612d8824d564cca3c06e74b1bbfa64f16d384880ebac58f04061d32',

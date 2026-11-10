@@ -3,28 +3,28 @@ import {GitMerge, CheckCircle2} from 'lucide-react';
 export default function MultimodalFusionSection() {
   const fusionWeights = [
     {
-      modality: 'Clinical & Psychometric MLP',
-      weight: '70%',
-      decimal: 0.70,
-      color: '#8B5CF6',
-      bgBar: 'bg-[#8B5CF6]',
-      role: 'Core functional status and cognitive assessment baseline (MMSE, ADAS-Cog13, CDR Global, APOE4).',
+      modality: 'T1-weighted Structural MRI',
+      weight: '33.3%',
+      decimal: 0.333,
+      color: '#078BFF',
+      bgBar: 'bg-[#078BFF]',
+      role: 'Macroscopic cortical thinning and hippocampal volumetric atrophy neurodegeneration evidence.',
     },
     {
       modality: '18F-AV45 Amyloid PET CNN',
-      weight: '20%',
-      decimal: 0.20,
+      weight: '33.3%',
+      decimal: 0.333,
       color: '#08D9F2',
       bgBar: 'bg-[#08D9F2]',
       role: 'Molecular amyloid plaque burden biomarker providing early pathological confirmation.',
     },
     {
-      modality: 'T1-weighted Structural MRI',
-      weight: '10%',
-      decimal: 0.10,
-      color: '#078BFF',
-      bgBar: 'bg-[#078BFF]',
-      role: 'Macroscopic cortical thinning and hippocampal volumetric atrophy neurodegeneration evidence.',
+      modality: 'Clinical & Psychometric MLP',
+      weight: '33.3%',
+      decimal: 0.334,
+      color: '#8B5CF6',
+      bgBar: 'bg-[#8B5CF6]',
+      role: 'Core functional status and cognitive assessment baseline (MMSE, ADAS-Cog13, CDR Global, APOE4).',
     },
   ];
 
@@ -41,13 +41,13 @@ export default function MultimodalFusionSection() {
             Late Fusion: Probability-Level Decision Synthesis
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            NeuroInsight adopts an audited late-fusion probability weighting mechanism, synthesizing decoupled subnetwork outputs into unified trilateral classification probabilities.
+            NeuroInsight adopts an equal-distribution late-fusion probability synthesis mechanism, balancing decoupled subnetwork outputs into unified trilateral classification probabilities.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold px-3 py-1 bg-blue-50 text-[#078BFF] rounded-full border border-blue-200">
-            Fixed Weight: 0.1 / 0.2 / 0.7
+            Equal Distribution: 33.3% / 33.3% / 33.3%
           </span>
         </div>
       </div>
@@ -56,13 +56,13 @@ export default function MultimodalFusionSection() {
       <div className="p-5 rounded-xl bg-slate-900 text-white border border-slate-800 space-y-3 font-mono text-xs">
         <div className="flex items-center justify-between text-slate-400 text-[11px] pb-2 border-b border-slate-800">
           <span className="font-bold text-slate-300 uppercase tracking-wider">Probability Late Fusion Formula</span>
-          <span className="text-[#08D9F2]">Verified Checkpoint Architecture</span>
+          <span className="text-[#08D9F2]">Verified Equal Consensus</span>
         </div>
         <div className="text-center py-3 text-sm sm:text-base font-bold text-white bg-black/40 rounded-lg p-3">
           <span className="text-emerald-400">P(c)</span> = 
-          <span className="text-[#078BFF]"> 0.10 × P_MRI(c)</span> + 
-          <span className="text-[#08D9F2]"> 0.20 × P_PET(c)</span> + 
-          <span className="text-purple-400"> 0.70 × P_Clin(c)</span>
+          <span className="text-[#078BFF]"> ⅓ P_MRI(c)</span> + 
+          <span className="text-[#08D9F2]"> ⅓ P_PET(c)</span> + 
+          <span className="text-purple-400"> ⅓ P_Clin(c)</span>
         </div>
         <p className="text-[11px] text-slate-400 text-center font-sans font-normal">
           where <code className="text-emerald-300">c ∈ &#123;CN, MCI, AD&#125;</code> and the resulting trilateral probabilities satisfy <code className="text-slate-300">∑ P(c) = 1.0</code>.
@@ -73,12 +73,12 @@ export default function MultimodalFusionSection() {
       <div className="space-y-2">
         <div className="flex justify-between text-xs font-semibold text-slate-600">
           <span>Ensemble Weight Allocation</span>
-          <span>100% Total Decision Probability</span>
+          <span>100% Total Decision Probability (Equal Modality Weighting)</span>
         </div>
         <div className="h-4 w-full bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
-          <div className="h-full bg-[#078BFF] w-[10%]" title="MRI: 10%" />
-          <div className="h-full bg-[#08D9F2] w-[20%]" title="PET: 20%" />
-          <div className="h-full bg-[#8B5CF6] w-[70%]" title="Clinical: 70%" />
+          <div className="h-full bg-[#078BFF] w-[33.33%]" title="MRI: 33.3%" />
+          <div className="h-full bg-[#08D9F2] w-[33.33%]" title="PET: 33.3%" />
+          <div className="h-full bg-[#8B5CF6] w-[33.34%]" title="Clinical: 33.3%" />
         </div>
       </div>
 

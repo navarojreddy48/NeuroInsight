@@ -95,13 +95,11 @@ describe('Research & Methodology Page Unit Tests', () => {
     expect(container.textContent).not.toContain('0.10 × P(MRI)');
   });
 
-  it('renders MultimodalFusionSection with fixed late fusion weights', () => {
+  it('renders MultimodalFusionSection with equal distribution late fusion weights', () => {
     render(<MultimodalFusionSection />);
 
-    expect(screen.getByText('Fixed Weight: 0.1 / 0.2 / 0.7')).toBeDefined();
-    expect(screen.getByText('70%')).toBeDefined();
-    expect(screen.getByText('20%')).toBeDefined();
-    expect(screen.getByText('10%')).toBeDefined();
+    expect(screen.getByText('Equal Distribution: 33.3% / 33.3% / 33.3%')).toBeDefined();
+    expect(screen.getAllByText('33.3%').length).toBe(3);
     expect(screen.getByText(/Why Late Fusion over Early/i)).toBeDefined();
   });
 

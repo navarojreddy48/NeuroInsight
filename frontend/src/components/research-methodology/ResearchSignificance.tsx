@@ -18,7 +18,7 @@ export default function ResearchSignificance() {
 
   const limitations = [
     'Cognitive assessments (MMSE, ADAS-Cog13, CDR) overlap diagnostically with clinical disease definitions, creating diagnostic dependence.',
-    'Late fusion weights (0.1 MRI / 0.2 PET / 0.7 Clinical) are fixed heuristic probability weights, not learned dynamic attention parameters.',
+    'Late fusion weights are distributed equally across modalities (33.3% MRI / 33.3% PET / 33.3% Clinical) as a balanced baseline consensus.',
     'Grad-CAM heatmaps and patch occlusion maps indicate regional model response, not microscopic cellular pathology or definitive biological boundary segmentations.',
     'The system is an investigational research prototype for academic evaluation and does not possess regulatory clearance as an autonomous diagnostic device.',
   ];

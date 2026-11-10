@@ -117,7 +117,7 @@ export default function MultimodalOverview() {
           <div>
             <div className="text-xs font-extrabold text-white">Multimodal AI Integration</div>
             <div className="text-[11px] text-slate-300">
-              Calibrated late-fusion probability combination across MRI (10%), PET (20%), and Clinical (70%)
+              Equal-distribution late fusion probability combination across MRI (33.3%), PET (33.3%), and Clinical (33.3%)
             </div>
           </div>
         </div>

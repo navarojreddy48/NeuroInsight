@@ -55,7 +55,7 @@ export default function ResearchHero() {
             </div>
             <div>
               <div className="text-xs font-bold text-white">Probability Late Fusion</div>
-              <div className="text-[11px] text-slate-400">Fixed weighted ensemble</div>
+              <div className="text-[11px] text-slate-400">Equal distribution ensemble</div>
             </div>
           </div>
 

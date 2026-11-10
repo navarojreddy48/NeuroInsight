@@ -119,7 +119,7 @@ export default function ProbabilityDistributionCard({
 
       {/* Explanatory Footer */}
       <div className="pt-2 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
-        <span>Late-Fusion Weighting: 10% MRI · 20% PET · 70% Clinical</span>
+        <span>Late-Fusion Weighting: Equal distribution (33.3% MRI · 33.3% PET · 33.3% Clinical)</span>
         <span className="font-mono text-slate-400">Temperature = 1.0</span>
       </div>
     </div>
