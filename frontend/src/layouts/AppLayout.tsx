@@ -10,24 +10,25 @@ export default function AppLayout({children}: AppLayoutProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F3F7FD] flex font-sans selection:bg-[#08D9F2] selection:text-[#06152F]">
-      {/* 1. Left Fixed Sidebar */}
-      <DashboardSidebar
-        mobileOpen={mobileSidebarOpen}
-        onCloseMobile={() => setMobileSidebarOpen(false)}
+    <div className="min-h-screen bg-[#F3F8FF] flex flex-col font-sans selection:bg-[#08D9F2] selection:text-[#06152F]">
+      {/* 1. Full-Width Top Header */}
+      <DashboardHeader
+        onOpenMobile={() => setMobileSidebarOpen(true)}
       />
 
-      {/* 2. Main Workspace Layout */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 min-h-screen">
-        {/* Top Header */}
-        <DashboardHeader
-          onOpenMobile={() => setMobileSidebarOpen(true)}
+      <div className="flex flex-1 pt-16">
+        {/* 2. Left Fixed Sidebar */}
+        <DashboardSidebar
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
         />
 
-        {/* Scrollable Main Workspace Content */}
-        <main className="flex-1 pt-[72px] p-6 sm:p-8 lg:p-10 max-w-[1500px] w-full mx-auto space-y-8">
-          {children}
-        </main>
+        {/* 3. Main Workspace Area */}
+        <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+          <main className="flex-1 p-5 sm:p-7 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

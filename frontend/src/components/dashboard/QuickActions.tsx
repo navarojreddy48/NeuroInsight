@@ -7,7 +7,7 @@ export default function QuickActions() {
       title: 'New Brain Analysis',
       description: 'Upload MRI and PET images for AI inference.',
       icon: Brain,
-      path: '/about', // Until analysis page is implemented in Phase 4
+      path: '/predict',
       color: '#078BFF',
       iconBg: 'bg-[#078BFF]/10 text-[#078BFF]',
       borderHover: 'hover:border-[#078BFF]/50',
@@ -76,3 +76,4 @@ export default function QuickActions() {
     </div>
   );
 }
+

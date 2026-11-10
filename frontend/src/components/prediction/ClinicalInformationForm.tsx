@@ -1,0 +1,196 @@
+import {type ChangeEvent} from 'react';
+import {FileText, Info} from 'lucide-react';
+
+export interface ClinicalFormValues {
+  caseId: string;
+  age: number | string;
+  sex: '1' | '2';
+  education: number | string;
+  mmse: number | string;
+  adasCog: number | string;
+  cdr: '0' | '0.5' | '1.0' | '2.0' | '3.0';
+  apoe4: '0' | '1' | '2';
+}
+
+interface ClinicalInformationFormProps {
+  values: ClinicalFormValues;
+  onChange: (field: keyof ClinicalFormValues, value: any) => void;
+  errors?: Record<string, string>;
+}
+
+export default function ClinicalInformationForm({
+  values,
+  onChange,
+  errors = {},
+}: ClinicalInformationFormProps) {
+  const handleNumberChange = (field: keyof ClinicalFormValues, e: ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    onChange(field, val === '' ? '' : Number(val));
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-xs space-y-5 h-full flex flex-col justify-between">
+      <div className="space-y-5">
+        {/* Header */}
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <FileText size={18} className="text-[#078BFF]" />
+            <h3 className="text-base font-extrabold text-[#0B2B55]">
+              Clinical Information (Optional)
+            </h3>
+          </div>
+          <p className="text-xs text-slate-500">
+            Provide subject details to enhance prediction accuracy.
+          </p>
+        </div>
+
+        {/* 3-Column Grid matching Screenshot */}
+        <div className="space-y-4">
+          {/* Row 1: Age, Sex, Education */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Age */}
+            <div className="space-y-1">
+              <label htmlFor="age-input" className="text-xs font-bold text-[#142B4E]">
+                Age <span className="text-rose-500">*</span>
+              </label>
+              <input
+                id="age-input"
+                type="number"
+                min={18}
+                max={120}
+                value={values.age}
+                onChange={(e) => handleNumberChange('age', e)}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
+              />
+              {errors.age && <div className="text-[10px] text-rose-600 font-semibold">{errors.age}</div>}
+            </div>
+
+            {/* Sex */}
+            <div className="space-y-1">
+              <label htmlFor="sex-select" className="text-xs font-bold text-[#142B4E]">
+                Sex <span className="text-rose-500">*</span>
+              </label>
+              <select
+                id="sex-select"
+                aria-label="Biological Sex *"
+                value={values.sex}
+                onChange={(e) => onChange('sex', e.target.value as '1' | '2')}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
+              >
+                <option value="1">Male</option>
+                <option value="2">Female</option>
+              </select>
+            </div>
+
+            {/* Education */}
+            <div className="space-y-1">
+              <label htmlFor="education-input" className="text-xs font-bold text-[#142B4E]">
+                Education (years)
+              </label>
+              <input
+                id="education-input"
+                type="number"
+                min={0}
+                max={30}
+                value={values.education}
+                onChange={(e) => handleNumberChange('education', e)}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
+              />
+              {errors.education && <div className="text-[10px] text-rose-600 font-semibold">{errors.education}</div>}
+            </div>
+          </div>
+
+          {/* Row 2: MMSE, ADAS-Cog, CDR */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* MMSE */}
+            <div className="space-y-1">
+              <label htmlFor="mmse-input" className="text-xs font-bold text-[#142B4E]">
+                MMSE
+              </label>
+              <input
+                id="mmse-input"
+                type="number"
+                min={0}
+                max={30}
+                value={values.mmse}
+                onChange={(e) => handleNumberChange('mmse', e)}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
+              />
+              {errors.mmse && <div className="text-[10px] text-rose-600 font-semibold">{errors.mmse}</div>}
+            </div>
+
+            {/* ADAS-Cog */}
+            <div className="space-y-1">
+              <label htmlFor="adas-cog-input" className="text-xs font-bold text-[#142B4E]">
+                ADAS-Cog
+              </label>
+              <input
+                id="adas-cog-input"
+                aria-label="ADAS-Cog 13"
+                type="number"
+                step="0.1"
+                min={0}
+                max={85}
+                value={values.adasCog}
+                onChange={(e) => handleNumberChange('adasCog', e)}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
+              />
+              {errors.adasCog && <div className="text-[10px] text-rose-600 font-semibold">{errors.adasCog}</div>}
+            </div>
+
+            {/* CDR */}
+            <div className="space-y-1">
+              <label htmlFor="cdr-select" className="text-xs font-bold text-[#142B4E]">
+                CDR
+              </label>
+              <select
+                id="cdr-select"
+                aria-label="Clinical Dementia Rating (CDR)"
+                value={values.cdr}
+                onChange={(e) => onChange('cdr', e.target.value)}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
+              >
+                <option value="0">0.0 (Normal)</option>
+                <option value="0.5">0.5 (MCI)</option>
+                <option value="1.0">1.0 (Mild AD)</option>
+                <option value="2.0">2.0 (Moderate AD)</option>
+                <option value="3.0">3.0 (Severe AD)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Row 3: APOE4 */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label htmlFor="apoe4-select" className="text-xs font-bold text-[#142B4E]">
+                APOE4
+              </label>
+              <select
+                id="apoe4-select"
+                aria-label="APOE4 Allele Count"
+                value={values.apoe4}
+                onChange={(e) => onChange('apoe4', e.target.value)}
+                className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
+              >
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+                <option value="2">2 Alleles</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 4: Note Banner matching Screenshot */}
+      <div className="p-3.5 rounded-xl bg-[#EAF3FF] border border-[#BFDBFE] flex items-start gap-3 text-xs text-[#0B2B55] mt-4">
+        <Info size={16} className="text-[#078BFF] shrink-0 mt-0.5" />
+        <div>
+          <span className="font-bold block text-[#0B2B55]">Note</span>
+          <p className="text-slate-600 text-xs mt-0.5 leading-relaxed">
+            You can proceed without clinical data. The model will use available imaging data for prediction.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

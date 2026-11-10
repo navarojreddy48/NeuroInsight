@@ -79,3 +79,57 @@ export async function fetchPredictions(): Promise<{items: Job[]; error?: string}
     return {items: [], error: message};
   }
 }
+
+export function uploadPrediction(
+  formData: FormData,
+  idempotencyKey: string,
+  onProgress?: (percent: number) => void
+): Promise<Job> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE_URL}/api/predictions`);
+    xhr.setRequestHeader('Authorization', `Bearer ${SERVICE_TOKEN}`);
+    xhr.setRequestHeader('Idempotency-Key', idempotencyKey);
+    xhr.timeout = 180000;
+
+    if (onProgress && xhr.upload) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          onProgress(Math.round((100 * e.loaded) / e.total));
+        }
+      };
+    }
+
+    xhr.onerror = () => reject(new Error('Upload connection failed. Check service status and retry.'));
+    xhr.ontimeout = () => reject(new Error('Upload timed out. The server took too long to respond.'));
+
+    xhr.onload = () => {
+      try {
+        const data = JSON.parse(xhr.responseText);
+        if (xhr.status < 200 || xhr.status >= 300) {
+          const detail = typeof data?.detail === 'string' ? data.detail : `Submission failed (HTTP ${xhr.status})`;
+          reject(new Error(detail));
+        } else {
+          resolve(data);
+        }
+      } catch {
+        reject(new Error(`Submission failed with status HTTP ${xhr.status}`));
+      }
+    };
+
+    xhr.send(formData);
+  });
+}
+
+export async function fetchJobStatus(jobId: string): Promise<Job> {
+  const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/status`, {
+    headers: {
+      Authorization: `Bearer ${SERVICE_TOKEN}`,
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to check job status (HTTP ${res.status})`);
+  }
+  return res.json();
+}

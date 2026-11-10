@@ -1,7 +1,8 @@
-import {HashRouter, Routes, Route} from 'react-router-dom';
+import {HashRouter, Routes, Route, Navigate} from 'react-router-dom';
 import Home from './pages/Home';
 import About from './pages/About';
 import Dashboard from './pages/Dashboard';
+import Predict from './pages/Predict';
 
 export default function App() {
   return (
@@ -10,6 +11,9 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/predict" element={<Predict />} />
+        <Route path="/analysis" element={<Navigate to="/predict" replace />} />
+        <Route path="/predictions/:id" element={<Predict />} />
         {/* Wildcard redirects back to Landing Page */}
         <Route path="*" element={<Home />} />
       </Routes>

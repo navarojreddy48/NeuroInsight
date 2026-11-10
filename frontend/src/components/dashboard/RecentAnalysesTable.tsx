@@ -1,4 +1,5 @@
 import {useState, useEffect} from 'react';
+import {Link} from 'react-router-dom';
 import {ArrowRight, RefreshCw, AlertCircle, Eye, FileText, CheckCircle2, Clock, XCircle} from 'lucide-react';
 import {fetchPredictions} from '../../services/api';
 import type {Job, TargetClass} from '../../types';
@@ -163,13 +164,13 @@ export default function RecentAnalysesTable() {
               </p>
             </div>
             <div>
-              <button
-                onClick={() => {}}
+              <Link
+                to="/predict"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#078BFF] hover:bg-[#066fd1] text-white text-xs font-extrabold shadow-md shadow-[#078BFF]/20 transition-all"
               >
                 <span>Start Your First Analysis</span>
                 <ArrowRight size={14} />
-              </button>
+              </Link>
             </div>
           </div>
         ) : (
@@ -287,3 +288,4 @@ export default function RecentAnalysesTable() {
     </div>
   );
 }
+
