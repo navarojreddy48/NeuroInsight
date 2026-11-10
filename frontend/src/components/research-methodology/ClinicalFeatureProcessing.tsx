@@ -17,17 +17,8 @@ export default function ClinicalFeatureProcessing() {
       category: 'Demographic',
       admissibleRange: 'Category 1 or 2',
       scaling: 'Categorical one-hot encoding (1.0 / 2.0)',
-      encodedRepresentation: '2 category indicators + unknown flag',
+      encodedRepresentation: '2 category indicators (1.0, 2.0) + unknown flag',
       clinicalRole: 'Source-coded biological sex from ADNI registry; preserved without invented binary gender mappings.',
-    },
-    {
-      name: 'Education',
-      key: 'education',
-      category: 'Demographic',
-      admissibleRange: 'Years of formal education',
-      scaling: 'Standardized scale within demographic profile',
-      encodedRepresentation: 'Standardized continuous index',
-      clinicalRole: 'Cognitive reserve indicator: higher educational attainment correlates with delayed clinical manifestation.',
     },
     {
       name: 'MMSE',

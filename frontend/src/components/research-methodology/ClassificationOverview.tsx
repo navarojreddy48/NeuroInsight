@@ -1,4 +1,4 @@
-import {Layers, AlertOctagon, BarChart2} from 'lucide-react';
+import {Layers, AlertOctagon} from 'lucide-react';
 
 export default function ClassificationMethodology() {
   const classes = [
@@ -111,17 +111,6 @@ export default function ClassificationMethodology() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Historical Development Boundary Callout */}
-      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs text-slate-600">
-        <div className="font-bold text-slate-800 flex items-center gap-1.5">
-          <BarChart2 className="w-4 h-4 text-[#078BFF]" />
-          <span>Audited Model Benchmark Context (Development Partition)</span>
-        </div>
-        <p className="leading-relaxed text-[11px] text-slate-500">
-          In repository verification audits (<code className="font-mono text-slate-700">AUDIT_REPORT.json</code>), historical development evaluations on an 82-case internal development split recorded an ensemble accuracy of 81.71% (67/82) and a clinical-only baseline of 86.59% (71/82). Crucially, this development partition is not an independent external clinical validation set, and multimodal fusion did not exceed clinical-only accuracy on that subset due to cognitive score dominance. No claims of unvalidated diagnostic superiority are made.
-        </p>
       </div>
 
       {/* Regulatory Diagnostic Boundary */}
