@@ -83,11 +83,15 @@ def test_startup_failure_is_not_ready(config):
         assert c.get('/api/health',headers=HEADERS).json()['ready'] is False
         a,b=arrays();assert send(c,a,b).status_code==503
 def test_store_ownership_restart_and_retention(config):
-    s=Store(config.runtime/'isolated.sqlite3')
+    from sqlalchemy import text
+    from neuroinsight.database import session_scope
+    s=Store()
     j,_=s.create('owner','key','fingerprint','CASE-001')
     assert s.get(j['id'],'other') is None
     s.interrupted();assert s.get(j['id'],'owner')['status']=='interrupted'
-    s.db.execute('UPDATE jobs SET updated=0');s.db.commit();s.expired(24)
+    with session_scope(s.session_factory) as session:
+        session.execute(text('UPDATE jobs SET updated = 0 WHERE id = :jid'), {'jid': j['id']})
+    s.expired(24)
     assert s.get(j['id'],'owner') is None
     s.close()
 def test_original_nifti_tensor_function(config):

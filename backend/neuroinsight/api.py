@@ -10,10 +10,11 @@ import tempfile
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI,File,Form,Header,HTTPException,Request,UploadFile
+from fastapi import FastAPI,File,Form,Header,HTTPException,Request,UploadFile,Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 from validation import MODEL_SHA
 from .schemas import Clinical,Preparation,RawMetadata
 from .raw_pipeline import RawPipeline,RawTools
@@ -21,6 +22,7 @@ from .explain import ExplainEngine
 from .artifacts import Artifacts,ALLOWED
 from fastapi.responses import FileResponse
 from .settings import Settings
+from .database import get_db, check_db_connection, close_db_engine
 from .store import Store,Conflict,public
 from .preprocessing import PreparationEngine,digest
 from .jobs import Jobs
@@ -37,7 +39,11 @@ def create_app(settings=None,model_factory=None):
         os.environ.setdefault('MPLCONFIGDIR',str(cfg.runtime/'matplotlib_cache'))
         uploads=cfg.runtime/'uploads';uploads.mkdir(exist_ok=True)
         uploads.resolve().relative_to(cfg.runtime.resolve())
-        store=Store(cfg.runtime/'history.sqlite3');store.interrupted();store.expired(cfg.retention_hours)
+        db_ready, db_msg = check_db_connection()
+        if not db_ready:
+            import logging
+            logging.getLogger('neuroinsight').warning('PostgreSQL status: %s', db_msg)
+        store=Store(getattr(cfg,'database_url',None));store.interrupted();store.expired(cfg.retention_hours)
         # Previous process uploads are never silently resumed under changed runtime state.
         for child in uploads.iterdir():
             if child.is_dir() and re.fullmatch('[a-f0-9]{32}',child.name):
@@ -62,7 +68,7 @@ def create_app(settings=None,model_factory=None):
         app.state.jobs=Jobs(store,prep,model,cfg.runtime)
         app.state.admission=asyncio.Lock()
         yield
-        await asyncio.to_thread(app.state.jobs.close);store.close();tempfile.tempdir=old_tempdir
+        await asyncio.to_thread(app.state.jobs.close);store.close();close_db_engine();tempfile.tempdir=old_tempdir
     app=FastAPI(title='NeuroInsight Research Platform',version='2.0.0',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
     @app.middleware('http')
     async def guards(request,call_next):
@@ -79,11 +85,12 @@ def create_app(settings=None,model_factory=None):
     @app.get('/api/health')
     @app.get('/v1/health')
     async def health(request:Request):
-        return {'schema':'neuroinsight.research.v1','ready':app.state.model is not None,'model_sha256':MODEL_SHA,'message':app.state.reason,'pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':app.state.raw_tools.ready(),'raw_static_av45_only':True,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':bool(getattr(app.state.model,'eai_capable',False)),'retention_hours':cfg.retention_hours}
+        db_ready, _ = check_db_connection()
+        return {'schema':'neuroinsight.research.v1','ready':app.state.model is not None,'model_sha256':MODEL_SHA,'message':app.state.reason,'pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':app.state.raw_tools.ready(),'raw_static_av45_only':True,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':bool(getattr(app.state.model,'eai_capable',False)),'retention_hours':cfg.retention_hours,'database':'postgresql','database_connected':db_ready}
     @app.get('/api/model-info')
     async def info():return locks['model_info']|{'pipeline_id':locks['pipeline_id'],'ready':app.state.model is not None,'retention_hours':cfg.retention_hours}
     @app.get('/api/predictions')
-    async def history(request:Request):
+    async def history(request:Request,db:Session=Depends(get_db)):
         app.state.store.expired(cfg.retention_hours)
         return {'items':[public(r) for r in app.state.store.list(request.state.owner)],'retention_hours':cfg.retention_hours}
     def get_row(jid,request):
@@ -94,9 +101,9 @@ def create_app(settings=None,model_factory=None):
         if row is None:raise HTTPException(404,'Prediction not found.')
         return row
     @app.get('/api/predictions/{jid}/status')
-    async def status(jid:str,request:Request):return public(get_row(jid,request))
+    async def status(jid:str,request:Request,db:Session=Depends(get_db)):return public(get_row(jid,request))
     @app.get('/api/predictions/{jid}')
-    async def result(jid:str,request:Request):return public(get_row(jid,request),True)
+    async def result(jid:str,request:Request,db:Session=Depends(get_db)):return public(get_row(jid,request),True)
     @app.get('/api/predictions/{jid}/report')
     async def report(jid:str,request:Request):
         row=get_row(jid,request)
@@ -118,7 +125,7 @@ def create_app(settings=None,model_factory=None):
     async def template():
         return {'case_id':'RESEARCH-001','pipeline_id':locks['pipeline_id'],'reviewed':True,'paired_subject':True,'registration_passed':True,'grid_mm':[2,2,2],'mri_sha256':'REPLACE_WITH_PREPARED_MRI_SHA256','pet_sha256':'REPLACE_WITH_PREPARED_PET_SHA256'}
     @app.post('/api/predictions',status_code=202)
-    async def submit(request:Request,mri:UploadFile=File(...),pet:UploadFile=File(...),case_id:str=Form(...),clinical:str=Form(...),preparation:str=Form(...),mode:str=Form('prepared'),acknowledged:str=Form(...),raw_metadata:str=Form('{}'),explain:bool=Form(False),mask:UploadFile|None=File(None),roi:UploadFile|None=File(None),idempotency_key:str=Header(alias='Idempotency-Key')):
+    async def submit(request:Request,mri:UploadFile=File(...),pet:UploadFile=File(...),case_id:str=Form(...),clinical:str=Form(...),preparation:str=Form(...),mode:str=Form('prepared'),acknowledged:str=Form(...),raw_metadata:str=Form('{}'),explain:bool=Form(False),mask:UploadFile|None=File(None),roi:UploadFile|None=File(None),idempotency_key:str=Header(alias='Idempotency-Key'),db:Session=Depends(get_db)):
         if app.state.model is None:raise HTTPException(503,app.state.reason)
         if mode not in ['prepared','reviewed_nifti','raw']:raise HTTPException(422,'Choose prepared tensors or reviewed NIfTI inputs.')
         if mode=='raw' and not app.state.raw_tools.ready():raise HTTPException(503,'Raw processing requires the configured original SynthStrip / SynthSeg tool environments and model files.')
@@ -190,6 +197,7 @@ def create_app(settings=None,model_factory=None):
 
 class BodyLimit:
     def __init__(self,app):self.app=app
+    def __getattr__(self,name):return getattr(self.app,name)
     async def __call__(self,scope,receive,send):
         if scope['type']!='http':return await self.app(scope,receive,send)
         headers=dict(scope.get('headers',[]));cap=290*1024*1024

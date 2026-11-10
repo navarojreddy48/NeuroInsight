@@ -10,7 +10,7 @@ React/TypeScript website and a local FastAPI service for paired full 3D MRI, amy
 
 ## Implementation and verification boundary
 
-Implemented: landing page, prediction workspace, service settings, real job history, status/result pages, research and methodology; React/TypeScript/Vite/Tailwind/Framer Motion/Lucide/React Router/React Hook Form/Zod/Recharts; FastAPI/Pydantic validation, a single background worker, actual stage reporting, SQLite records, idempotency and upload cleanup.
+Implemented: landing page, prediction workspace, service settings, real job history, status/result pages, research and methodology; React/TypeScript/Vite/Tailwind/Framer Motion/Lucide/React Router/React Hook Form/Zod/Recharts; FastAPI/Pydantic validation, a single background worker, actual stage reporting, PostgreSQL records (SQLAlchemy 2.0 + Alembic + psycopg 3), idempotency and upload cleanup.
 
 The original `training541_tensors_v1/tensor541.py::make_tensors` is imported read-only and SHA256-pinned for reviewed NIfTI preparation. No new normalization or resizing method is introduced. Prepared `.npy` inputs use the original tensor contract.
 
@@ -41,20 +41,22 @@ Every JSON key is required; unavailable measurements are explicitly `null`. No d
 frontend/src/components,layouts,pages,services,test/
 frontend/src/model-contract.json     code-derived scientific schema
 frontend/public/legacy/              preserved v1 demo
-backend/main.py                     new ASGI entrypoint
+backend/main.py                     ASGI entrypoint
+backend/alembic.ini                 Alembic migration configuration
+backend/alembic/                    schema version migrations
 backend/neuroinsight/
   api.py settings.py schemas.py      API/config/strict metadata
-  store.py jobs.py                   SQLite/single inference worker
+  database.py models.py              SQLAlchemy 2.0 engine, sessions, ORM models
+  store.py jobs.py                   PostgreSQL repository / inference worker
   preprocessing.py contract.json    pinned original tensor function
 backend/model_adapter.py            original Keras export and parity gate
 backend/validation.py                NPY header/numerical validation
 backend/app.py                      preserved v1 synchronous API
-backend/tests/                      controller/preparation/real-model tests
+backend/tests/                      PostgreSQL, controller, preparation tests
 dist/                               built website; no model weights or scans
-runtime/                            ignored local assets/uploads/history/logs
-screenshots/                        actual browser QA images
+runtime/                            ignored local assets/uploads/history (backup)/logs
 Start_Local.ps1
-NeuroInsight_Export_WebAssets_DRIVE_CPU.ipynb
+.env.example                        sample database and environment config
 ```
 
 Browser inputs → backend content/schema/hash checks → queued job → original tensor preparation if needed → frozen clinical encoder → startup-loaded multimodal model → CN/MCI/AD probabilities/provenance → results UI. Upload percentages are actual transferred bytes. Inference stages are reported without invented percentages. A stopped server marks unfinished jobs interrupted; it does not claim automatic resumption of a native model call.
@@ -85,6 +87,28 @@ Scientific pins: TensorFlow 2.21.0, Keras 3.13.2, NumPy 2.1.3. `backend/requirem
 The importer verifies pinned hashes, preserves matching prior assets, creates the reference fixture with the original clinical encoder, and writes `runtime/model_assets/PATHS.json`. Review the reference case and preparation record before a browser submission.
 
 The authentic export is `best_models_late_fusion_xai_v2/native_verification/FIXED_PRIMARY_ENSEMBLE.keras`, SHA256 **`6dbdfa82eba42eaf097acb4b4fc93228eb25bfb8cf3b8d3955b9b8445d71adfe`**. Do not substitute the older `final_ensemble_v1/ENSEMBLE.keras`: it has a different hash/architecture.
+
+## Database configuration (PostgreSQL)
+
+The application uses **PostgreSQL 16+** with **SQLAlchemy 2.0**, **Alembic**, and **psycopg 3**.
+Legacy SQLite databases in `runtime/platform/history.sqlite3` are retained as static backups and are no longer accessed by active runtime code.
+
+1. Copy the example configuration to `.env` (this file is excluded from Git):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Configure `DATABASE_URL` in `.env`:
+   ```env
+   DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/neuroinsight_db
+   ```
+3. Run schema migrations using Alembic:
+   ```powershell
+   Push-Location backend
+   ..\.venv\Scripts\python.exe -m alembic upgrade head
+   Pop-Location
+   ```
+
+A dedicated test database (`neuroinsight_test_db`) is automatically utilized during Pytest suite runs, ensuring production data isolation.
 
 ## Launch locally
 
@@ -143,9 +167,9 @@ Total request ≤290 MiB (including chunked bodies), preparation JSON ≤64 KiB,
 ## Retention, security and failure behavior
 
 - Controlled local operator token, not public patient accounts or a multi-tenant clinical service. No regulatory-compliance claim.
-- Generated upload paths under `runtime/platform/uploads`; incoming filenames never become directory paths. No raw clinical values or imaging contents in application logs or SQLite.
+- Generated upload paths under `runtime/platform/uploads`; incoming filenames never become directory paths. No raw clinical values or imaging contents in application logs or database.
 - Uploads/metadata are removed before completed/failed status is exposed. Restart clears prior uploads and marks unfinished jobs interrupted. Native model calls are serialized, not force-killed unsafely; an operator must restart a hung service.
-- SQLite retains study code, timestamps, status, model scores, missing-field names, hashes and preparation metrics for 24 hours on access/startup. Temporary clinical data resides in worker memory until completion; no forensic memory-wipe claim.
+- PostgreSQL retains study code, timestamps, status, model scores, missing-field names, hashes and preparation metrics for 24 hours on access/startup. Temporary clinical data resides in worker memory until completion; no forensic memory-wipe claim.
 - Connection/status calls have 15-second deadlines; upload admission has a 180-second browser timeout. Accepted jobs continue after browser disconnect. Retry unchanged inputs under the same idempotency key; changed inputs under an old key return 409. Queue capacity: three pending/running jobs.
 - Explicit CORS, no cached API results, token in tab memory only. Local ports stay on loopback. Remote deployment requires an appropriate HTTPS compute service and identity/access design; do not expose the development port directly.
 
