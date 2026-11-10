@@ -28,6 +28,16 @@ describe('Brain Analysis & Prediction Page Unit Tests', () => {
     expect(screen.getByText('Clinical Information (Optional)')).toBeDefined();
     expect(screen.getByRole('button', {name: /Run AI Prediction/i})).toBeDefined();
     expect(screen.getByRole('button', {name: /Clear All/i})).toBeDefined();
+
+    // Verify clinical features are initially cleared
+    const ageInput = screen.getByLabelText(/^Age/i) as HTMLInputElement;
+    expect(ageInput.value).toBe('');
+    const mmseInput = screen.getByLabelText(/MMSE/i) as HTMLInputElement;
+    expect(mmseInput.value).toBe('');
+    const adasInput = screen.getByLabelText(/ADAS-Cog/i) as HTMLInputElement;
+    expect(adasInput.value).toBe('');
+    const caseIdInput = screen.getByLabelText(/Subject \/ Case ID/i) as HTMLInputElement;
+    expect(caseIdInput.value).toBe('');
   });
 
   it('renders WorkflowStepper correctly with step progression', () => {
@@ -67,7 +77,11 @@ describe('Brain Analysis & Prediction Page Unit Tests', () => {
     expect(screen.queryByLabelText(/Education/i)).toBeNull();
     expect(screen.getByLabelText(/MMSE/i)).toBeDefined();
     expect(screen.getByLabelText(/ADAS-Cog/i)).toBeDefined();
-    expect(screen.getByLabelText(/Clinical Dementia Rating/i)).toBeDefined();
+    const cdrSelect = screen.getByLabelText(/Clinical Dementia Rating/i) as HTMLSelectElement;
+    expect(cdrSelect).toBeDefined();
+    const optionTexts = Array.from(cdrSelect.options).map(o => o.text);
+    expect(optionTexts).toEqual(['Select CDR', '0', '0.5', '1', '2', '3']);
+    expect(optionTexts.some(t => /normal|mci|mild|moderate|severe/i.test(t))).toBe(false);
     expect(screen.getByLabelText(/APOE4/i)).toBeDefined();
   });
 

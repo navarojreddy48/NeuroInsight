@@ -25,15 +25,15 @@ export default function Predict() {
   const [mriFile, setMriFile] = useState<File | null>(null);
   const [petFile, setPetFile] = useState<File | null>(null);
 
-  // Clinical Form Values - prefilled with realistic research case
+  // Clinical Form Values - initially cleared
   const [clinicalValues, setClinicalValues] = useState<ClinicalFormValues>({
-    caseId: 'ADNI-041-S-6786',
-    age: 72,
-    sex: '1',
-    mmse: 26,
-    adasCog: 11.5,
-    cdr: '0.5',
-    apoe4: '1',
+    caseId: '',
+    age: '',
+    sex: '',
+    mmse: '',
+    adasCog: '',
+    cdr: '',
+    apoe4: '',
   });
 
   // Submission / Execution State
@@ -77,13 +77,13 @@ export default function Predict() {
     setMriFile(null);
     setPetFile(null);
     setClinicalValues({
-      caseId: 'ADNI-041-S-6786',
+      caseId: '',
       age: '',
-      sex: '1',
+      sex: '',
       mmse: '',
       adasCog: '',
-      cdr: '0',
-      apoe4: '0',
+      cdr: '',
+      apoe4: '',
     });
     setError(null);
     setFormErrors({});
@@ -94,7 +94,14 @@ export default function Predict() {
 
   // Determine current workflow step
   const hasImages = Boolean(mriFile && petFile);
-  const hasClinical = Boolean(clinicalValues.age !== '');
+  const hasClinical = Boolean(
+    clinicalValues.age !== '' ||
+    clinicalValues.sex !== '' ||
+    clinicalValues.mmse !== '' ||
+    clinicalValues.adasCog !== '' ||
+    clinicalValues.cdr !== '' ||
+    clinicalValues.apoe4 !== ''
+  );
   let currentStep = 1;
   if (activeJob) {
     currentStep = 3;
@@ -166,11 +173,11 @@ export default function Predict() {
     try {
       const clinicalPayload = {
         age: clinicalValues.age !== '' ? Number(clinicalValues.age) : null,
-        sex: Number(clinicalValues.sex),
+        sex: clinicalValues.sex !== '' ? Number(clinicalValues.sex) : null,
         mmse: clinicalValues.mmse !== '' ? Number(clinicalValues.mmse) : null,
         adas_cog13: clinicalValues.adasCog !== '' ? Number(clinicalValues.adasCog) : null,
-        cdr_global: Number(clinicalValues.cdr),
-        apoe4: Number(clinicalValues.apoe4),
+        cdr_global: clinicalValues.cdr !== '' ? Number(clinicalValues.cdr) : null,
+        apoe4: clinicalValues.apoe4 !== '' ? Number(clinicalValues.apoe4) : null,
       };
 
       const formData = new FormData();

@@ -4,11 +4,11 @@ import {FileText, Info} from 'lucide-react';
 export interface ClinicalFormValues {
   caseId: string;
   age: number | string;
-  sex: '1' | '2';
+  sex: '1' | '2' | '';
   mmse: number | string;
   adasCog: number | string;
-  cdr: '0' | '0.5' | '1.0' | '2.0' | '3.0';
-  apoe4: '0' | '1' | '2';
+  cdr: string;
+  apoe4: string;
 }
 
 interface ClinicalInformationFormProps {
@@ -69,13 +69,14 @@ export default function ClinicalInformationForm({
             {/* Age */}
             <div className="space-y-1">
               <label htmlFor="age-input" className="text-xs font-bold text-[#142B4E]">
-                Age <span className="text-rose-500">*</span>
+                Age
               </label>
               <input
                 id="age-input"
                 type="number"
                 min={18}
                 max={120}
+                placeholder="e.g. 72"
                 value={values.age}
                 onChange={(e) => handleNumberChange('age', e)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
@@ -86,15 +87,16 @@ export default function ClinicalInformationForm({
             {/* Sex */}
             <div className="space-y-1">
               <label htmlFor="sex-select" className="text-xs font-bold text-[#142B4E]">
-                Sex <span className="text-rose-500">*</span>
+                Sex
               </label>
               <select
                 id="sex-select"
-                aria-label="Biological Sex *"
+                aria-label="Biological Sex"
                 value={values.sex}
-                onChange={(e) => onChange('sex', e.target.value as '1' | '2')}
+                onChange={(e) => onChange('sex', e.target.value as '1' | '2' | '')}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
               >
+                <option value="">Select Sex</option>
                 <option value="1">Male</option>
                 <option value="2">Female</option>
               </select>
@@ -110,6 +112,7 @@ export default function ClinicalInformationForm({
                 type="number"
                 min={0}
                 max={30}
+                placeholder="0 - 30"
                 value={values.mmse}
                 onChange={(e) => handleNumberChange('mmse', e)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
@@ -132,6 +135,7 @@ export default function ClinicalInformationForm({
                 step="0.1"
                 min={0}
                 max={85}
+                placeholder="0 - 85"
                 value={values.adasCog}
                 onChange={(e) => handleNumberChange('adasCog', e)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
@@ -147,15 +151,16 @@ export default function ClinicalInformationForm({
               <select
                 id="cdr-select"
                 aria-label="Clinical Dementia Rating (CDR)"
-                value={values.cdr}
+                value={values.cdr === '0.0' ? '0' : values.cdr === '1.0' ? '1' : values.cdr === '2.0' ? '2' : values.cdr === '3.0' ? '3' : values.cdr}
                 onChange={(e) => onChange('cdr', e.target.value)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
               >
-                <option value="0">0.0 (Normal)</option>
-                <option value="0.5">0.5 (MCI)</option>
-                <option value="1.0">1.0 (Mild AD)</option>
-                <option value="2.0">2.0 (Moderate AD)</option>
-                <option value="3.0">3.0 (Severe AD)</option>
+                <option value="">Select CDR</option>
+                <option value="0">0</option>
+                <option value="0.5">0.5</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
               </select>
             </div>
 
@@ -171,9 +176,10 @@ export default function ClinicalInformationForm({
                 onChange={(e) => onChange('apoe4', e.target.value)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
               >
-                <option value="1">Yes</option>
-                <option value="0">No</option>
-                <option value="2">2 Alleles</option>
+                <option value="">Select APOE4</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
               </select>
             </div>
           </div>
