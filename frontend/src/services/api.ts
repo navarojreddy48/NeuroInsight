@@ -133,3 +133,72 @@ export async function fetchJobStatus(jobId: string): Promise<Job> {
   }
   return res.json();
 }
+
+export async function fetchPrediction(jobId: string): Promise<Job> {
+  const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}`, {
+    headers: {
+      Authorization: `Bearer ${SERVICE_TOKEN}`,
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error(`Prediction "${jobId}" was not found or has expired.`);
+    }
+    throw new Error(`Failed to load prediction results (HTTP ${res.status})`);
+  }
+  return res.json();
+}
+
+export async function fetchArtifacts(jobId: string): Promise<{name: string; bytes: number; sha256: string}[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/artifacts`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.files || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchArtifactBlobUrl(jobId: string, name: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/artifacts/${name}`, {
+      headers: {
+        Authorization: `Bearer ${SERVICE_TOKEN}`,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadPredictionReport(jobId: string, caseId?: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/predictions/${jobId}/report`, {
+    headers: {
+      Authorization: `Bearer ${SERVICE_TOKEN}`,
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to generate report (HTTP ${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `NeuroInsight_${caseId || jobId}_report.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

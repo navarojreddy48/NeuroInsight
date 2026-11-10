@@ -274,12 +274,19 @@ export default function RecentAnalysesTable() {
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-2 flex justify-between items-center gap-3">
+              <Link
+                to={`/predictions/${selectedJob.id}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#078BFF] text-white text-xs font-bold hover:bg-[#066fd1] transition-colors"
+              >
+                <span>Open Full Results &amp; Explainability</span>
+                <ArrowRight size={13} />
+              </Link>
               <button
                 onClick={() => setSelectedJob(null)}
-                className="px-5 py-2.5 rounded-xl bg-[#078BFF] text-white text-xs font-bold hover:bg-[#066fd1] transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition-colors"
               >
-                Close Record
+                Close
               </button>
             </div>
           </div>

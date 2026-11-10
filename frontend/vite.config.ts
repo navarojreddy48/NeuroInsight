@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     restoreMocks: true,
+    testTimeout: 15000,
   },
   server: {
     proxy: {

@@ -10,6 +10,47 @@ export interface ClinicalData {
   apoe4: number | null; // 1 = Carrier, 0 = Non-carrier
 }
 
+export interface ExplanationImagingMeta {
+  method?: string;
+  patch_side_voxels?: number;
+  patch_mm?: number;
+  references?: string[];
+  patch_count?: number;
+  array_order?: string;
+  full_3D_map?: string;
+  preview?: string;
+  independent_faithfulness_checked?: boolean;
+}
+
+export interface ExplanationClinicalData {
+  features: string[];
+  shapley_ensemble_probability_units: number[];
+  baseline_ensemble_probability?: number;
+  target_ensemble_probability?: number;
+  completeness_residual?: number;
+  background_n?: number;
+  coalitions?: number;
+  method?: string;
+}
+
+export interface ExplanationData {
+  status: string;
+  message?: string;
+  target_class_index?: number;
+  predicted_class?: TargetClass;
+  model_sha256?: string;
+  method?: string;
+  imaging?: {
+    mri?: ExplanationImagingMeta;
+    pet?: ExplanationImagingMeta;
+  };
+  clinical?: ExplanationClinicalData;
+  image_stats?: Record<string, unknown>;
+  display_quality?: Record<string, unknown>;
+  artifact_sha256?: Record<string, string>;
+  limitations?: string[];
+}
+
 export interface PredictionResult {
   schema: string;
   case_id: string;
@@ -18,14 +59,13 @@ export interface PredictionResult {
   model_sha256: string;
   predicted_class: TargetClass;
   probabilities: Record<TargetClass, number>;
+  weights?: Record<string, number>;
   input_sha256: Record<string, string>;
   preparation: Record<string, unknown>;
   missing_clinical_fields: string[];
-  explanations: {
-    status: string;
-    message?: string;
-    target_class_index?: number;
-  };
+  explanations: ExplanationData;
+  diagnostic_dependence?: boolean;
+  calibrated_clinical_risk?: boolean;
 }
 
 export interface Job {
@@ -57,4 +97,3 @@ export interface ServiceConnection {
   token: string;
   health: ServiceHealth;
 }
-

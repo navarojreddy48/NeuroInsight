@@ -3,6 +3,7 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Dashboard from './pages/Dashboard';
 import Predict from './pages/Predict';
+import Result from './pages/Result';
 
 export default function App() {
   return (
@@ -13,7 +14,9 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/predict" element={<Predict />} />
         <Route path="/analysis" element={<Navigate to="/predict" replace />} />
-        <Route path="/predictions/:id" element={<Predict />} />
+        <Route path="/predictions/:id" element={<Result />} />
+        <Route path="/results/:id" element={<Result />} />
+        <Route path="/results" element={<Navigate to="/dashboard" replace />} />
         {/* Wildcard redirects back to Landing Page */}
         <Route path="*" element={<Home />} />
       </Routes>

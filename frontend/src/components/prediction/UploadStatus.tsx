@@ -31,3 +31,4 @@ export default function UploadStatus({progress, fileName}: UploadStatusProps) {
     </div>
   );
 }
+
