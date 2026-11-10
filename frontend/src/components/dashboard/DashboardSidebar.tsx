@@ -29,6 +29,10 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
   const isDashboardActive = location.pathname === '/dashboard';
   const isHistoryActive = location.pathname === '/history';
   const isDataManagementActive = location.pathname === '/data-management';
+  const isResearchActive =
+    location.pathname === '/research-methodology' ||
+    location.pathname === '/research' ||
+    location.pathname === '/methodology';
 
   const navigationItems: NavItem[] = [
     {
@@ -56,10 +60,10 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
       active: isDataManagementActive,
     },
     {
-      name: 'Model Insights',
-      path: '/about',
+      name: 'Research & Methodology',
+      path: '/research-methodology',
       icon: BarChart3,
-      active: false,
+      active: isResearchActive,
     },
     {
       name: 'Reports',
