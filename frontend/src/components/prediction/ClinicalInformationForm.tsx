@@ -48,7 +48,7 @@ export default function ClinicalInformationForm({
         <div className="space-y-4">
           {/* Subject / Case Identifier */}
           <div className="space-y-1">
-            <label htmlFor="case-id-input" className="text-[0.8125rem] font-semibold text-ink flex items-center justify-between">
+            <label htmlFor="case-id-input" className="text-[0.8125rem] font-semibold text-ink flex flex-wrap items-center justify-between gap-x-3">
               <span>Subject / Case ID</span>
               <span className="text-[0.8125rem] font-normal text-ink-3">Left empty, one is created for you</span>
             </label>

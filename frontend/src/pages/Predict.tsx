@@ -315,7 +315,7 @@ export default function Predict() {
 
         {/* 4. Two-Column Workspace (Upload Brain Images vs Clinical Information) */}
         {!isSubmitting && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
             
             {/* LEFT COLUMN: Upload Brain Images & Preview */}
             <div className="glass p-6 space-y-6">

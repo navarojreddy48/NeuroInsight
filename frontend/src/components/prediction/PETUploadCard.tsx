@@ -59,7 +59,7 @@ export default function PETUploadCard({file, onFileSelect, error}: PETUploadCard
   };
 
   return (
-    <div className="flex-1">
+    <div className="flex flex-col min-w-0">
       <input
         ref={inputRef}
         type="file"
@@ -74,7 +74,7 @@ export default function PETUploadCard({file, onFileSelect, error}: PETUploadCard
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center space-y-2.5 h-48 select-none ${
+        className={`rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center space-y-2.5 flex-1 min-h-48 select-none ${
           isDragging
             ? 'border-ad bg-ad/6'
             : file
@@ -83,7 +83,7 @@ export default function PETUploadCard({file, onFileSelect, error}: PETUploadCard
         }`}
       >
         {/* PET Crosshair Circular Icon */}
-        <div className="w-12 h-12 rounded-full bg-ad/6 border border-ad/20 flex items-center justify-center text-ad">
+        <div className="w-12 h-12 shrink-0 rounded-full bg-ad/6 border border-ad/20 flex items-center justify-center text-ad">
           <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="3" />
@@ -99,7 +99,7 @@ export default function PETUploadCard({file, onFileSelect, error}: PETUploadCard
           <p className="text-[0.8125rem] text-ink-3 mt-0.5">
             {file ? (
               <span className="text-ad font-semibold flex items-center justify-center gap-1">
-                <CheckCircle2 size={13} className="text-cn" /> {file.name}
+                <CheckCircle2 size={13} className="text-cn shrink-0" /> <span className="min-w-0 break-all">{file.name}</span>
               </span>
             ) : (
               'Drag & drop or click to browse'

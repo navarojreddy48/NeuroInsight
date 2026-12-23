@@ -16,7 +16,7 @@ export default function WorkflowStepper({currentStep}: WorkflowStepperProps) {
 
   return (
     <div className="glass px-6 py-4">
-      <div className="flex items-center justify-between max-w-4xl mx-auto overflow-x-auto gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 max-w-4xl mx-auto xl:flex xl:items-center xl:justify-between xl:gap-4">
         {steps.map((step, index) => {
           const isActive = currentStep === step.number;
           const isDone = currentStep > step.number;
@@ -53,7 +53,7 @@ export default function WorkflowStepper({currentStep}: WorkflowStepperProps) {
 
               {/* Chevron separator if not last */}
               {index < steps.length - 1 && (
-                <ChevronRight size={16} className="text-slate-300 shrink-0 ml-2" />
+                <ChevronRight size={16} className="hidden xl:block text-slate-300 shrink-0 ml-2" />
               )}
             </div>
           );
