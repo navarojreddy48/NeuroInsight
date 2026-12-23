@@ -18,7 +18,7 @@ afterEach(() => {
 const mockJobs: Job[] = [
   {
     id: 'b38aadf3b5a94c3fbad4d6dc536af957',
-    case_id: '041_S_6786',
+    case_id: 'DEMO_0001',
     status: 'completed',
     stage: 'Completed',
     created: 1794210669,
@@ -28,7 +28,7 @@ const mockJobs: Job[] = [
   },
   {
     id: '1f47157dd9cf407c9268ded4411f15d6',
-    case_id: '041_S_6787',
+    case_id: 'DEMO_0002',
     status: 'completed',
     stage: 'Completed',
     created: 1794206059,
@@ -38,7 +38,7 @@ const mockJobs: Job[] = [
   },
   {
     id: '3a8bb78923a14ff79203847291a82bc1',
-    case_id: '041_S_6788',
+    case_id: 'DEMO_0003',
     status: 'running',
     stage: 'Preprocessing T1 MRI volume',
     created: 1794212000,
@@ -47,7 +47,7 @@ const mockJobs: Job[] = [
   },
   {
     id: '998cc78923a14ff79203847291a82bc9',
-    case_id: '041_S_6789',
+    case_id: 'DEMO_0004',
     status: 'failed',
     stage: 'Failed',
     created: 1794211000,
@@ -156,8 +156,8 @@ describe('History Component Tests', () => {
       );
 
       const searchInput = screen.getByPlaceholderText(/Search by Subject ID/i);
-      fireEvent.change(searchInput, {target: {value: '6786'}});
-      expect(onSearchChange).toHaveBeenCalledWith('6786');
+      fireEvent.change(searchInput, {target: {value: '0001'}});
+      expect(onSearchChange).toHaveBeenCalledWith('0001');
 
       expect(screen.getByText(/Showing/i)).toBeDefined();
       expect(screen.getByText(/analyses/i)).toBeDefined();
@@ -167,7 +167,7 @@ describe('History Component Tests', () => {
       const onReset = vi.fn();
       render(
         <HistoryFilters
-          searchQuery="6786"
+          searchQuery="0001"
           onSearchChange={() => {}}
           categoryFilter="MCI"
           onCategoryChange={() => {}}
@@ -207,10 +207,10 @@ describe('History Component Tests', () => {
       );
 
       // Check Subject IDs
-      expect(screen.getByText('041_S_6786')).toBeDefined();
-      expect(screen.getByText('041_S_6787')).toBeDefined();
-      expect(screen.getByText('041_S_6788')).toBeDefined();
-      expect(screen.getByText('041_S_6789')).toBeDefined();
+      expect(screen.getByText('DEMO_0001')).toBeDefined();
+      expect(screen.getByText('DEMO_0002')).toBeDefined();
+      expect(screen.getByText('DEMO_0003')).toBeDefined();
+      expect(screen.getByText('DEMO_0004')).toBeDefined();
 
       // Check Confidence Score
       expect(screen.getByText('48.9%')).toBeDefined();

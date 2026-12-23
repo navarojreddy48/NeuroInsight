@@ -29,12 +29,12 @@
       "sha256": null
     },
     "reference_mri": {
-      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\outputs\\041_S_6786\\MRI_128x128x128x1.npy",
+      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\outputs\\DEMO_0001\\MRI_128x128x128x1.npy",
       "exists": false,
       "sha256": null
     },
     "reference_pet": {
-      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\outputs\\041_S_6786\\PET_128x128x128x1.npy",
+      "path": "D:\\NeuroInsight New\\training541_tensors_v1\\outputs\\DEMO_0001\\PET_128x128x128x1.npy",
       "exists": false,
       "sha256": null
     }

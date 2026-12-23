@@ -16,7 +16,7 @@ for mod,name,expected in [('mri','MRI_CV_SELECTED.keras',locks['mri']['sha256'])
     model=keras.models.load_model(path,compile=False,safe_mode=True)
     report['members'][mod]={'loaded':True,'sha256':expected,'parameters':model.count_params(),'input_shape':str(model.input_shape),'output_shape':str(model.output_shape)}
     if mod=='clinical':
-        row=next(r for r in json.loads((package/'VALIDATION82_MANIFEST.json').read_text())['rows'] if r['subject_id']=='041_S_6786')
+        row=next(r for r in json.loads((package/'VALIDATION82_MANIFEST.json').read_text())['rows'] if r['subject_id']==os.environ['NEURO_REFERENCE_CASE'])
         x=encode(row['clinical'],json.loads((package/'LEGACY_CLINICAL_ENCODER.json').read_text()))[None]
         value=model({'clinical':x},training=False)
         if isinstance(value,(tuple,list)):value=value[0]

@@ -15,7 +15,7 @@ afterEach(() => {
 const mockJobs: Job[] = [
   {
     id: 'dc390921311042c0bc614b4e915662dc',
-    case_id: '041_S_6786',
+    case_id: 'DEMO_0001',
     status: 'completed',
     stage: 'Completed',
     created: 1794210669,
@@ -25,7 +25,7 @@ const mockJobs: Job[] = [
   },
   {
     id: '1f47157dd9cf407c9268ded4411f15d6',
-    case_id: '041_S_6787',
+    case_id: 'DEMO_0002',
     status: 'completed',
     stage: 'Completed',
     created: 1794206059,
@@ -47,17 +47,17 @@ describe('Clinical & Research Reports Unit Tests', () => {
     );
 
     expect(screen.getByText('Subject Cases')).toBeDefined();
-    expect(screen.getByText('041_S_6786')).toBeDefined();
-    expect(screen.getByText('041_S_6787')).toBeDefined();
+    expect(screen.getByText('DEMO_0001')).toBeDefined();
+    expect(screen.getByText('DEMO_0002')).toBeDefined();
 
     // Filter search
     const searchInput = screen.getByPlaceholderText('Filter case ID or job hash...');
-    fireEvent.change(searchInput, {target: {value: '6787'}});
-    expect(screen.queryByText('041_S_6786')).toBeNull();
-    expect(screen.getByText('041_S_6787')).toBeDefined();
+    fireEvent.change(searchInput, {target: {value: '0002'}});
+    expect(screen.queryByText('DEMO_0001')).toBeNull();
+    expect(screen.getByText('DEMO_0002')).toBeDefined();
 
     // Click selection
-    fireEvent.click(screen.getByText('041_S_6787'));
+    fireEvent.click(screen.getByText('DEMO_0002'));
     expect(onSelect).toHaveBeenCalledWith(mockJobs[1]);
   });
 
@@ -71,7 +71,7 @@ describe('Clinical & Research Reports Unit Tests', () => {
     );
 
     expect(screen.getByText('Analysis report')).toBeDefined();
-    expect(screen.getByText('041_S_6786')).toBeDefined();
+    expect(screen.getByText('DEMO_0001')).toBeDefined();
     expect(screen.getByText('Mild Cognitive Impairment (MCI)')).toBeDefined();
     expect(screen.getByText('Print / PDF')).toBeDefined();
     expect(screen.getByText('Full Prediction View')).toBeDefined();
@@ -91,7 +91,7 @@ describe('Clinical & Research Reports Unit Tests', () => {
     expect(screen.getByText('Clinical & Research Reports')).toBeDefined();
 
     await waitFor(() => {
-      expect(screen.getAllByText('041_S_6786').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('DEMO_0001').length).toBeGreaterThan(0);
     });
   });
 });

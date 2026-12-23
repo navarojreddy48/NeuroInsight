@@ -106,12 +106,12 @@ def test_crud_operations_all_entities(pg_engine_and_factory):
 
     with session_scope(factory) as session:
         # Create Subject
-        subj = ResearchSubject(case_id="SUBJ-041-6786", cohort_group="MCI")
+        subj = ResearchSubject(case_id="SUBJ-DEMO-0001", cohort_group="MCI")
         session.add(subj)
 
         # Create Clinical Metadata
         clin = ClinicalMetadata(
-            case_id="SUBJ-041-6786",
+            case_id="SUBJ-DEMO-0001",
             age=72.5,
             sex=1,
             education=16.0,
@@ -130,7 +130,7 @@ def test_crud_operations_all_entities(pg_engine_and_factory):
             owner="researcher_alpha",
             idem="idem-key-001",
             fingerprint="fp-sha256-test",
-            case_id="SUBJ-041-6786",
+            case_id="SUBJ-DEMO-0001",
             status="completed",
             stage="Completed",
             created=now,
@@ -142,7 +142,7 @@ def test_crud_operations_all_entities(pg_engine_and_factory):
         # Create Prediction Record
         rec = PredictionRecord(
             job_id="job1234567890abcdef1234567890ab",
-            case_id="SUBJ-041-6786",
+            case_id="SUBJ-DEMO-0001",
             predicted_class="MCI",
             confidence=0.60,
             probabilities={"CN": 0.3, "MCI": 0.6, "AD": 0.1},
@@ -166,7 +166,7 @@ def test_crud_operations_all_entities(pg_engine_and_factory):
         audit = AuditLog(
             owner="researcher_alpha",
             action="PREDICTION_SUBMITTED",
-            case_id="SUBJ-041-6786",
+            case_id="SUBJ-DEMO-0001",
             job_id="job1234567890abcdef1234567890ab",
             details={"modalities": ["mri", "pet", "clinical"]},
         )
@@ -176,13 +176,13 @@ def test_crud_operations_all_entities(pg_engine_and_factory):
     with session_scope(factory) as session:
         j = session.get(Job, "job1234567890abcdef1234567890ab")
         assert j is not None
-        assert j.case_id == "SUBJ-041-6786"
+        assert j.case_id == "SUBJ-DEMO-0001"
         assert j.prediction_record is not None
         assert j.prediction_record.predicted_class == "MCI"
         assert j.prediction_record.confidence == 0.60
 
         audits = session.execute(
-            select(AuditLog).where(AuditLog.case_id == "SUBJ-041-6786")
+            select(AuditLog).where(AuditLog.case_id == "SUBJ-DEMO-0001")
         ).scalars().all()
         assert len(audits) == 1
         assert audits[0].action == "PREDICTION_SUBMITTED"

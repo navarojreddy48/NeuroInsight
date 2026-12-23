@@ -192,7 +192,7 @@ export default function RecentAnalysesTable() {
                 <tr key={job.id} className="hover:bg-slate-50/70 transition-colors group">
                   {/* Subject ID */}
                   <td className="py-4 pl-2 font-mono font-bold text-[#142B4E]">
-                    {job.case_id || '041_S_6786'}
+                    {job.case_id || 'Unnamed case'}
                   </td>
 
                   {/* Date */}

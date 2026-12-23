@@ -8,7 +8,7 @@ const PRIVACY = [
   'Scans are processed on this computer. Nothing is sent to an outside service.',
   'Uploaded scans are deleted when the analysis finishes or fails.',
   'You need to sign in to see results, and you see only your own.',
-  'Use study codes such as 041_S_6786. Never enter a person’s name or contact details.',
+  'Use study codes such as DEMO_0001. Never enter a person’s name or contact details.',
   'ADNI data must be used under the ADNI Data Use Agreement.',
   'This is research software. It has no medical, HIPAA or GDPR certification.',
 ];

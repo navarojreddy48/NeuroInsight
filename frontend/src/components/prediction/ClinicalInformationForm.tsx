@@ -58,7 +58,7 @@ export default function ClinicalInformationForm({
               type="text"
               value={values.caseId}
               onChange={(e) => onChange('caseId', e.target.value)}
-              placeholder="e.g. ADNI-041-S-6786"
+              placeholder="e.g. DEMO-0001"
               maxLength={40}
               className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold font-mono text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
             />

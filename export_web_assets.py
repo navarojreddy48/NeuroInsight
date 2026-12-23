@@ -1,5 +1,5 @@
 """Run in an already mounted Drive/Colab session. Export existing assets; never train."""
-import argparse,hashlib,io,json,zipfile
+import argparse,hashlib,io,json,os,zipfile
 from pathlib import Path
 import numpy as np
 
@@ -22,7 +22,7 @@ def main(base):
     else:data=manifest.read_bytes()
     assert hashlib.sha256(data).hexdigest()==MANIFEST_SHA
     assert sha(model)==MODEL_SHA,'Canonical model missing or changed; no replacement is exported.'
-    row=next(r for r in json.loads(data)['rows'] if r['subject_id']=='041_S_6786' and r['split']=='validation')
+    row=next(r for r in json.loads(data)['rows'] if r['subject_id']==os.environ['NEURO_REFERENCE_CASE'] and r['split']=='validation')
     inputs={k:base/row['relative_directory']/row[key] for k,key in [('mri','MRI_file'),('pet','PET_file')]}
     for k,p in inputs.items():
         p.resolve().relative_to(base.resolve());assert sha(p)==row['output_sha256'][p.name]

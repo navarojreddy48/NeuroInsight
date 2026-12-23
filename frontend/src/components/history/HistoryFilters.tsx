@@ -63,7 +63,7 @@ export default function HistoryFilters({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by Subject ID (e.g. 041_S_6786) or Analysis ID..."
+            placeholder="Search by Subject ID (e.g. DEMO_0001) or Analysis ID..."
             className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-[#142B4E] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#078BFF]/20 focus:border-[#078BFF] transition-all"
           />
           {searchQuery && (

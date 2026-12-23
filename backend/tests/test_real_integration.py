@@ -20,7 +20,7 @@ def test_real_frozen_model_api_roundtrip(monkeypatch):
     settings=Settings(ROOT.parent,ROOT/'runtime/real_integration',token,['http://127.0.0.1:4173'])
     headers={'Authorization':'Bearer '+token,'Idempotency-Key':'real-reference-'+str(time.time_ns())}
     package=Path(paths['NEURO_MODEL_PACKAGE'])
-    row=next(r for r in json.loads((package/'VALIDATION82_MANIFEST.json').read_text())['rows'] if r['subject_id']=='041_S_6786')
+    row=next(r for r in json.loads((package/'VALIDATION82_MANIFEST.json').read_text())['rows'] if r['subject_id']==os.environ['NEURO_REFERENCE_CASE'])
     clinical={k:float(v) if v is not None else None for k,v in row['clinical'].items()}
     q=json.loads((ASSETS/'reference_preparation.json').read_text())
     with TestClient(create_app(settings)) as client:

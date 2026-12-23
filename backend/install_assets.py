@@ -1,5 +1,5 @@
 """Verify an exported bundle into new web runtime storage, preserving originals."""
-import argparse,hashlib,io,json,zipfile
+import argparse,hashlib,io,json,os,zipfile
 from pathlib import Path
 import numpy as np
 from validation import MODEL_SHA,ENCODER_SHA,volume
@@ -10,7 +10,7 @@ def main(archive):
     assert sha(package/'LEGACY_CLINICAL_ENCODER.json')==ENCODER_SHA
     data=(package/'VALIDATION82_MANIFEST.json').read_bytes()
     assert hashlib.sha256(data).hexdigest()=='a05031ad0c0c1489b67575bcb6eb657969dfb91a7598b49b2bcf01965bd07292'
-    row=next(r for r in json.loads(data)['rows'] if r['subject_id']=='041_S_6786')
+    row=next(r for r in json.loads(data)['rows'] if r['subject_id']==os.environ['NEURO_REFERENCE_CASE'])
     destination=BASE/'NeuroInsight_Web_Portal_v1/runtime/model_assets';destination.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(archive) as z:
         assert set(z.namelist())=={'FIXED_PRIMARY_ENSEMBLE.keras','mri.npy','pet.npy','ASSETS.json'} and len(z.namelist())==4

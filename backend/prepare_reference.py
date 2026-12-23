@@ -1,5 +1,5 @@
 """Build the startup parity fixture from already prepared, hash-pinned inputs."""
-import argparse,hashlib,io,json,sys
+import argparse,hashlib,io,json,os,sys
 from pathlib import Path
 import numpy as np
 from validation import ENCODER_SHA
@@ -18,7 +18,7 @@ def main():
     def number(x):
         try:v=float(x);return v if np.isfinite(v) else np.nan
         except (TypeError,ValueError):return np.nan
-    row=next(r for r in json.loads(manifest.read_text())['rows'] if r['subject_id']=='041_S_6786')
+    row=next(r for r in json.loads(manifest.read_text())['rows'] if r['subject_id']==os.environ['NEURO_REFERENCE_CASE'])
     state=json.loads(encoder.read_text());c=row['clinical'];v=np.array([number(c[k]) for k in ['age','mmse','adas_cog13','cdr_global']]);missing=~np.isfinite(v);encoded=list((np.where(missing,state['median'],v)-state['mean'])/state['std'])+missing.astype(float).tolist()
     for k in ['sex','apoe4']:
         s=str(number(c[k]));cats=state['categories'][k];encoded += [float(s==x) for x in cats]+[float(s not in cats)]
@@ -32,5 +32,5 @@ def main():
     xx['probabilities']=np.array([[.6410650014877319,.2953813374042511,.06355367600917816]],np.float64)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open('xb') as f:np.savez_compressed(f,**xx)
-    print(json.dumps({'fixture':str(a.out),'sha256':sha(a.out),'source_case':'041_S_6786','model_executed':False}))
+    print(json.dumps({'fixture':str(a.out),'sha256':sha(a.out),'source_case':os.environ['NEURO_REFERENCE_CASE'],'model_executed':False}))
 if __name__=='__main__':main()

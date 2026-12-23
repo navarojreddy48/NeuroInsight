@@ -57,7 +57,7 @@ describe('Brain Analysis & Prediction Page Unit Tests', () => {
 
   it('renders all required clinical inputs with exact validation constraints', () => {
     const values = {
-      caseId: 'ADNI-041-S-6786',
+      caseId: 'DEMO-0001',
       age: 72,
       sex: '1' as const,
       mmse: 26,

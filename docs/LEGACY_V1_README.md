@@ -30,7 +30,7 @@ Get the existing files from your Drive `NeuroInsight New` folder; preserve origi
 
 1. `best_models_late_fusion_xai_v2/native_verification/FIXED_PRIMARY_ENSEMBLE.keras` (SHA256 `6dbdfa82eba42eaf097acb4b4fc93228eb25bfb8cf3b8d3955b9b8445d71adfe`).
 2. The verified extracted `NeuroInsight_CombinedModel_XAI_v2_Package.zip` software package, including `PAYLOAD_SHA256.json`, `LEGACY_CLINICAL_ENCODER.json`, `VALIDATION82_MANIFEST.json`, `clinical_encoder.py`, and every payload-listed file. The model export is separate from this package.
-3. Existing prepared MRI/PET reference tensors for frozen case `041_S_6786`, at the relative paths in the frozen manifest. Copy them beneath a local project base without editing them.
+3. Existing prepared MRI/PET reference tensors for frozen case `DEMO_0001`, at the relative paths in the frozen manifest. Copy them beneath a local project base without editing them.
 
 Build the parity fixture with the existing prepared files (no model is run by this command):
 

@@ -16,7 +16,7 @@ import type {PredictionResult, Job} from '../types';
 
 const mockResult: PredictionResult = {
   schema: 'neuroinsight.research.v1',
-  case_id: '041_S_6786',
+  case_id: 'DEMO_0001',
   request_id: 'b38aadf3b5a94c3fbad4d6dc536af957',
   research_only: true,
   model_sha256: '6dbdfa82eba42eaf097acb4b4fc93228eb25bfb8cf3b8d3955b9b8445d71adfe',
@@ -60,7 +60,7 @@ const mockResult: PredictionResult = {
 
 const mockJob: Job = {
   id: 'b38aadf3b5a94c3fbad4d6dc536af957',
-  case_id: '041_S_6786',
+  case_id: 'DEMO_0001',
   status: 'completed',
   stage: 'Completed; uploaded volumes cleared',
   created: 1794210669,
@@ -169,7 +169,7 @@ describe('Prediction Results & Explainability Page Unit Tests', () => {
     );
 
     expect(screen.getByText('Prediction Results & Explainability')).toBeDefined();
-    expect(screen.getByText('041_S_6786')).toBeDefined();
+    expect(screen.getByText('DEMO_0001')).toBeDefined();
     expect(screen.getByText('Back to History')).toBeDefined();
     expect(screen.getByText('Print Report')).toBeDefined();
     expect(screen.getByText('Export Report')).toBeDefined();

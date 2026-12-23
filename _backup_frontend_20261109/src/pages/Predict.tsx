@@ -23,7 +23,7 @@ export default function Predict() {
   const navigate = useNavigate();
 
   // Form State
-  const [caseId, setCaseId] = useState('ADNI-041-S-6786');
+  const [caseId, setCaseId] = useState('DEMO-0001');
   const [age, setAge] = useState<number | string>(72);
   const [sex, setSex] = useState('1'); // 1 = Male
   const [education, setEducation] = useState<number | string>(16);
@@ -90,7 +90,7 @@ export default function Predict() {
       const data = new FormData();
       data.append('mri', mriFile);
       data.append('pet', petFile);
-      data.append('case_id', caseId || 'ADNI-041-S-6786');
+      data.append('case_id', caseId || 'DEMO-0001');
       data.append('mode', 'raw');
       data.append('clinical', JSON.stringify(clinicalData));
       data.append('preparation', JSON.stringify({}));
