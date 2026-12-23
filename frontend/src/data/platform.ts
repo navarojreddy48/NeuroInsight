@@ -6,7 +6,6 @@ export const PLATFORM = {
   department: 'Department of CSE (AI & ML)',
   institution: 'MLR Institute of Technology',
   city: 'Hyderabad, India',
-  authors: ['Pulasani Navaroj Reddy', 'Sundu Phanindher Reddy', 'Gottimukkula Yashas', 'Gaddam Yashwanth', 'R. Akhilesh Reddy'],
   indexTerms: ["Alzheimer's Disease", 'Multimodal AI', 'MRI', 'PET', 'Clinical Data', 'Explainable AI', 'Grad-CAM', 'SHAP', 'Multimodal Feature Fusion'],
   summary:
     'NeuroInsight places a person into one of three groups (cognitively normal, mild cognitive impairment or Alzheimer’s disease) from a T1 MRI, an amyloid PET and clinical data, and shows which brain regions and which inputs moved the result. It is a decision-support tool: clinical expertise stays at the centre.',
@@ -37,25 +36,6 @@ export const WORKFLOW = [
   {key: 'xai', title: 'Explainability', text: 'Brain maps for MRI and PET, and feature contributions for the clinical inputs.'},
   {key: 'show', title: 'Result display', text: 'Predicted group, class probabilities, scan viewer and explanations on one screen.'},
   {key: 'store', title: 'Storage & review', text: 'Inputs, results, probabilities and explanations are kept for later checking by the user and clinical experts.'},
-];
-
-/** Earlier work and how it relates to NeuroInsight. */
-export const RELATED_WORK = [
-  {study: 'Alzheimer’s disease detection and severity analysis', model: 'DenseNet201, VGG19, AlexNet, custom CNNs', data: 'MRI (OASIS)', relevance: 'Deep-learning classification of disease stages'},
-  {study: 'Deep learning for early Alzheimer’s detection', model: 'CNN, Bayesian CNN, U-Net + Grad-CAM', data: 'MRI (OASIS)', relevance: 'Uncertainty and visual explanations'},
-  {study: 'Multimodal deep learning for static and dynamic neuroimaging', model: '3D CNN + CNN-LSTM', data: 'MRI + fMRI', relevance: 'Fusion of complementary imaging'},
-  {study: 'Hybrid deep-learning ensemble', model: 'ResNet50, NASNet, MobileNet + stacking', data: 'MRI (ADNI)', relevance: 'Ensembles of several models'},
-  {study: 'Deep learning and explainable AI on brain MRI', model: 'ResNet18, BC-GCN-SE + Grad-CAM', data: 'MRI (OASIS-3)', relevance: '3D Grad-CAM for brain regions'},
-  {study: 'Explainable AI with graph neural networks', model: 'GNN + GNNExplainer', data: 'EEG', relevance: 'Explaining which features drove a result'},
-  {study: 'Alzheimer’s prediction with machine learning', model: 'CNN + Random Forest + SVM, SHAP/LIME', data: 'MRI, PET, genetic, clinical', relevance: 'Joining imaging and clinical data'},
-  {study: 'Machine learning for Alzheimer’s stages (review)', model: 'SVM, ANN, deep learning, fusion', data: 'MRI + PET', relevance: 'CN / MCI / AD with MRI–PET fusion'},
-  {study: 'Early detection from blood biomarkers', model: 'Bi-Transformer', data: 'Plasma proteins (ADNI)', relevance: 'Complementary patient information'},
-  {study: 'Multi-view clustering for progression', model: 'CNN + NMF + fuzzy classification', data: 'MRI (ADNI)', relevance: 'Feature fusion across views'},
-  {study: 'Uncertainty-aware detection', model: 'Bayesian CNN', data: 'MRI', relevance: 'Trustworthy, confidence-aware output'},
-  {study: 'AI and big-data analysis of Alzheimer’s', model: 'Random Forest + SHAP', data: 'Clinical, MRI, PET, CSF (ADNI)', relevance: 'SHAP shows CDR-SB and MMSE as strong signals'},
-  {study: 'Early diagnosis with multimodal imaging', model: 'CNN, ResNet18, Vision Transformer', data: 'MRI, CT, PET', relevance: 'Multimodal imaging beats one modality'},
-  {study: 'AlzFusionNet', model: 'EfficientNet-B7 + PCA + fusion', data: 'MRI + clinical records', relevance: 'Imaging + clinical fusion'},
-  {study: 'Pretrained CNNs with a web application', model: 'VGG19, ResNet101, EfficientNetB3, InceptionV3', data: 'MRI', relevance: 'Deep learning delivered through a web interface'},
 ];
 
 /** The approach, stage by stage, and how the running system carries out each stage.

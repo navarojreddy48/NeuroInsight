@@ -10,8 +10,6 @@ import ClassificationSection from '../components/about/ClassificationSection';
 import ResearchCohortSection from '../components/about/ResearchCohortSection';
 import WorkflowSection from '../components/WorkflowSection';
 import ProblemSolutionSection from '../components/ProblemSolutionSection';
-import ResearchTeamSection from '../components/about/ResearchTeamSection';
-import RelatedWorkSection from '../components/about/RelatedWorkSection';
 import AboutCTA from '../components/about/AboutCTA';
 import Footer from '../components/Footer';
 
@@ -34,10 +32,7 @@ export default function About() {
         {/* 3. Our Mission Section */}
         <MissionSection />
 
-        {/* 3b. The project: title, team, institution */}
-        <ResearchTeamSection />
-
-        {/* 3c. Problem and solution */}
+        {/* 3b. Problem and solution */}
         <ProblemSolutionSection />
 
         {/* 4. Platform Overview Section */}
@@ -60,9 +55,6 @@ export default function About() {
 
         {/* 10. How It Works Workflow Section */}
         <WorkflowSection />
-
-        {/* 10b. Literature survey */}
-        <RelatedWorkSection />
 
         {/* 11. Call-to-Action Section */}
         <AboutCTA />

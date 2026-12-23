@@ -11,7 +11,7 @@ describe('About Platform (signed-in workspace)', () => {
     const {container} = render(<MemoryRouter><AboutPlatform /></MemoryRouter>);
     expect(screen.getByText('About the platform')).toBeDefined();
     expect(screen.getByText('Analysis pipeline')).toBeDefined();
-    expect(screen.getByText('Project team')).toBeDefined();
+    expect(container.textContent).not.toMatch(/Project team|Related work/i);
     expect(container.textContent).not.toMatch(/ieee|paper/i);
     expect(container.textContent).not.toMatch(/Get Started/);   // landing-site call to action
   });

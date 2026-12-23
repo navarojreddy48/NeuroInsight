@@ -1,10 +1,10 @@
 import {useEffect} from 'react';
 import {Link} from 'react-router-dom';
-import {Info, GraduationCap, Users, Scan, Crosshair, ClipboardList} from 'lucide-react';
+import {Info, Scan, Crosshair, ClipboardList} from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import ApproachStrip from '../components/approach/ApproachStrip';
 import SystemWorkflow from '../components/research-methodology/SystemWorkflow';
-import {PLATFORM, PROBLEMS, SOLUTIONS, RELATED_WORK} from '../data/platform';
+import {PLATFORM, PROBLEMS, SOLUTIONS} from '../data/platform';
 
 // About Platform inside the signed-in workspace, so the sidebar link stays in the dashboard instead of opening the landing site.
 const INPUTS = [
@@ -80,42 +80,6 @@ export default function AboutPlatform() {
         </section>
 
         <SystemWorkflow />
-
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#DFE9F5] p-6">
-            <div className="flex items-center gap-2 text-sm font-bold mb-4"><Users size={16} className="text-[#078BFF]" /> Project team</div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PLATFORM.authors.map((a) => <li key={a} className="rounded-xl bg-[#F3F7FD] border border-[#DFE9F5] px-4 py-3 text-sm font-semibold">{a}</li>)}
-            </ul>
-          </div>
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#DFE9F5] p-6 flex items-start gap-3">
-            <GraduationCap size={20} className="text-[#078BFF] shrink-0 mt-0.5" />
-            <div className="text-sm">
-              <div className="font-bold">{PLATFORM.institution}</div>
-              <div className="text-slate-500">{PLATFORM.department}</div>
-              <div className="text-slate-500">{PLATFORM.city}</div>
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="related" className="bg-white rounded-2xl border border-[#DFE9F5] p-6 sm:p-8 space-y-4">
-          <div>
-            <h2 id="related" className="text-xl font-bold">Related work</h2>
-            <p className="text-sm text-slate-600 mt-1 max-w-3xl">Studies we reviewed and what each contributes. Their accuracies are left out: they use different data and set-ups and cannot be compared with NeuroInsight.</p>
-          </div>
-          <div className="overflow-x-auto rounded-xl border border-[#DFE9F5]">
-            <table className="w-full text-sm">
-              <thead className="bg-[#F3F7FD] text-xs uppercase tracking-wider text-slate-500">
-                <tr><th className="text-left px-4 py-3">Study</th><th className="text-left px-4 py-3">Model</th><th className="text-left px-4 py-3">Data</th><th className="text-left px-4 py-3">Relevance</th></tr>
-              </thead>
-              <tbody className="divide-y divide-[#EEF3FA]">
-                {RELATED_WORK.map((r) => (
-                  <tr key={r.study}><td className="px-4 py-3 font-semibold align-top">{r.study}</td><td className="px-4 py-3 text-slate-700 align-top">{r.model}</td><td className="px-4 py-3 text-slate-500 align-top">{r.data}</td><td className="px-4 py-3 text-slate-700 align-top">{r.relevance}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
 
         <p className="text-xs text-slate-500">
           Research use only; not for diagnosis. See <Link to="/model-results" className="text-[#0069C9] underline">Model Results</Link> for measured accuracy and{' '}
