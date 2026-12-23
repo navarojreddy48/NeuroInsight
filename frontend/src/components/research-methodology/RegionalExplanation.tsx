@@ -43,15 +43,15 @@ const STAGES: {title: string; lead: string; cols: string; items: Item[]}[] = [
 
 export default function RegionalExplanation() {
   return (
-    <section aria-labelledby="regional-method" className="bg-white rounded-2xl border border-[#DFE9F5] p-6 sm:p-8 space-y-8 text-[#142B4E]">
+    <section aria-labelledby="regional-method" className="glass p-6 sm:p-8 space-y-8 text-ink">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="max-w-3xl">
-          <h2 id="regional-method" className="text-xl font-bold tracking-tight">How the main results are made</h2>
-          <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+          <h2 id="regional-method" className="text-xl font-semibold tracking-tight">How the main results are made</h2>
+          <p className="text-sm text-ink-2 mt-2 leading-relaxed">
             Developed with 541 ADNI participants (379 training, 82 validation, 80 held out), then fixed and tested on held-out participants. The deep-learning network was trained on the first 461; its test used the 80 held out and 123 others.
           </p>
         </div>
-        <Link to="/model-results" className="inline-flex items-center gap-1.5 self-start lg:self-auto text-xs font-bold text-[#078BFF] bg-[#F3F7FD] px-3 py-2 rounded-lg border border-[#DFE9F5] hover:border-[#078BFF] whitespace-nowrap">
+        <Link to="/model-results" className="inline-flex items-center gap-1.5 self-start lg:self-auto text-[0.8125rem] font-semibold text-accent bg-white/45 px-3 py-2 rounded-lg border border-line hover:border-accent whitespace-nowrap">
           See the results <ArrowRight size={14} />
         </Link>
       </div>
@@ -60,22 +60,22 @@ export default function RegionalExplanation() {
         {STAGES.map((stage, i) => (
           <li key={stage.title} className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-4 lg:gap-6">
             <div className="flex lg:flex-col items-start gap-3 lg:pt-1">
-              <span className="w-9 h-9 shrink-0 rounded-full bg-[#078BFF] text-white font-mono font-bold text-sm flex items-center justify-center">{i + 1}</span>
+              <span className="w-9 h-9 shrink-0 rounded-full bg-accent text-white font-mono font-semibold text-sm flex items-center justify-center">{i + 1}</span>
               <div>
-                <h3 className="text-base font-bold">{stage.title}</h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">{stage.lead}</p>
+                <h3 className="text-lg font-semibold">{stage.title}</h3>
+                <p className="text-[0.8125rem] text-ink-3 mt-1 leading-relaxed">{stage.lead}</p>
               </div>
             </div>
             <ul className={`grid grid-cols-1 ${stage.cols} gap-3`}>
               {stage.items.map((it) => {
                 const Icon = it.icon;
                 return (
-                  <li key={it.title} className="rounded-xl border border-[#DFE9F5] bg-[#F8FAFC] p-4 h-full">
+                  <li key={it.title} className="rounded-2xl border border-line bg-white/45 p-4 h-full">
                     <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center shrink-0"><Icon size={15} /></span>
-                      <span className="text-sm font-bold">{it.title}</span>
+                      <span className="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0"><Icon size={15} /></span>
+                      <span className="text-sm font-semibold">{it.title}</span>
                     </div>
-                    <p className="text-xs text-slate-600 mt-2 leading-relaxed">{it.text}</p>
+                    <p className="text-[0.8125rem] text-ink-2 mt-2 leading-relaxed">{it.text}</p>
                   </li>
                 );
               })}

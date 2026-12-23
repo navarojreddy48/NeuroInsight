@@ -16,14 +16,14 @@ export default function MedicalImagePreview({mriFile, petFile, onRemoveMri, onRe
   ];
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-extrabold text-[#0B2B55]">Selected files</h3>
+      <h3 className="text-sm font-semibold text-ink">Selected files</h3>
       <ul className="space-y-2">
         {rows.map(({label, file, remove, icon: Icon, name}) => (
-          <li key={name} className="flex items-center gap-3 rounded-xl border border-[#DFE9F5] bg-[#F8FAFC] px-4 py-3">
-            <Icon size={18} className={file ? 'text-[#0874D1] shrink-0' : 'text-slate-400 shrink-0'} />
+          <li key={name} className="flex items-center gap-3 rounded-xl border border-line bg-white/45 px-4 py-3">
+            <Icon size={18} className={file ? 'text-accent shrink-0' : 'text-ink-3 shrink-0'} />
             <div className="min-w-0 flex-1 text-sm">
-              <div className="font-bold text-[#142B4E]">{label}</div>
-              <div className="text-xs text-slate-600 truncate" title={file?.name}>
+              <div className="font-semibold text-ink">{label}</div>
+              <div className="text-[0.8125rem] text-ink-2 truncate" title={file?.name}>
                 {file ? `${file.name}, ${size(file.size)}` : 'No file selected'}
               </div>
             </div>
@@ -32,7 +32,7 @@ export default function MedicalImagePreview({mriFile, petFile, onRemoveMri, onRe
                 type="button"
                 onClick={remove}
                 aria-label={`Remove ${name} file`}
-                className="p-2 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                className="p-2 rounded-lg text-ink-3 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
               >
                 <Trash2 size={16} />
               </button>

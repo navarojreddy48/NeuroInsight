@@ -14,15 +14,15 @@ const PRIVACY = [
 ];
 
 const button =
-  'inline-flex items-center gap-2 rounded-xl border border-[#CBDDF5] bg-white px-4 py-2.5 text-sm font-bold text-[#142B4E] hover:bg-[#F3F8FF] disabled:opacity-50 cursor-pointer';
+  'btn btn-glass !py-2 !px-4 !text-sm';
 
 function Facts({rows}: {rows: [string, number | string][]}) {
   return (
-    <dl className="divide-y divide-slate-200 text-sm">
+    <dl className="divide-y divide-line text-sm">
       {rows.map(([name, value]) => (
         <div key={name} className="flex justify-between gap-4 py-2.5">
-          <dt className="text-slate-600">{name}</dt>
-          <dd className="font-bold tabular-nums">{value}</dd>
+          <dt className="text-ink-2">{name}</dt>
+          <dd className="font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -58,15 +58,15 @@ export default function DataManagement() {
   };
 
   const d = overview?.study.development;
-  const card = 'bg-white rounded-2xl border border-[#DFE9F5] p-6';
+  const card = 'glass p-6';
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto space-y-6 text-[#142B4E]">
+      <div className="max-w-6xl mx-auto space-y-6 text-ink">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Data and privacy</h1>
-            <p className="text-sm text-slate-600 mt-1">What is stored, what the models were built on, and how data is protected.</p>
+            <h1 className="display text-4xl sm:text-5xl pt-4">Data and privacy</h1>
+            <p className="text-sm text-ink-2 mt-1">What is stored, what the models were built on, and how data is protected.</p>
           </div>
           <div className="flex gap-3">
             <button type="button" className={button} onClick={load} disabled={loading}>
@@ -83,8 +83,8 @@ export default function DataManagement() {
         {overview && d && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section className={card} aria-labelledby="stored">
-              <h2 id="stored" className="text-lg font-bold">Stored now</h2>
-              <p className="text-sm text-slate-600 mt-1 mb-3">
+              <h2 id="stored" className="text-lg font-semibold">Stored now</h2>
+              <p className="text-sm text-ink-2 mt-1 mb-3">
                 Analyses by all users. Results are deleted {overview.retention_hours} hours after they finish. Case IDs stay in the database.
               </p>
               <Facts
@@ -98,8 +98,8 @@ export default function DataManagement() {
               />
             </section>
             <section className={card} aria-labelledby="study">
-              <h2 id="study" className="text-lg font-bold">Study participants</h2>
-              <p className="text-sm text-slate-600 mt-1 mb-3">
+              <h2 id="study" className="text-lg font-semibold">Study participants</h2>
+              <p className="text-sm text-ink-2 mt-1 mb-3">
                 All from ADNI. Their records are not in this website’s database.
               </p>
               <Facts
@@ -117,20 +117,20 @@ export default function DataManagement() {
 
         {features.length > 0 && (
           <section className={card} aria-labelledby="inputs">
-            <h2 id="inputs" className="text-lg font-bold">Clinical values used</h2>
+            <h2 id="inputs" className="text-lg font-semibold">Clinical values used</h2>
             <div className="overflow-x-auto mt-3">
               <table className="w-full text-sm text-left">
-                <thead className="text-slate-600">
+                <thead className="text-ink-2">
                   <tr>
                     {['Value', 'Accepted', 'What it is', 'If left empty'].map((h) => (
                       <th key={h} scope="col" className="font-semibold py-2 pr-6 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 align-top">
+                <tbody className="divide-y divide-line align-top">
                   {features.map((f) => (
                     <tr key={f.field}>
-                      <th scope="row" className="font-bold py-3 pr-6">{f.name}</th>
+                      <th scope="row" className="font-semibold py-3 pr-6">{f.name}</th>
                       <td className="py-3 pr-6 whitespace-nowrap">{f.range}</td>
                       <td className="py-3 pr-6 min-w-56">{f.description}</td>
                       <td className="py-3 min-w-56">{f.required ? 'Required' : f.if_missing}</td>
@@ -143,8 +143,8 @@ export default function DataManagement() {
         )}
 
         <section className={card} aria-labelledby="privacy">
-          <h2 id="privacy" className="text-lg font-bold">Privacy</h2>
-          <ul className="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-700 leading-relaxed">
+          <h2 id="privacy" className="text-lg font-semibold">Privacy</h2>
+          <ul className="list-disc pl-5 mt-3 space-y-2 text-sm text-ink-2 leading-relaxed">
             {PRIVACY.map((p) => <li key={p}>{p}</li>)}
           </ul>
         </section>

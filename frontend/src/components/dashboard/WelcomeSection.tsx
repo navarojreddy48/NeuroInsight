@@ -1,37 +1,15 @@
-import {Calendar} from 'lucide-react';
+import {Link} from 'react-router-dom';
 
 export default function WelcomeSection() {
-  const currentDate = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-
+  const today = new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-2 border-b border-[#DFE9F5]/80">
-      {/* Left: Section narrative */}
-      <div className="space-y-1.5">
-        <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#078BFF]/10 text-[#078BFF] text-xs font-extrabold uppercase tracking-widest border border-[#078BFF]/20">
-          MULTIMODAL AI WORKSPACE
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#142B4E] tracking-tight">
-          Clinical Research Dashboard
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 max-w-2xl font-normal leading-relaxed">
-          Run new analyses with NeuroInsight’s multimodal pipeline (MRI, amyloid PET and clinical data, fused, classified and explained), open recent results and see how the current model performs.
-        </p>
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-1 pt-4 pb-3">
+      <div className="space-y-3">
+        <p className="text-ink-3">{today}</p>
+        <h1 className="display text-4xl sm:text-5xl">Clinical Research Dashboard</h1>
+        <p className="text-ink-2 max-w-xl leading-relaxed">Run a new analysis from an MRI, an amyloid PET and clinical data, or open a recent result.</p>
       </div>
-
-      {/* Right: Date and Cohort Badge */}
-      <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
-        {/* Date display */}
-        <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DFE9F5] shadow-xs text-xs font-semibold text-slate-600">
-          <Calendar size={14} className="text-[#078BFF]" />
-          <span>{currentDate}</span>
-        </div>
-      </div>
+      <Link to="/predict" className="btn btn-primary !px-6 !py-3.5 !text-base self-start md:self-auto shrink-0">New analysis</Link>
     </div>
   );
 }
-

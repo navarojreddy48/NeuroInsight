@@ -1,17 +1,10 @@
 import {useState, useEffect, useRef} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-import {
-  Menu,
-  Bell,
-  RefreshCw,
-  LogOut,
-  ChevronDown,
-  Info,
-  User
-} from 'lucide-react';
+import {Menu, Bell, LogOut, ChevronDown, Info, User} from 'lucide-react';
 import {fetchHealth} from '../../services/api';
 import type {ServiceHealth} from '../../types';
 import {useAuth} from '../../context/AuthContext';
+import {Logo} from '../Shell';
 
 interface DashboardHeaderProps {
   onOpenMobile: () => void;
@@ -74,147 +67,75 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const engine = {
+    checking: {dot: 'bg-amber-500 animate-pulse', text: 'Connecting Engine...'},
+    ready: {dot: 'bg-cn', text: 'Engine Ready'},
+    offline: {dot: 'bg-rose-600', text: 'Engine Offline'},
+  }[engineState];
+
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 bg-[#071A36] border-b border-[#0B2B55] px-4 sm:px-6 flex items-center justify-between z-40 select-none">
-      {/* Left: Mobile Toggle & Brand Logo */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={onOpenMobile}
-          className="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg border border-[#0B2B55]"
-          aria-label="Toggle navigation"
-        >
-          <Menu size={20} />
-        </button>
+    <header className="fixed top-3 inset-x-3 z-40 print:hidden">
+      <div className="glass glass-bar h-[4.25rem] pl-3 sm:pl-5 pr-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button onClick={onOpenMobile} className="lg:hidden w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/70" aria-label="Toggle navigation"><Menu size={20} /></button>
+          <Logo />
+        </div>
 
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B2B55] to-[#071A36] border border-[#08D9F2]/60 flex items-center justify-center text-[#08D9F2] shadow-sm shadow-[#08D9F2]/30 group-hover:border-[#08D9F2] transition-colors">
-            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0-1.32 4.24 3 3 0 0 0 .34 5.58 2.5 2.5 0 0 0 2.96 3.08A2.5 2.5 0 0 0 12 19.5a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 12 4.5Z" />
-              <path d="M12 4.5v15" stroke="#078BFF" />
-              <path d="M16 8.5l-8 7" stroke="#08D9F2" strokeWidth="1.5" />
-              <path d="M8 8.5l8 7" stroke="#08D9F2" strokeWidth="1.5" />
-            </svg>
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="hidden md:flex items-center gap-2 px-3 text-[0.9375rem] text-ink-2"><span className={`w-2.5 h-2.5 rounded-full ${engine.dot}`} />{engine.text}</div>
+
+          <div className="relative" ref={notifRef}>
+            <button onClick={() => setNotificationsOpen(!notificationsOpen)} aria-expanded={notificationsOpen}
+              className="relative w-11 h-11 flex items-center justify-center rounded-full text-ink-2 hover:bg-white/70"
+              aria-label={problem ? 'System status: something is not working' : 'System status'}>
+              <Bell size={20} />
+              {problem && <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-rose-600 rounded-full ring-2 ring-white" />}
+            </button>
+            {notificationsOpen && (
+              <div className="glass glass-solid absolute right-0 top-14 w-72 p-5 max-sm:-right-14">
+                <h4 className="font-semibold">System status</h4>
+                <p className="text-sm text-ink-3 mt-0.5">Checked every 30 seconds</p>
+                <ul className="mt-4 space-y-3 text-[0.9375rem]">
+                  {statusItems.map((item) => (
+                    <li key={item.name} className="flex items-center justify-between gap-3">
+                      <span>{item.name}</span>
+                      <span className={`font-semibold ${item.ok ? 'text-cn' : 'text-rose-700'}`}>{item.ok ? 'Working' : 'Not working'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="text-lg font-extrabold tracking-tight text-white flex items-center">
-              Neuro<span className="text-[#08D9F2]">Insight</span>
-            </span>
-            <span className="text-slate-500 font-normal">|</span>
-            <span className="hidden sm:inline-block text-xs font-semibold text-slate-300">
-              Explainable Multimodal AI
-            </span>
-          </div>
-        </Link>
-      </div>
-
-      {/* Right: Engine Status, Notifications & Profile */}
-      <div className="flex items-center gap-3 sm:gap-5">
-        
-        {/* Backend Engine Status Pill */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B2B55]/70 border border-[#08D9F2]/25 text-xs">
-          {engineState === 'checking' && (
-            <>
-              <RefreshCw size={12} className="animate-spin text-amber-400" />
-              <span className="font-semibold text-amber-300 text-xs">Connecting Engine...</span>
-            </>
-          )}
-          {engineState === 'ready' && (
-            <>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          <div className="relative" ref={profileRef}>
+            <button onClick={() => setProfileOpen(!profileOpen)} aria-expanded={profileOpen} aria-label={`Account: ${displayName}`}
+              className="flex items-center gap-2.5 min-h-11 pl-1.5 pr-1.5 sm:pr-3 rounded-full hover:bg-white/70">
+              <span className="w-9 h-9 rounded-full flex items-center justify-center text-white bg-gradient-to-b from-[#6f7b8e] to-[#434d5d] shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]"><User size={17} /></span>
+              <span className="hidden sm:flex flex-col text-left leading-tight">
+                <span className="text-[0.9375rem] font-semibold">{displayName}</span>
+                <span className="text-[0.8125rem] text-ink-3">{displayRole}</span>
               </span>
-              <span className="font-bold text-emerald-300 text-xs">Engine Ready</span>
-            </>
-          )}
-          {engineState === 'offline' && (
-            <>
-              <span className="w-2 h-2 rounded-full bg-rose-500" />
-              <span className="font-bold text-rose-300 text-xs">Engine Offline</span>
-            </>
-          )}
-        </div>
-
-        {/* Notifications Icon with Red Dot */}
-        <div className="relative" ref={notifRef}>
-          <button
-            onClick={() => setNotificationsOpen(!notificationsOpen)}
-            className="relative p-2 text-slate-300 hover:text-white hover:bg-[#0B2B55] rounded-xl transition-colors"
-            aria-label={problem ? "System status: something is not working" : "System status"}
-          >
-            <Bell size={19} />
-            {problem && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#EF4444] rounded-full ring-2 ring-[#071A36]" />}
-          </button>
-
-          {notificationsOpen && (
-            <div className="absolute right-0 mt-3 w-80 bg-white rounded-2xl border border-[#DFE9F5] shadow-xl p-4 z-50 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-                <h4 className="text-xs font-bold text-[#142B4E] uppercase tracking-wider">
-                  System status
-                </h4>
-                <span className="text-xs text-slate-400">Checked every 30 seconds</span>
+              <ChevronDown size={15} className="text-ink-3 hidden sm:block" />
+            </button>
+            {profileOpen && (
+              <div className="glass glass-solid absolute right-0 top-14 w-64 p-2">
+                <div className="px-3.5 py-3">
+                  <div className="font-semibold">{displayName}</div>
+                  <div className="text-sm text-ink-3 truncate">{displayEmail}</div>
+                </div>
+                <Link to="/about-platform" className="flex items-center gap-2.5 px-3.5 py-3 rounded-2xl hover:bg-ink/6"><Info size={17} /><span>About Platform</span></Link>
+                <button type="button" className="w-full flex items-center gap-2.5 px-3.5 py-3 rounded-2xl text-rose-700 hover:bg-rose-50"
+                  onClick={async () => {
+                    setProfileOpen(false);
+                    await logout();
+                    navigate('/', {replace: true});
+                  }}>
+                  <LogOut size={17} /><span>Sign Out</span>
+                </button>
               </div>
-
-              <ul className="space-y-2 text-sm">
-                {statusItems.map((item) => (
-                  <li key={item.name} className="flex items-center justify-between gap-3">
-                    <span className="text-[#142B4E]">{item.name}</span>
-                    <span className={`font-bold ${item.ok ? 'text-emerald-700' : 'text-rose-700'}`}>{item.ok ? 'Working' : 'Not working'}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-
-        {/* Research User Profile */}
-        <div className="relative" ref={profileRef}>
-          <button
-            onClick={() => setProfileOpen(!profileOpen)}
-            className="flex items-center gap-3 py-1 px-2 rounded-xl hover:bg-[#0B2B55]/70 transition-colors text-white"
-          >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0B2B55] to-[#078BFF] border border-[#08D9F2]/50 text-white flex items-center justify-center shadow-xs">
-              <User size={16} className="text-white" />
-            </div>
-            <div className="hidden sm:flex flex-col text-left">
-              <span className="text-xs font-bold text-white leading-tight">{displayName}</span>
-              <span className="text-xs font-medium text-slate-400">{displayRole}</span>
-            </div>
-            <ChevronDown size={14} className="text-slate-400 hidden sm:block" />
-          </button>
-
-          {profileOpen && (
-            <div className="absolute right-0 mt-3 w-56 bg-white rounded-2xl border border-[#DFE9F5] shadow-xl p-3 z-50 animate-in fade-in duration-150 space-y-1">
-              <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                <div className="text-xs font-bold text-[#142B4E]">{displayName}</div>
-                <div className="text-xs text-slate-400 font-mono truncate">{displayEmail}</div>
-              </div>
-
-              <Link
-                to="/about-platform"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-[#078BFF] hover:bg-[#F3F7FD] transition-colors"
-              >
-                <Info size={14} />
-                <span>About Platform</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  setProfileOpen(false);
-                  await logout();
-                  navigate('/', {replace: true});
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
-              >
-                <LogOut size={14} />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          )}
-        </div>
-
       </div>
     </header>
   );

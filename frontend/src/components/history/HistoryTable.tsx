@@ -64,7 +64,7 @@ export default function HistoryTable({
   const renderPredictionBadge = (pred?: TargetClass, status?: Job['status']) => {
     if (status === 'failed') {
       return (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+        <span className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
           <AlertCircle size={10} />
           <span>Error</span>
         </span>
@@ -72,30 +72,30 @@ export default function HistoryTable({
     }
     if (!pred || status !== 'completed') {
       return (
-        <span className="inline-flex items-center text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+        <span className="inline-flex items-center text-[0.8125rem] font-semibold text-ink-3 bg-ink/6 px-2.5 py-0.5 rounded-full border border-line">
           Pending
         </span>
       );
     }
     if (pred === 'CN') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#078BFF] bg-[#078BFF]/10 px-2.5 py-0.5 rounded-full border border-[#078BFF]/30">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#078BFF]" />
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-cn bg-cn/10 px-2.5 py-0.5 rounded-full border border-cn/30">
+          <span className="w-1.5 h-1.5 rounded-full bg-cn" />
           <span>CN (Normal)</span>
         </span>
       );
     }
     if (pred === 'MCI') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#08D9F2] bg-[#08D9F2]/10 px-2.5 py-0.5 rounded-full border border-[#08D9F2]/30">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#08D9F2]" />
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-mci bg-mci/10 px-2.5 py-0.5 rounded-full border border-mci/30">
+          <span className="w-1.5 h-1.5 rounded-full bg-mci" />
           <span>MCI (Impaired)</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B5CF6] bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-200">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
+      <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ad bg-ad/8 px-2.5 py-0.5 rounded-full border border-ad/25">
+        <span className="w-1.5 h-1.5 rounded-full bg-ad" />
         <span>AD (Alzheimer's)</span>
       </span>
     );
@@ -104,22 +104,22 @@ export default function HistoryTable({
   const renderStatusBadge = (status: Job['status']) => {
     if (status === 'completed') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-          <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-cn bg-cn/8 px-2.5 py-0.5 rounded-full border border-cn/25">
+          <CheckCircle2 size={12} className="text-cn shrink-0" />
           <span>Completed</span>
         </span>
       );
     }
     if (status === 'running' || status === 'queued') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
           <Clock size={12} className="text-amber-500 animate-spin shrink-0" />
           <span>Processing</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+      <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
         <XCircle size={12} className="text-rose-500 shrink-0" />
         <span>Failed</span>
       </span>
@@ -128,13 +128,13 @@ export default function HistoryTable({
 
   const renderConfidence = (job: Job) => {
     if (job.status !== 'completed') {
-      return <span className="text-slate-400 font-mono text-xs">—</span>;
+      return <span className="text-ink-3 font-mono text-[0.8125rem]">—</span>;
     }
 
     const conf = confidences[job.id];
     if (conf === undefined && loadingConfidences) {
       return (
-        <div className="w-14 h-4 bg-slate-100 animate-pulse rounded-md" />
+        <div className="w-14 h-4 bg-ink/6 animate-pulse rounded-md" />
       );
     }
 
@@ -142,32 +142,32 @@ export default function HistoryTable({
       const percentage = (conf * 100).toFixed(1);
       return (
         <div className="flex items-center gap-2">
-          <div className="w-12 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div className="w-12 bg-ink/6 rounded-full h-1.5 overflow-hidden">
             <div
               className={`h-full rounded-full ${
                 job.predicted_class === 'CN'
-                  ? 'bg-[#078BFF]'
+                  ? 'bg-cn'
                   : job.predicted_class === 'MCI'
-                  ? 'bg-[#08D9F2]'
-                  : 'bg-[#8B5CF6]'
+                  ? 'bg-mci'
+                  : 'bg-ad'
               }`}
               style={{width: `${Math.min(100, conf * 100)}%`}}
             />
           </div>
-          <span className="text-xs font-bold text-[#142B4E]">{percentage}%</span>
+          <span className="text-[0.8125rem] font-semibold text-ink">{percentage}%</span>
         </div>
       );
     }
 
-    return <span className="text-slate-400 font-mono text-xs">—</span>;
+    return <span className="text-ink-3 font-mono text-[0.8125rem]">—</span>;
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] shadow-xs overflow-hidden">
+    <div className="glass overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/80 border-b border-[#DFE9F5] text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <tr className="bg-white/45 border-b border-line text-[0.8125rem] font-semibold text-ink-3">
               <th scope="col" className="py-4 px-6">
                 Subject ID
               </th>
@@ -194,7 +194,7 @@ export default function HistoryTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-xs">
+          <tbody className="divide-y divide-line text-[0.8125rem]">
             {jobs.map((job) => {
               const shortId = job.id.slice(0, 8);
               const isCaseCopied = copiedId === `case-${job.id}`;
@@ -203,22 +203,22 @@ export default function HistoryTable({
               return (
                 <tr
                   key={job.id}
-                  className="hover:bg-[#F3F7FD]/60 transition-colors duration-150 group"
+                  className="hover:bg-white/45 transition-colors duration-150 group"
                 >
                   {/* Subject ID */}
-                  <td className="py-4 px-6 font-semibold text-[#142B4E]">
+                  <td className="py-4 px-6 font-semibold text-ink">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center font-bold text-xs shrink-0 border border-[#078BFF]/20">
+                      <div className="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-semibold text-[0.8125rem] shrink-0 border border-accent/20">
                         {job.case_id.slice(0, 2).toUpperCase()}
                       </div>
-                      <span className="font-mono text-xs text-[#142B4E]">{job.case_id}</span>
+                      <span className="font-mono text-[0.8125rem] text-ink">{job.case_id}</span>
                       <button
                         onClick={() => handleCopy(job.case_id, `case-${job.id}`)}
-                        className="text-slate-300 hover:text-slate-600 transition-colors p-1 rounded-sm opacity-0 group-hover:opacity-100"
+                        className="text-ink-3 hover:text-ink transition-colors p-1 rounded-sm opacity-0 group-hover:opacity-100"
                         title="Copy Subject ID"
                       >
                         {isCaseCopied ? (
-                          <Check size={12} className="text-emerald-500" />
+                          <Check size={12} className="text-cn" />
                         ) : (
                           <Copy size={12} />
                         )}
@@ -230,18 +230,18 @@ export default function HistoryTable({
                   <td className="py-4 px-4">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200"
+                        className="font-mono text-[0.8125rem] text-ink-3 bg-ink/6 px-2 py-0.5 rounded-md border border-line"
                         title={job.id}
                       >
                         {shortId}…
                       </span>
                       <button
                         onClick={() => handleCopy(job.id, `id-${job.id}`)}
-                        className="text-slate-300 hover:text-slate-600 transition-colors p-1 rounded-sm opacity-0 group-hover:opacity-100"
+                        className="text-ink-3 hover:text-ink transition-colors p-1 rounded-sm opacity-0 group-hover:opacity-100"
                         title="Copy full Analysis ID"
                       >
                         {isIdCopied ? (
-                          <Check size={12} className="text-emerald-500" />
+                          <Check size={12} className="text-cn" />
                         ) : (
                           <Copy size={12} />
                         )}
@@ -250,14 +250,14 @@ export default function HistoryTable({
                   </td>
 
                   {/* Date & Time */}
-                  <td className="py-4 px-4 text-slate-600 whitespace-nowrap">
+                  <td className="py-4 px-4 text-ink-2 whitespace-nowrap">
                     {formatDate(job.created)}
                   </td>
 
                   {/* Input Modalities */}
                   <td className="py-4 px-4">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
-                      <Layers size={11} className="text-slate-400" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/6 border border-line text-ink-2 text-[0.8125rem] font-medium">
+                      <Layers size={11} className="text-ink-3" />
                       <span>MRI + PET</span>
                     </span>
                   </td>
@@ -276,7 +276,7 @@ export default function HistoryTable({
                   <td className="py-4 px-4">
                     {renderStatusBadge(job.status)}
                     {job.status !== 'completed' && stageIndex(job.stage) > 0 && (
-                      <div className="mt-1 text-xs text-slate-500 whitespace-nowrap">{stageText(job.stage, job.status)}</div>
+                      <div className="mt-1 text-[0.8125rem] text-ink-3 whitespace-nowrap">{stageText(job.stage, job.status)}</div>
                     )}
                   </td>
 
@@ -287,7 +287,7 @@ export default function HistoryTable({
                         <button
                           onClick={() => handleDownload(job.id, job.case_id)}
                           disabled={downloadingId === job.id}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#078BFF] hover:bg-[#078BFF]/10 transition-colors"
+                          className="p-1.5 rounded-lg text-ink-3 hover:text-accent hover:bg-accent-deep/10 transition-colors"
                           title="Download Report JSON"
                         >
                           <Download size={14} className={downloadingId === job.id ? 'animate-bounce' : ''} />
@@ -296,9 +296,9 @@ export default function HistoryTable({
 
                       <Link
                         to={`/predictions/${job.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-[#078BFF] text-slate-700 hover:text-white font-bold text-xs border border-slate-200 hover:border-[#078BFF] transition-all duration-200 shadow-2xs group/btn"
+                        className="btn btn-glass !py-2 !px-4 !text-sm"
                       >
-                        <Eye size={13} className="text-slate-400 group-hover/btn:text-white transition-colors" />
+                        <Eye size={13} className="text-ink-3 group-hover/btn:text-white transition-colors" />
                         <span>{job.status === 'completed' ? 'View Details' : job.status === 'running' || job.status === 'queued' ? 'View Progress' : 'What Happened'}</span>
                         <ArrowUpRight size={11} className="opacity-60 group-hover/btn:opacity-100" />
                       </Link>

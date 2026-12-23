@@ -15,7 +15,7 @@ export default function WorkflowStepper({currentStep}: WorkflowStepperProps) {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] px-6 py-4 shadow-xs">
+    <div className="glass px-6 py-4">
       <div className="flex items-center justify-between max-w-4xl mx-auto overflow-x-auto gap-4">
         {steps.map((step, index) => {
           const isActive = currentStep === step.number;
@@ -27,10 +27,10 @@ export default function WorkflowStepper({currentStep}: WorkflowStepperProps) {
               <div className="flex items-center gap-3 relative pb-1">
                 {/* Step Circle */}
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 transition-all ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center font-semibold text-[0.8125rem] shrink-0 transition-all ${
                     isActive || isDone
-                      ? 'bg-[#078BFF] text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-500 border border-slate-200'
+                      ? 'bg-accent text-white'
+                      : 'bg-ink/6 text-ink-3 border border-line'
                   }`}
                 >
                   {step.number}
@@ -38,8 +38,8 @@ export default function WorkflowStepper({currentStep}: WorkflowStepperProps) {
 
                 {/* Step Text */}
                 <span
-                  className={`text-xs sm:text-sm font-bold whitespace-nowrap ${
-                    isActive ? 'text-[#06152F]' : isDone ? 'text-slate-700' : 'text-slate-500'
+                  className={`text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap ${
+                    isActive ? 'text-ink' : isDone ? 'text-ink-2' : 'text-ink-3'
                   }`}
                 >
                   {step.label}
@@ -47,7 +47,7 @@ export default function WorkflowStepper({currentStep}: WorkflowStepperProps) {
 
                 {/* Active Underline Bar */}
                 {isActive && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#078BFF] rounded-full" />
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent rounded-full" />
                 )}
               </div>
 

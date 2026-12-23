@@ -31,25 +31,25 @@ function CamPanel({jobId, file, title, badge, alt, inside, children}: {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-base font-bold flex flex-wrap items-center gap-2">
+        <h3 className="text-lg font-semibold flex flex-wrap items-center gap-2">
           {title}
-          <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-xs font-semibold text-slate-700">{badge}</span>
+          <span className="rounded-md bg-white/45 px-2 py-0.5 text-[0.8125rem] font-semibold text-ink-2">{badge}</span>
         </h3>
-        <p className="text-sm text-slate-600 mt-1 leading-relaxed">{children}</p>
+        <p className="text-sm text-ink-2 mt-1 leading-relaxed">{children}</p>
       </div>
       {url ? (
         <img src={url} alt={alt} className="w-full rounded-xl bg-black" />
       ) : (
-        <div className="rounded-xl bg-slate-100 px-4 py-10 text-center text-sm text-slate-600">
+        <div className="rounded-xl bg-ink/6 px-4 py-10 text-center text-sm text-ink-2">
           {url === undefined ? 'Loading Grad-CAM…' : 'The Grad-CAM picture is not available for this case. The result is not affected.'}
         </div>
       )}
       {missing.length > 0 && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-2">
           Almost none of the {missing.map((m) => SCAN[m]).join(' and ')} map lay inside the brain (under 1%), so it has no colour.
         </p>
       )}
-      {shares.length > 0 && <p className="text-sm text-slate-600">Inside the brain before the rest was left out: {shares.join(' and ')}.</p>}
+      {shares.length > 0 && <p className="text-sm text-ink-2">Inside the brain before the rest was left out: {shares.join(' and ')}.</p>}
     </div>
   );
 }
@@ -62,14 +62,14 @@ export default function HybridGradCam({result, jobId}: {result: PredictionResult
   const before = r.previous_gradcam;
 
   return (
-    <section aria-labelledby="hybrid-cam-title" className="bg-white rounded-2xl border border-[#DFE9F5] p-6 space-y-6 text-[#142B4E]">
+    <section aria-labelledby="hybrid-cam-title" className="glass p-6 space-y-6 text-ink">
       <div className="space-y-3">
-        <h2 id="hybrid-cam-title" className="text-lg font-bold">3D Grad-CAM: where the networks looked</h2>
-        <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
+        <h2 id="hybrid-cam-title" className="text-lg font-semibold">3D Grad-CAM: where the networks looked</h2>
+        <p className="text-sm text-ink-2 max-w-3xl leading-relaxed">
           These maps are coarse and do not mark disease or damage. Only colour inside the brain is shown. Every scan has its own colour
           scale, so colours cannot be compared between scans or between models.
         </p>
-        <div className="max-w-sm text-xs text-slate-600">
+        <div className="max-w-sm text-[0.8125rem] text-ink-2">
           <div className="h-2.5 rounded-sm" style={{background: 'linear-gradient(90deg,#30123B,#28BBEC,#A2FC3C,#FB8022,#7A0403)'}} aria-hidden="true" />
           <div className="flex justify-between mt-1"><span>less influence</span><span>more influence</span></div>
         </div>
@@ -84,7 +84,7 @@ export default function HybridGradCam({result, jobId}: {result: PredictionResult
             The previous 3D model answered {before.predicted_class}. Its maps show what supported that answer, in slices through their strongest point. It was not used for this result.
           </CamPanel>
         )}
-        {before?.status === 'failed' && <p className="text-sm text-slate-600">The previous model’s Grad-CAM could not be drawn for this case. The result is not affected.</p>}
+        {before?.status === 'failed' && <p className="text-sm text-ink-2">The previous model’s Grad-CAM could not be drawn for this case. The result is not affected.</p>}
       </div>
     </section>
   );

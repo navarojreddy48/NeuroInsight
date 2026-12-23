@@ -143,10 +143,10 @@ export default function Result() {
               failure={{reason: job.error || 'The analysis stopped unexpectedly. Nothing was predicted.', endedAt: job.updated}}
             />
             <div className="flex flex-wrap gap-3">
-              <Link to="/predict" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0069C9] hover:bg-[#0058a8] text-white text-xs font-bold">
+              <Link to="/predict" className="btn btn-primary">
                 <RotateCcw size={14} /> Start a new analysis
               </Link>
-              <Link to="/history" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700">
+              <Link to="/history" className="btn btn-glass !py-2 !px-4 !text-sm">
                 <ArrowLeft size={14} /> Analysis History
               </Link>
             </div>
@@ -155,16 +155,16 @@ export default function Result() {
 
         {/* Error / Not Found State */}
         {!loading && !(active && !error) && !stoppedAtStage && (error || !job || !job.result) && (
-          <div className="p-8 sm:p-12 bg-white rounded-2xl border border-[#DFE9F5] shadow-xs text-center space-y-4 max-w-xl mx-auto my-12">
+          <div className="glass p-8 sm:p-12 text-center space-y-4 max-w-xl mx-auto my-12">
             <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-100">
               <AlertCircle size={28} />
             </div>
 
             <div className="space-y-1">
-              <h2 className="text-lg font-extrabold text-[#0B2B55]">
+              <h2 className="text-lg font-semibold text-ink">
                 {job?.status === 'failed' || job?.status === 'interrupted' ? 'Analysis did not finish' : 'Prediction Unavailable'}
               </h2>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-[0.8125rem] text-ink-3 leading-relaxed">
                 {error || job?.error || 'The requested analysis record could not be loaded or its temporary retention period has expired.'}
               </p>
             </div>
@@ -172,7 +172,7 @@ export default function Result() {
             <div className="pt-2 flex items-center justify-center gap-3">
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 shadow-2xs transition-colors"
+                className="btn btn-glass !py-2 !px-4 !text-sm"
               >
                 <ArrowLeft size={14} />
                 <span>Return to Dashboard</span>
@@ -182,7 +182,7 @@ export default function Result() {
                 <button
                   type="button"
                   onClick={() => loadPredictionData(id)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#078BFF] hover:bg-[#0672d4] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="btn btn-primary"
                 >
                   <RotateCcw size={14} />
                   <span>Retry</span>
@@ -220,7 +220,7 @@ export default function Result() {
               />
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed px-1">
+            <p className="text-[0.8125rem] text-ink-3 leading-relaxed px-1">
               These probabilities describe this assessment only. They are not the model’s overall accuracy, and they support, not replace, a clinical assessment.
             </p>
 

@@ -1,112 +1,26 @@
-import {Brain, Scan, Flame, ClipboardCheck, ArrowRight} from 'lucide-react';
+import {Scan, Crosshair, ClipboardList, BrainCircuit} from 'lucide-react';
+import {SectionHead} from '../Shell';
+
+const PARTS = [
+  {title: 'MRI analysis', icon: Scan, text: 'SynthStrip outlines the brain and SynthSeg marks its regions on the MRI.', details: ['T1-weighted high-resolution structural MRI', 'Region sizes compared with healthy people of the same age and sex']},
+  {title: 'Amyloid PET analysis', icon: Crosshair, text: 'Each PET is lined up with the person’s own MRI, and uptake is compared with the cerebellum.', details: ['18F-AV45 amyloid tracer', 'Uptake measured in the same regions as the MRI']},
+  {title: 'Clinical data', icon: ClipboardList, text: 'Uses age, sex, education, MMSE, ADAS-Cog, CDR and APOE4.', details: ['Cognitive tests: MMSE and ADAS-Cog', 'Global Clinical Dementia Rating', 'Number of APOE4 copies']},
+  {title: 'Prediction', icon: BrainCircuit, text: 'A deep-learning network, trained on participants of known diagnosis, fuses each person’s scans and clinical data into one answer.', details: ['A probability for each group', 'The closest of three groups: CN, MCI or AD']},
+];
 
 export default function TechnologySection() {
-  const technologies = [
-    {
-      title: "Machine Learning",
-      subtitle: "Prediction",
-      description: "A deep-learning network, trained on participants of known diagnosis, fuses each person’s scans and clinical data into one answer.",
-      icon: Brain,
-      color: '#078BFF',
-      bgColor: 'bg-[#078BFF]/10 text-[#078BFF]',
-      borderColor: 'border-[#078BFF]/20 hover:border-[#078BFF]/50',
-      tag: 'Core ML Architecture'
-    },
-    {
-      title: 'MRI Analysis',
-      subtitle: "Region sizes",
-      description: "SynthStrip outlines the brain and SynthSeg marks its regions on the MRI.",
-      icon: Scan,
-      color: '#08D9F2',
-      bgColor: 'bg-[#08D9F2]/10 text-[#08D9F2]',
-      borderColor: 'border-[#08D9F2]/20 hover:border-[#08D9F2]/50',
-      tag: 'Structural Imaging'
-    },
-    {
-      title: 'Amyloid PET Analysis',
-      subtitle: '18F-AV45 Radiotracer',
-      description: "Each PET is lined up with the MRI, and uptake is compared with the cerebellum.",
-      icon: Flame,
-      color: '#8B5CF6',
-      bgColor: 'bg-purple-100 text-[#8B5CF6]',
-      borderColor: 'border-purple-200 hover:border-purple-400',
-      tag: 'Molecular Imaging'
-    },
-    {
-      title: 'Clinical Data Integration',
-      subtitle: 'Demographics & Cognitive Scores',
-      description: "Uses age, sex, education, MMSE, ADAS-Cog, CDR and APOE4.",
-      icon: ClipboardCheck,
-      color: '#10B981',
-      bgColor: 'bg-emerald-100 text-[#10B981]',
-      borderColor: 'border-emerald-200 hover:border-emerald-400',
-      tag: 'Multivariate Biomarkers'
-    }
-  ];
-
   return (
-    <section id="technology" className="py-24 px-6 lg:px-12 bg-[#F3F8FF] text-[#10264A] relative">
-      <div className="max-w-[1400px] mx-auto space-y-16">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#078BFF]/10 border border-[#078BFF]/20 text-xs font-bold text-[#078BFF] uppercase tracking-wider">
-            Engineering &amp; Methods
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#10264A] tracking-tight">
-            Technologies Powering NeuroInsight
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            Established imaging tools with simple, explainable prediction models.
-          </p>
-        </div>
-
-        {/* 4 Visually Balanced Feature Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {technologies.map((tech) => {
-            const Icon = tech.icon;
-            return (
-              <div
-                key={tech.title}
-                className={`group p-7 rounded-3xl bg-white border ${tech.borderColor} shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between transform hover:-translate-y-1.5`}
-              >
-                <div>
-                  {/* Icon & Category Tag */}
-                  <div className="flex items-center justify-between mb-6">
-                    <div className={`w-12 h-12 rounded-2xl ${tech.bgColor} flex items-center justify-center transition-transform group-hover:scale-110 duration-200`}>
-                      <Icon size={24} strokeWidth={2.2} />
-                    </div>
-                    <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                      {tech.tag}
-                    </span>
-                  </div>
-
-                  {/* Feature Title & Subtitle */}
-                  <h3 className="text-xl font-extrabold text-[#10264A] mb-1">
-                    {tech.title}
-                  </h3>
-                  <div className="text-xs font-semibold text-[#078BFF] mb-3">
-                    {tech.subtitle}
-                  </div>
-
-                  {/* Short Description */}
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                    {tech.description}
-                  </p>
-                </div>
-
-                {/* Subtle Interactive Footer */}
-                <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-400 group-hover:text-[#078BFF] transition-colors">
-                  <span>Learn Specifications</span>
-                  <ArrowRight size={14} className="transform group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
+    <section id="technology" className="page py-16 lg:py-24 space-y-12">
+      <SectionHead title="The technology inside">Imaging, clinical data and prediction work together in every analysis.</SectionHead>
+      <div className="glass px-7 sm:px-10 divide-y divide-line">
+        {PARTS.map((p) => (
+          <article key={p.title} className="py-9 grid md:grid-cols-[15rem_1fr_1fr] gap-x-10 gap-y-4">
+            <h3 className="text-xl font-semibold flex items-start gap-3"><p.icon size={24} strokeWidth={1.7} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />{p.title}</h3>
+            <p className="leading-relaxed">{p.text}</p>
+            <ul className="space-y-1.5 text-ink-2 leading-relaxed list-disc pl-4 marker:text-ink-3">{p.details.map((d) => <li key={d}>{d}</li>)}</ul>
+          </article>
+        ))}
       </div>
     </section>
   );
 }
-

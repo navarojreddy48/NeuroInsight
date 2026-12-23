@@ -5,10 +5,10 @@ export default function ClassificationMethodology() {
     {
       code: 'CN',
       name: 'Cognitively Normal',
-      color: '#078BFF',
-      bgLight: 'bg-blue-50/70',
-      border: 'border-blue-200',
-      pillBg: 'bg-blue-100 text-blue-800',
+      color: '#096a49',
+      bgLight: 'bg-cn/8',
+      border: 'border-cn/25',
+      pillBg: 'bg-cn/8 text-cn',
       definition:
         "Normal memory and thinking for age, usually with a global CDR of 0. Some have raised amyloid.",
       hallmarks: [
@@ -21,10 +21,10 @@ export default function ClassificationMethodology() {
     {
       code: 'MCI',
       name: 'Mild Cognitive Impairment',
-      color: '#08D9F2',
-      bgLight: 'bg-cyan-50/70',
-      border: 'border-cyan-200',
-      pillBg: 'bg-cyan-100 text-cyan-800',
+      color: '#0057bb',
+      bgLight: 'bg-mci/8',
+      border: 'border-mci/25',
+      pillBg: 'bg-mci/8 text-mci',
       definition:
         'A critical transitional clinical state characterized by measurable objective cognitive impairment (predominantly amnestic memory decline) with essentially preserved independent activities of daily living and global CDR of 0.5.',
       hallmarks: [
@@ -37,10 +37,10 @@ export default function ClassificationMethodology() {
     {
       code: 'AD',
       name: "Alzheimer's Disease",
-      color: '#8B5CF6',
-      bgLight: 'bg-purple-50/70',
-      border: 'border-purple-200',
-      pillBg: 'bg-purple-100 text-purple-800',
+      color: '#6d3fd0',
+      bgLight: 'bg-ad/8',
+      border: 'border-ad/25',
+      pillBg: 'bg-ad/8 text-ad',
       definition:
         "Dementia with a clinical diagnosis of Alzheimer’s disease. In ADNI this is a clinical judgement and was not confirmed by examining brain tissue.",
       hallmarks: [
@@ -53,24 +53,24 @@ export default function ClassificationMethodology() {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-sm space-y-6">
+    <div className="glass p-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-line">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#078BFF] uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-accent">
             <Layers className="w-4 h-4" />
             <span>Target Classification Space</span>
           </div>
-          <h2 className="text-xl font-bold text-[#142B4E] tracking-tight mt-1">
+          <h2 className="text-xl font-semibold text-ink tracking-tight mt-1">
             The three groups (CN, MCI, AD)
           </h2>
-          <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+          <p className="text-[0.8125rem] text-ink-3 mt-1 max-w-3xl leading-relaxed">
             The groups follow the clinical diagnoses recorded in ADNI. The features below are typical, not required.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold px-3 py-1 bg-slate-100 text-slate-700 rounded-full border border-slate-200">
+          <span className="text-[0.8125rem] font-semibold px-3 py-1 bg-ink/6 text-ink-2 rounded-full border border-line">
             3-Class Categorical Output
           </span>
         </div>
@@ -85,21 +85,21 @@ export default function ClassificationMethodology() {
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className={`text-xs font-extrabold px-2.5 py-1 rounded-md ${cls.pillBg}`}>
+                <span className={`text-[0.8125rem] font-semibold px-2.5 py-1 rounded-md ${cls.pillBg}`}>
                   {cls.code}
                 </span>
-                <span className="text-xs font-bold text-slate-600">{cls.name}</span>
+                <span className="text-[0.8125rem] font-semibold text-ink-2">{cls.name}</span>
               </div>
 
-              <p className="text-xs text-slate-600 leading-relaxed font-normal">
+              <p className="text-[0.8125rem] text-ink-2 leading-relaxed font-normal">
                 {cls.definition}
               </p>
 
-              <div className="pt-2 border-t border-slate-200/60 space-y-1.5">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+              <div className="pt-2 border-t border-line space-y-1.5">
+                <span className="text-[0.8125rem] font-semibold text-ink-2 block">
                   Pathological &amp; Clinical Hallmarks
                 </span>
-                <ul className="space-y-1 text-xs text-slate-600">
+                <ul className="space-y-1 text-[0.8125rem] text-ink-2">
                   {cls.hallmarks.map((h, hIdx) => (
                     <li key={hIdx} className="flex items-start gap-1.5 leading-tight">
                       <span className="w-1.5 h-1.5 rounded-full mt-1 shrink-0" style={{backgroundColor: cls.color}} />
@@ -114,10 +114,10 @@ export default function ClassificationMethodology() {
       </div>
 
       {/* Regulatory Diagnostic Boundary */}
-      <div className="p-3.5 bg-rose-50/80 border border-rose-200/70 rounded-xl text-xs text-rose-950 flex items-start gap-2.5">
+      <div className="p-3.5 bg-rose-50/80 border border-rose-200/70 rounded-2xl text-[0.8125rem] text-rose-950 flex items-start gap-2.5">
         <AlertOctagon className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <strong className="font-bold text-rose-900">Investigational Use Notice:</strong> The results are for research only and must not be used to diagnose anyone.
+          <strong className="font-semibold text-rose-900">Investigational Use Notice:</strong> The results are for research only and must not be used to diagnose anyone.
         </div>
       </div>
     </div>

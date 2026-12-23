@@ -21,20 +21,20 @@ export default function HistoryStatistics({
       value: total,
       subtext: 'Archived inference sessions',
       icon: Layers,
-      iconColor: 'text-[#078BFF]',
-      iconBg: 'bg-[#078BFF]/10 border-[#078BFF]/20',
+      iconColor: 'text-accent',
+      iconBg: 'bg-accent/10 border-accent/20',
       badge: 'All Sessions',
-      badgeColor: 'text-[#078BFF] bg-[#078BFF]/10',
+      badgeColor: 'text-accent bg-accent/10',
     },
     {
       label: 'Completed Inferences',
       value: completed,
       subtext: `${completionRate}% completion rate`,
       icon: CheckCircle2,
-      iconColor: 'text-emerald-600',
-      iconBg: 'bg-emerald-50 border-emerald-200',
+      iconColor: 'text-cn',
+      iconBg: 'bg-cn/8 border-cn/25',
       badge: `${completionRate}% Done`,
-      badgeColor: 'text-emerald-700 bg-emerald-50 border border-emerald-200',
+      badgeColor: 'text-cn bg-cn/8 border border-cn/25',
     },
     {
       label: 'Processing / In-Queue',
@@ -44,7 +44,7 @@ export default function HistoryStatistics({
       iconColor: 'text-amber-600',
       iconBg: 'bg-amber-50 border-amber-200',
       badge: processing > 0 ? 'Active' : 'Idle',
-      badgeColor: processing > 0 ? 'text-amber-700 bg-amber-50 border border-amber-200' : 'text-slate-500 bg-slate-100',
+      badgeColor: processing > 0 ? 'text-amber-700 bg-amber-50 border border-amber-200' : 'text-ink-3 bg-ink/6',
     },
     {
       label: 'Failed / Interrupted',
@@ -54,7 +54,7 @@ export default function HistoryStatistics({
       iconColor: 'text-rose-600',
       iconBg: 'bg-rose-50 border-rose-200',
       badge: failed > 0 ? `${failed} Issues` : 'Clean',
-      badgeColor: failed > 0 ? 'text-rose-700 bg-rose-50 border border-rose-200' : 'text-slate-500 bg-slate-100',
+      badgeColor: failed > 0 ? 'text-rose-700 bg-rose-50 border border-rose-200' : 'text-ink-3 bg-ink/6',
     },
   ];
 
@@ -65,14 +65,14 @@ export default function HistoryStatistics({
         return (
           <div
             key={idx}
-            className="p-5 rounded-2xl bg-white border border-[#DFE9F5] shadow-xs flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-[#078BFF]/30"
+            className="glass p-5 flex flex-col justify-between transition-all duration-200 hover:border-accent/30"
           >
             <div className="flex items-start justify-between">
               <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-[0.8125rem] font-semibold text-ink-3">
                   {card.label}
                 </span>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#142B4E]">
+                <div className="text-2xl sm:text-3xl font-semibold text-ink">
                   {card.value}
                 </div>
               </div>
@@ -81,9 +81,9 @@ export default function HistoryStatistics({
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-[0.8125rem] text-ink-3">
               <span className="truncate">{card.subtext}</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${card.badgeColor}`}>
+              <span className={`px-2 py-0.5 rounded-full text-[0.8125rem] font-semibold whitespace-nowrap ${card.badgeColor}`}>
                 {card.badge}
               </span>
             </div>

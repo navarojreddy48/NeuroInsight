@@ -1,42 +1,124 @@
 @import "tailwindcss";
 
+/* NeuroInsight design system: liquid glass on a neutral field.
+   glass = floating panel, well = inset area inside a panel, film = dark viewer for scans. */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --color-ink: #16181d;
+  --color-ink-2: #474d57;
+  --color-ink-3: #626975;
+  --color-line: rgb(24 34 52 / 0.1);
+  --color-field: #e9ecf0;
+  --color-accent: #005cc5;
+  --color-accent-deep: #004fae;
+  --color-aqua: #086577;
+  --color-aqua-fill: #2fb4cf;
+  --color-cn: #096a49;
+  --color-mci: #0057bb;
+  --color-ad: #6d3fd0;
+}
+
 @layer base {
-  body {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  html { background: var(--color-field); }
+  body { font-family: var(--font-sans); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid rgb(0 100 214 / 0.55); outline-offset: 3px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: rgb(0 100 214 / 0.2); }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.5) 55%, rgb(255 255 255 / 0.62));
+    -webkit-backdrop-filter: blur(26px) saturate(175%);
+    backdrop-filter: blur(26px) saturate(175%);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: 1.75rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 1px 0 0 rgb(255 255 255 / 0.4),
+      inset 0 -10px 24px -18px rgb(60 110 170 / 0.28),
+      0 1px 2px rgb(24 34 52 / 0.05),
+      0 22px 44px -24px rgb(24 34 52 / 0.26);
   }
+  /* Menus and dialogs sit above busy content, so they are less see-through. */
+  /* Bars stay readable when dark scans scroll underneath. */
+  .glass-bar { background: linear-gradient(140deg, rgb(250 252 254 / 0.9), rgb(246 248 251 / 0.8)); }
+  .glass-solid { background: rgb(250 251 253 / 0.93); }
+  .well {
+    background: rgb(255 255 255 / 0.5);
+    border: 1px solid rgb(24 34 52 / 0.07);
+    border-radius: 1.125rem;
+    box-shadow: inset 0 1px 2px rgb(24 34 52 / 0.04);
+  }
+  .film {
+    background: radial-gradient(120% 90% at 50% 0%, #1d2129, #0b0d11 70%);
+    border: 1px solid rgb(0 0 0 / 0.6);
+    border-radius: 1.25rem;
+    color: #f3f5f8;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 40px rgb(0 0 0 / 0.5);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 999px; font-weight: 600; white-space: nowrap;
+    padding: 0.7rem 1.25rem; font-size: 0.9375rem; line-height: 1.25rem;
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease, background-color 160ms ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { filter: grayscale(0.7); opacity: 0.55; transform: none; }
+  /* Aqua gel: lit from above, with a soft pool of light at the bottom edge. */
+  .btn-primary {
+    color: #fff;
+    background: radial-gradient(90% 70% at 50% 118%, rgb(120 200 255 / 0.6), transparent 70%), linear-gradient(180deg, #1c74e0, #0059c4);
+    border: 1px solid #0052b4;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 10px 12px -10px rgb(255 255 255 / 0.5), 0 10px 20px -10px rgb(0 84 190 / 0.6);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn-glass {
+    color: var(--color-ink);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.5));
+    border: 1px solid rgb(24 34 52 / 0.12);
+    box-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgb(24 34 52 / 0.35);
+  }
+  .btn-glass:hover:not(:disabled) { background: rgb(255 255 255 / 0.95); }
+  .btn-danger { color: #fff; background: linear-gradient(180deg, #d13a4c, #b3263a); border: 1px solid #9d1f31; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4); }
+  .input {
+    width: 100%; color: var(--color-ink); background: rgb(255 255 255 / 0.72);
+    border: 1px solid rgb(24 34 52 / 0.3); border-radius: 0.875rem;
+    box-shadow: inset 0 1px 3px rgb(24 34 52 / 0.08);
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  }
+  .input::placeholder { color: var(--color-ink-3); }
+  .input:hover { border-color: rgb(24 34 52 / 0.45); }
+  .input:focus { outline: none; background: #fff; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgb(0 100 214 / 0.16); }
+  .display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.022em; line-height: 1.06; }
+  .lede { color: var(--color-ink-2); font-size: 1.125rem; line-height: 1.6; }
+  .page { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 640px) { .page { padding-inline: 2rem; } }
 }
 
-/* Custom design accents for scientific UI */
-.glow-cyan {
-  filter: drop-shadow(0 0 16px rgba(8, 217, 242, 0.45));
-}
+/* Slow colour behind the glass, so the panels have something to bend. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #f1f3f6, #e4e8ed); pointer-events: none; }
+.backdrop i { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+.backdrop i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #b9d8ef; animation: drift 46s ease-in-out infinite alternate; }
+.backdrop i:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 22vh; background: #d6d2ea; animation: drift 58s ease-in-out infinite alternate-reverse; }
+.backdrop i:nth-child(3) { width: 40vw; height: 40vw; left: 18vw; bottom: -22vw; background: #c4e3e4; animation: drift 52s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate3d(7vw, 6vh, 0) scale(1.12); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.rise { animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
-.glow-blue {
-  filter: drop-shadow(0 0 18px rgba(7, 139, 255, 0.4));
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
-
-.glass-navy {
-  background: rgba(11, 43, 85, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(8, 217, 242, 0.2);
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .well { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgb(24 34 52 / 0.3); }
 }
-
-.glass-navy:hover {
-  border-color: rgba(8, 217, 242, 0.4);
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #06152F;
-}
-::-webkit-scrollbar-thumb {
-  background: #0B2B55;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #078BFF;
+@media print {
+  .backdrop { display: none; }
+  html, body { background: #fff; }
+  .glass, .well { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-color: #ccd2da; }
 }

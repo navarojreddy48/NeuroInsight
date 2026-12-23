@@ -236,21 +236,21 @@ export default function History() {
           <HistorySkeleton />
         ) : error ? (
           /* Error State */
-          <div className="p-8 rounded-2xl bg-white border border-rose-200 shadow-xs text-center space-y-4">
+          <div className="glass p-8 border-rose-200 text-center space-y-4">
             <div className="w-12 h-12 mx-auto rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500">
               <AlertCircle size={24} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-extrabold text-[#142B4E]">
+              <h3 className="text-lg font-semibold text-ink">
                 Unable to Load Analysis Repository
               </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <p className="text-[0.8125rem] text-ink-3 max-w-md mx-auto">
                 {error}
               </p>
             </div>
             <button
               onClick={loadData}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#078BFF] text-white text-xs font-bold shadow-xs hover:bg-[#0674d4] transition-colors"
+              className="btn btn-primary"
             >
               <RefreshCw size={13} />
               <span>Retry Connection</span>

@@ -41,40 +41,40 @@ export default function ReportCaseSelector({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] p-5 shadow-xs space-y-4">
+    <div className="glass p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-extrabold text-[#0B2B55] tracking-tight">Subject Cases</h3>
-          <p className="text-xs text-slate-500">Available analysis records ({cases.length})</p>
+          <h3 className="text-sm font-semibold text-ink tracking-tight">Subject Cases</h3>
+          <p className="text-[0.8125rem] text-ink-3">Available analysis records ({cases.length})</p>
         </div>
-        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-[#078BFF] border border-blue-200">
+        <span className="text-[0.8125rem] font-mono font-semibold px-2 py-0.5 rounded bg-accent/8 text-accent border border-accent/25">
           PostgreSQL Synced
         </span>
       </div>
 
       {/* Search Input */}
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Filter case ID or job hash..."
-          className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:border-[#078BFF] focus:bg-white transition-all text-[#142B4E]"
+          className="input text-[0.9375rem] w-full pl-9 pr-3 py-2"
         />
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-1.5 text-xs">
+      <div className="flex flex-wrap gap-1.5 text-[0.8125rem]">
         {['all', 'CN', 'MCI', 'AD'].map((cls) => (
           <button
             key={cls}
             type="button"
             onClick={() => setFilterClass(cls)}
-            className={`px-2.5 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-0.5 rounded-lg font-semibold transition-all cursor-pointer ${
               filterClass === cls
-                ? 'bg-[#0B2B55] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-accent text-white'
+                : 'bg-ink/6 text-ink-2 hover:bg-ink/10'
             }`}
           >
             {cls === 'all' ? 'All Classes' : cls}
@@ -85,7 +85,7 @@ export default function ReportCaseSelector({
       {/* Case List */}
       <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
         {filteredCases.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400">
+          <div className="py-8 text-center text-[0.8125rem] text-ink-3">
             No matching cases found
           </div>
         ) : (
@@ -95,36 +95,36 @@ export default function ReportCaseSelector({
 
             const badgeColor =
               pred === 'CN'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-cn/8 text-cn border-cn/25'
                 : pred === 'MCI'
-                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                ? 'bg-mci/8 text-mci border-mci/25'
                 : pred === 'AD'
-                ? 'bg-purple-50 text-purple-700 border-purple-200'
-                : 'bg-slate-100 text-slate-600 border-slate-200';
+                ? 'bg-ad/8 text-ad border-ad/25'
+                : 'bg-ink/6 text-ink-2 border-line';
 
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onSelectCase(item)}
-                className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                   isSelected
-                    ? 'border-[#078BFF] bg-[#F0F7FF] shadow-xs'
-                    : 'border-slate-200 bg-white hover:bg-slate-50/80 hover:border-slate-300'
+                    ? 'border-accent bg-white/45'
+                    : 'border-line bg-white hover:bg-white/45 hover:border-line'
                 }`}
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-xs text-[#0B2B55] font-mono truncate">
+                    <span className="font-semibold text-[0.8125rem] text-ink font-mono truncate">
                       {item.case_id}
                     </span>
                     <span
-                      className={`text-xs font-extrabold px-1.5 py-0.5 rounded border uppercase ${badgeColor}`}
+                      className={`text-[0.8125rem] font-semibold px-1.5 py-0.5 rounded border ${badgeColor}`}
                     >
                       {pred}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-400 font-mono truncate">
+                  <div className="text-[0.8125rem] text-ink-3 font-mono truncate">
                     {formatDate(item.created)}
                   </div>
                 </div>
@@ -132,7 +132,7 @@ export default function ReportCaseSelector({
                 <ChevronRight
                   size={15}
                   className={`shrink-0 transition-transform ${
-                    isSelected ? 'text-[#078BFF] translate-x-0.5' : 'text-slate-300'
+                    isSelected ? 'text-accent translate-x-0.5' : 'text-slate-300'
                   }`}
                 />
               </button>

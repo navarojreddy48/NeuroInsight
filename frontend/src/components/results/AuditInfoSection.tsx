@@ -35,27 +35,27 @@ export default function AuditInfoSection({
   const prepMode = (result.preparation?.mode as string) || 'raw';
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] shadow-xs overflow-hidden">
+    <div className="glass overflow-hidden">
       {/* Collapsible Header */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full p-5 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
+        className="w-full p-5 flex items-center justify-between text-left hover:bg-white/45 transition-colors cursor-pointer"
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-2.5">
-          <Cpu size={18} className="text-slate-500" />
+          <Cpu size={18} className="text-ink-3" />
           <div>
-            <h3 className="text-sm font-extrabold text-[#0B2B55]">
+            <h3 className="text-sm font-semibold text-ink">
               Model Execution &amp; Audit Information
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-[0.8125rem] text-ink-3">
               Provenance verification hashes, neural weights, and preprocessing telemetry.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+        <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink-3">
           <span>{isOpen ? 'Collapse Audit Details' : 'View Audit Details'}</span>
           {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </div>
@@ -63,45 +63,45 @@ export default function AuditInfoSection({
 
       {/* Expanded Details */}
       {isOpen && (
-        <div className="p-6 pt-2 border-t border-slate-100 space-y-5 animate-in fade-in duration-200">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+        <div className="p-6 pt-2 border-t border-line space-y-5 animate-in fade-in duration-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-[0.8125rem]">
             
             {/* Model Details */}
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="p-3.5 rounded-2xl bg-white/45 border border-line space-y-1.5">
+              <span className="text-[0.8125rem] font-semibold text-ink-3">
                 Model Architecture
               </span>
-              <div className="font-bold text-[#0B2B55]">
+              <div className="font-semibold text-ink">
                 {modelName(result)}
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-[0.8125rem] text-ink-3">
                 {DETAIL[modelName(result)]}
               </div>
             </div>
 
             {/* Pipeline & Version */}
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="p-3.5 rounded-2xl bg-white/45 border border-line space-y-1.5">
+              <span className="text-[0.8125rem] font-semibold text-ink-3">
                 Runtime Version &amp; Mode
               </span>
-              <div className="font-bold text-[#0B2B55]">
+              <div className="font-semibold text-ink">
                 NeuroInsight 2.0.0 (Audited Frozen Model)
               </div>
-              <div className="text-xs text-slate-500 flex items-center gap-1">
+              <div className="text-[0.8125rem] text-ink-3 flex items-center gap-1">
                 <span>Preprocessing Mode:</span>
-                <span className="font-mono font-bold uppercase text-[#078BFF]">{prepMode}</span>
+                <span className="font-mono font-semibold text-accent">{prepMode}</span>
               </div>
             </div>
 
             {/* Inference Telemetry */}
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="p-3.5 rounded-2xl bg-white/45 border border-line space-y-1.5">
+              <span className="text-[0.8125rem] font-semibold text-ink-3">
                 Analysis Request ID
               </span>
-              <div className="font-mono text-slate-700 text-xs truncate" title={analysisId || result.request_id}>
+              <div className="font-mono text-ink-2 text-[0.8125rem] truncate" title={analysisId || result.request_id}>
                 {analysisId || result.request_id}
               </div>
-              <div className="text-xs text-slate-400 font-mono">
+              <div className="text-[0.8125rem] text-ink-3 font-mono">
                 {formattedDate}
               </div>
             </div>
@@ -109,60 +109,60 @@ export default function AuditInfoSection({
           </div>
 
           {/* SHA256 Checksums Table */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <h4 className="text-xs font-bold text-[#0B2B55] uppercase tracking-wider">
+          <div className="p-4 rounded-2xl bg-white/45 border border-line space-y-2.5">
+            <h4 className="text-[0.8125rem] font-semibold text-ink">
               Cryptographic Integrity Hashes
             </h4>
 
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-[0.8125rem]">
               {/* Model SHA */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-slate-200">
-                <span className="font-bold text-slate-600 sm:w-36">Model SHA256:</span>
-                <span className="font-mono text-xs text-slate-700 truncate max-w-md">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-line">
+                <span className="font-semibold text-ink-2 sm:w-36">Model SHA256:</span>
+                <span className="font-mono text-[0.8125rem] text-ink-2 truncate max-w-md">
                   {result.model_sha256}
                 </span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard(result.model_sha256, 'model')}
-                  className="p-1 text-slate-400 hover:text-[#078BFF] transition-colors self-end sm:self-auto cursor-pointer"
+                  className="p-1 text-ink-3 hover:text-accent transition-colors self-end sm:self-auto cursor-pointer"
                   title="Copy SHA256"
                 >
-                  {copiedKey === 'model' ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                  {copiedKey === 'model' ? <Check size={14} className="text-cn" /> : <Copy size={14} />}
                 </button>
               </div>
 
               {/* MRI Hash */}
               {result.input_sha256?.mri && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-slate-200">
-                  <span className="font-bold text-slate-600 sm:w-36">MRI Input SHA256:</span>
-                  <span className="font-mono text-xs text-slate-700 truncate max-w-md">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-line">
+                  <span className="font-semibold text-ink-2 sm:w-36">MRI Input SHA256:</span>
+                  <span className="font-mono text-[0.8125rem] text-ink-2 truncate max-w-md">
                     {result.input_sha256.mri}
                   </span>
                   <button
                     type="button"
                     onClick={() => copyToClipboard(result.input_sha256.mri, 'mri')}
-                    className="p-1 text-slate-400 hover:text-[#078BFF] transition-colors self-end sm:self-auto cursor-pointer"
+                    className="p-1 text-ink-3 hover:text-accent transition-colors self-end sm:self-auto cursor-pointer"
                     title="Copy SHA256"
                   >
-                    {copiedKey === 'mri' ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                    {copiedKey === 'mri' ? <Check size={14} className="text-cn" /> : <Copy size={14} />}
                   </button>
                 </div>
               )}
 
               {/* PET Hash */}
               {result.input_sha256?.pet && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-slate-200">
-                  <span className="font-bold text-slate-600 sm:w-36">PET Input SHA256:</span>
-                  <span className="font-mono text-xs text-slate-700 truncate max-w-md">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-line">
+                  <span className="font-semibold text-ink-2 sm:w-36">PET Input SHA256:</span>
+                  <span className="font-mono text-[0.8125rem] text-ink-2 truncate max-w-md">
                     {result.input_sha256.pet}
                   </span>
                   <button
                     type="button"
                     onClick={() => copyToClipboard(result.input_sha256.pet, 'pet')}
-                    className="p-1 text-slate-400 hover:text-[#078BFF] transition-colors self-end sm:self-auto cursor-pointer"
+                    className="p-1 text-ink-3 hover:text-accent transition-colors self-end sm:self-auto cursor-pointer"
                     title="Copy SHA256"
                   >
-                    {copiedKey === 'pet' ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                    {copiedKey === 'pet' ? <Check size={14} className="text-cn" /> : <Copy size={14} />}
                   </button>
                 </div>
               )}

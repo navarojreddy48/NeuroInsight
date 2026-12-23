@@ -1,168 +1,41 @@
 import results from '../data/modelResults.json';
+import {SectionHead} from './Shell';
 
 const three = results.main[1];
-const recognised = (i: number) => `In the held-out test, ${three.confusion[i][i]} of ${three.confusion[i].reduce((a, b) => a + b, 0)} were recognised.`;
+const CLASSES = [
+  {code: 'CN', title: 'Cognitively Normal', color: 'text-cn', bar: 'bg-cn', desc: 'People whose thinking and memory are normal for their age.', signs: ['Normal age-adjusted cognitive performance (MMSE 28-30)', 'Intact medial temporal lobe volume on T1 MRI', 'Minimal cortical beta-amyloid retention on PET']},
+  {code: 'MCI', title: 'Mild Cognitive Impairment', color: 'text-mci', bar: 'bg-mci', desc: 'Measurable memory or thinking problems, while daily life is mostly unaffected.', signs: ['Objective memory impairment with preserved daily function', 'Subtle hippocampal/entorhinal volume shrinkage', 'Intermediate or localized amyloid tracer deposition']},
+  {code: 'AD', title: 'Alzheimer’s Disease', color: 'text-ad', bar: 'bg-ad', desc: 'Dementia with a clinical diagnosis of Alzheimer’s disease.', signs: ['Significant cognitive decline affecting multiple domains', 'Pronounced cerebral cortical atrophy & ventricular enlargement', 'Extensive diffuse neocortical amyloid plaque accumulation']},
+];
 
-export default function ClassificationSection() {
-  const classes = [
-    {
-      code: 'CN',
-      title: 'Cognitively Normal',
-      desc: "People whose thinking and memory are normal for their age.",
-      details: recognised(0),
-      badge: "Normal",
-      colorTheme: 'blue',
-      borderColor: 'border-[#078BFF]/30 hover:border-[#078BFF]',
-      badgeColor: 'bg-blue-50 text-[#078BFF] border-blue-200',
-      tagColor: 'text-[#078BFF]',
-      // Visual: Blue brain illustration SVG
-      brainVisual: (
-        <svg viewBox="0 0 120 100" className="w-24 h-20 mx-auto" fill="none">
-          <path
-            d="M60 15 C40 15 25 28 22 48 C20 62 28 75 42 82 C48 85 54 88 60 88 C66 88 72 85 78 82 C92 75 100 62 98 48 C95 28 80 15 60 15 Z"
-            fill="#E2EEFE"
-            stroke="#078BFF"
-            strokeWidth="2"
-          />
-          <path d="M60 18 Q58 50 60 84" stroke="#078BFF" strokeWidth="1.5" strokeDasharray="3 3" />
-          <path d="M38 42 C45 38 52 45 60 40 C68 45 75 38 82 42" stroke="#078BFF" strokeWidth="1.5" />
-          <path d="M35 60 C44 58 52 65 60 62 C68 65 76 58 85 60" stroke="#078BFF" strokeWidth="1.5" />
-          <circle cx="60" cy="25" r="3" fill="#078BFF" />
-          <circle cx="45" cy="48" r="2.5" fill="#078BFF" />
-          <circle cx="75" cy="48" r="2.5" fill="#078BFF" />
-          <circle cx="60" cy="72" r="3" fill="#078BFF" />
-        </svg>
-      ),
-    },
-    {
-      code: 'MCI',
-      title: 'Mild Cognitive Impairment',
-      desc: "Measurable memory or thinking problems, while daily life is mostly unaffected.",
-      details: recognised(1),
-      badge: "Mild",
-      colorTheme: 'cyan',
-      borderColor: 'border-[#08D9F2]/40 hover:border-[#08D9F2]',
-      badgeColor: 'bg-cyan-50 text-[#08D9F2] border-cyan-200',
-      tagColor: 'text-[#08D9F2]',
-      // Visual: Cyan and purple brain illustration SVG
-      brainVisual: (
-        <svg viewBox="0 0 120 100" className="w-24 h-20 mx-auto" fill="none">
-          <defs>
-            <linearGradient id="cyanPurpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#08D9F2" />
-              <stop offset="100%" stopColor="#8B5CF6" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M60 15 C40 15 25 28 22 48 C20 62 28 75 42 82 C48 85 54 88 60 88 C66 88 72 85 78 82 C92 75 100 62 98 48 C95 28 80 15 60 15 Z"
-            fill="#F3E8FF"
-            stroke="url(#cyanPurpleGrad)"
-            strokeWidth="2.2"
-          />
-          <path d="M60 18 Q58 50 60 84" stroke="#8B5CF6" strokeWidth="1.5" strokeDasharray="3 3" />
-          <path d="M38 42 C45 38 52 45 60 40 C68 45 75 38 82 42" stroke="#08D9F2" strokeWidth="1.8" />
-          <path d="M35 60 C44 58 52 65 60 62 C68 65 76 58 85 60" stroke="#8B5CF6" strokeWidth="1.8" />
-          <circle cx="60" cy="25" r="3.5" fill="#08D9F2" />
-          <circle cx="45" cy="48" r="3" fill="#8B5CF6" />
-          <circle cx="75" cy="48" r="3" fill="#08D9F2" />
-          <circle cx="60" cy="72" r="3.5" fill="#8B5CF6" />
-        </svg>
-      ),
-    },
-    {
-      code: 'AD',
-      title: "Alzheimer's Disease",
-      desc: "Dementia with a clinical diagnosis of Alzheimer’s disease.",
-      details: recognised(2),
-      badge: "Dementia",
-      colorTheme: 'purple',
-      borderColor: 'border-[#8B5CF6]/40 hover:border-[#8B5CF6]',
-      badgeColor: 'bg-purple-50 text-[#8B5CF6] border-purple-200',
-      tagColor: 'text-[#8B5CF6]',
-      // Visual: Purple brain illustration SVG
-      brainVisual: (
-        <svg viewBox="0 0 120 100" className="w-24 h-20 mx-auto" fill="none">
-          <path
-            d="M60 15 C40 15 25 28 22 48 C20 62 28 75 42 82 C48 85 54 88 60 88 C66 88 72 85 78 82 C92 75 100 62 98 48 C95 28 80 15 60 15 Z"
-            fill="#FAF5FF"
-            stroke="#8B5CF6"
-            strokeWidth="2.2"
-          />
-          <path d="M60 18 Q58 50 60 84" stroke="#8B5CF6" strokeWidth="1.5" strokeDasharray="3 3" />
-          <path d="M38 42 C45 38 52 45 60 40 C68 45 75 38 82 42" stroke="#8B5CF6" strokeWidth="2" />
-          <path d="M35 60 C44 58 52 65 60 62 C68 65 76 58 85 60" stroke="#8B5CF6" strokeWidth="2" />
-          <circle cx="60" cy="25" r="3.5" fill="#8B5CF6" />
-          <circle cx="45" cy="48" r="3.5" fill="#8B5CF6" />
-          <circle cx="75" cy="48" r="3.5" fill="#8B5CF6" />
-          <circle cx="60" cy="72" r="4" fill="#8B5CF6" />
-        </svg>
-      ),
-    },
-  ];
-
+export default function ClassificationSection({signs = false}: {signs?: boolean}) {
   return (
-    <section className="bg-[#F3F8FF] py-24 sm:py-32 px-6 lg:px-12 text-[#10264A] border-t border-[#CBDDF5]">
-      <div className="max-w-[1400px] mx-auto space-y-16">
-        
-        {/* Section Heading */}
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#078BFF] uppercase tracking-widest">
-            <span className="w-2 h-2 rounded-full bg-[#078BFF]" />
-            <span>Target Diagnostic Spectrum</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0B2B55] tracking-tight">
-            The three groups
-          </h2>
-          <p className="text-sm sm:text-base text-[#64748B] font-normal leading-relaxed">
-            Figures are from the deep-learning network, on {three.n} people held out from its training.
-          </p>
-        </div>
-
-        {/* 3 Visually Consistent Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {classes.map((cls) => (
-            <div
-              key={cls.code}
-              className={`bg-white rounded-3xl p-8 border ${cls.borderColor} shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group`}
-            >
-              <div>
-                {/* Visual Brain Illustration */}
-                <div className="py-4 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                  {cls.brainVisual}
+    <section className="page py-16 lg:py-24 space-y-12">
+      <SectionHead title="The three groups">
+        The groups follow the clinical diagnoses recorded in the ADNI study. They overlap, and MCI is the hardest to recognise from scans alone.
+      </SectionHead>
+      <div className="grid lg:grid-cols-3 gap-5">
+        {CLASSES.map((c, i) => {
+          const total = three.confusion[i].reduce((a, b) => a + b, 0), right = three.confusion[i][i];
+          return (
+            <article key={c.code} className="glass p-7 sm:p-8 flex flex-col">
+              <div className={`display text-6xl ${c.color}`}>{c.code}</div>
+              <h3 className="text-xl font-semibold mt-5">{c.title}</h3>
+              <p className="text-ink-2 mt-2 leading-relaxed">{c.desc}</p>
+              {signs && (
+                <div className="mt-6">
+                  <h4 className="font-semibold text-[0.9375rem]">Typical signs</h4>
+                  <ul className="mt-2 space-y-2 text-[0.9375rem] text-ink-2 leading-snug list-disc pl-4 marker:text-ink-3">{c.signs.map((s) => <li key={s}>{s}</li>)}</ul>
                 </div>
-
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-mono text-3xl font-extrabold text-[#0B2B55]">
-                    {cls.code}
-                  </span>
-                  <span className={`text-xs font-bold px-3 py-1 rounded-full border ${cls.badgeColor}`}>
-                    {cls.badge}
-                  </span>
-                </div>
-
-                <h3 className="text-lg font-bold text-[#0B2B55] mb-2">
-                  {cls.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[#10264A] font-medium leading-relaxed mb-3">
-                  {cls.desc}
-                </p>
-
-                <p className="text-xs text-[#64748B] leading-relaxed">
-                  {cls.details}
-                </p>
+              )}
+              <div className="mt-auto pt-8">
+                <div className="h-2 rounded-full bg-ink/8"><div className={`h-full rounded-full ${c.bar}`} style={{width: `${(100 * right) / total}%`}} /></div>
+                <p className="text-[0.9375rem] text-ink-2 mt-3">{right} of {total} recognised in the held-out test</p>
               </div>
-
-              <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-500">Diagnostic Category</span>
-                <span className={cls.tagColor}>Tri-Class Target</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
-

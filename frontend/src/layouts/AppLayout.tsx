@@ -1,5 +1,6 @@
-import {useState, type ReactNode} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import {Backdrop} from '../components/Shell';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 
 interface AppLayoutProps {
@@ -9,26 +10,17 @@ interface AppLayoutProps {
 export default function AppLayout({children}: AppLayoutProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
+  useEffect(() => {
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#F3F8FF] flex flex-col font-sans selection:bg-[#08D9F2] selection:text-[#06152F]">
-      {/* 1. Full-Width Top Header */}
-      <DashboardHeader
-        onOpenMobile={() => setMobileSidebarOpen(true)}
-      />
-
-      <div className="flex flex-1 pt-16">
-        {/* 2. Left Fixed Sidebar */}
-        <DashboardSidebar
-          mobileOpen={mobileSidebarOpen}
-          onCloseMobile={() => setMobileSidebarOpen(false)}
-        />
-
-        {/* 3. Main Workspace Area */}
-        <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-          <main className="flex-1 p-5 sm:p-7 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
-            {children}
-          </main>
-        </div>
+    <div className="min-h-screen print:bg-white">
+      <Backdrop />
+      <DashboardHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
+      <DashboardSidebar mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} />
+      <div className="lg:pl-[17.5rem] pt-[5.75rem] print:p-0">
+        <main className="px-3 sm:px-6 lg:px-8 pt-4 pb-14 max-w-[1500px] mx-auto space-y-6">{children}</main>
       </div>
     </div>
   );

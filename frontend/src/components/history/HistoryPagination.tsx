@@ -42,24 +42,24 @@ export default function HistoryPagination({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#DFE9F5] shadow-xs text-xs">
+    <div className="glass flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 text-[0.8125rem]">
       {/* Left side: Showing X-Y of Z + Page Size */}
-      <div className="flex flex-wrap items-center gap-4 text-slate-500">
+      <div className="flex flex-wrap items-center gap-4 text-ink-3">
         <div>
-          Showing <span className="font-bold text-[#142B4E]">{startItem}</span>–
-          <span className="font-bold text-[#142B4E]">{endItem}</span> of{' '}
-          <span className="font-bold text-[#142B4E]">{totalItems}</span> records
+          Showing <span className="font-semibold text-ink">{startItem}</span>–
+          <span className="font-semibold text-ink">{endItem}</span> of{' '}
+          <span className="font-semibold text-ink">{totalItems}</span> records
         </div>
 
-        <div className="flex items-center gap-1.5 border-l border-slate-200 pl-4">
-          <span className="text-slate-400">Rows per page:</span>
+        <div className="flex items-center gap-1.5 border-l border-line pl-4">
+          <span className="text-ink-3">Rows per page:</span>
           <select
             value={pageSize}
             onChange={(e) => {
               onPageSizeChange(Number(e.target.value));
               onPageChange(1);
             }}
-            className="py-1 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-[#142B4E] focus:outline-none focus:ring-1 focus:ring-[#078BFF]"
+            className="input text-[0.9375rem] py-1 px-2"
           >
             <option value={5}>5</option>
             <option value={10}>10</option>
@@ -76,7 +76,7 @@ export default function HistoryPagination({
           onClick={() => onPageChange(1)}
           disabled={currentPage === 1}
           aria-label="First page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg border border-line text-ink-3 hover:bg-white/45 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="First page"
         >
           <ChevronsLeft size={14} />
@@ -87,7 +87,7 @@ export default function HistoryPagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
           aria-label="Previous page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg border border-line text-ink-3 hover:bg-white/45 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="Previous page"
         >
           <ChevronLeft size={14} />
@@ -98,7 +98,7 @@ export default function HistoryPagination({
           {getPageNumbers().map((p, idx) => {
             if (p === '...') {
               return (
-                <span key={`dots-${idx}`} className="px-2 text-slate-400 select-none">
+                <span key={`dots-${idx}`} className="px-2 text-ink-3 select-none">
                   …
                 </span>
               );
@@ -111,10 +111,10 @@ export default function HistoryPagination({
                 onClick={() => onPageChange(pageNum)}
                 aria-label={`Page ${pageNum}`}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-8 h-8 rounded-lg font-bold text-xs transition-all ${
+                className={`w-8 h-8 rounded-lg font-semibold text-[0.8125rem] transition-all ${
                   isActive
-                    ? 'bg-[#078BFF] text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-50 border border-slate-200'
+                    ? 'bg-accent text-white'
+                    : 'text-ink-2 hover:bg-white/45 border border-line'
                 }`}
               >
                 {pageNum}
@@ -128,7 +128,7 @@ export default function HistoryPagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           aria-label="Next page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg border border-line text-ink-3 hover:bg-white/45 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="Next page"
         >
           <ChevronRight size={14} />
@@ -139,7 +139,7 @@ export default function HistoryPagination({
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage >= totalPages}
           aria-label="Last page"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg border border-line text-ink-3 hover:bg-white/45 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="Last page"
         >
           <ChevronsRight size={14} />

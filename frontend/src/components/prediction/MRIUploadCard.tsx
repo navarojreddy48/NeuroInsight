@@ -76,14 +76,14 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
         onClick={() => inputRef.current?.click()}
         className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center space-y-2.5 h-48 select-none ${
           isDragging
-            ? 'border-[#078BFF] bg-[#E2EEFE]'
+            ? 'border-accent bg-white/45'
             : file
-            ? 'border-[#08D9F2] bg-[#F0F7FF]'
-            : 'border-[#08D9F2]/60 bg-[#F0F7FF] hover:border-[#078BFF] hover:bg-[#E8F2FF]'
+            ? 'border-aqua-fill bg-white/45'
+            : 'border-aqua-fill/60 bg-white/45 hover:border-accent hover:bg-white/45'
         }`}
       >
         {/* MRI Scanner Circular Icon */}
-        <div className="w-12 h-12 rounded-full bg-[#E2EEFE] border border-[#BFDBFE] flex items-center justify-center text-[#078BFF] shadow-xs">
+        <div className="w-12 h-12 rounded-full bg-white/45 border border-line flex items-center justify-center text-accent">
           <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="4" />
@@ -95,11 +95,11 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
         </div>
 
         <div>
-          <h4 className="text-sm font-extrabold text-[#0B2B55]">Upload MRI (T1) Scan</h4>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h4 className="text-sm font-semibold text-ink">Upload MRI (T1) Scan</h4>
+          <p className="text-[0.8125rem] text-ink-3 mt-0.5">
             {file ? (
-              <span className="text-[#078BFF] font-semibold flex items-center justify-center gap-1">
-                <CheckCircle2 size={13} className="text-emerald-500" /> {file.name}
+              <span className="text-accent font-semibold flex items-center justify-center gap-1">
+                <CheckCircle2 size={13} className="text-cn" /> {file.name}
               </span>
             ) : (
               'Drag & drop or click to browse'
@@ -107,13 +107,13 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
           </p>
         </div>
 
-        <div className="text-xs text-slate-400 font-medium">
+        <div className="text-[0.8125rem] text-ink-3 font-medium">
           NIfTI (.nii, .nii.gz) or a ZIP of one DICOM series
         </div>
       </div>
 
       {(formatError || error) && (
-        <div className="mt-2 p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-1.5">
+        <div className="mt-2 p-2 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-[0.8125rem] flex items-center gap-1.5">
           <AlertCircle size={14} className="shrink-0" />
           <span>{formatError || error}</span>
         </div>

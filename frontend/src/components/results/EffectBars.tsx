@@ -17,7 +17,7 @@ export default function EffectBars({rows, right, left, positive = 'bg-[#B8383B]'
   const max = Math.max(...rows.map((r) => Math.abs(r.value)), 0.01);
   return (
     <div className="text-sm">
-      <div className="grid grid-cols-[minmax(0,8.5rem)_1fr_3rem] gap-3 text-xs text-slate-600 pb-1.5">
+      <div className="grid grid-cols-[minmax(0,8.5rem)_1fr_3rem] gap-3 text-[0.8125rem] text-ink-2 pb-1.5">
         <span />
         <span className="flex justify-between gap-2"><span className="whitespace-nowrap">← {left}</span><span className="whitespace-nowrap">{right} →</span></span>
         <span />
@@ -26,7 +26,7 @@ export default function EffectBars({rows, right, left, positive = 'bg-[#B8383B]'
         {rows.map((r) => (
           <div key={r.name} className="grid grid-cols-[minmax(0,8.5rem)_1fr_3rem] gap-3 items-center">
             <dt className="leading-tight">{r.name}</dt>
-            <div className="relative h-4 bg-[#EEF4FB] rounded-sm" aria-hidden="true">
+            <div className="relative h-4 bg-white/45 rounded-sm" aria-hidden="true">
               <div
                 className={`absolute inset-y-0 rounded-sm ${r.value >= 0 ? positive : negative}`}
                 style={{width: `${(Math.abs(r.value) / max) * 50}%`, [r.value >= 0 ? 'left' : 'right']: '50%'}}

@@ -32,16 +32,16 @@ const SECTIONS = [
 
 export default function NetworkDetails() {
   return (
-    <section aria-labelledby="network-details" className="bg-white rounded-2xl border border-[#DFE9F5] p-6 sm:p-8 space-y-7 text-[#142B4E]">
-      <h2 id="network-details" className="text-xl font-bold tracking-tight">Technical details of the current models</h2>
+    <section aria-labelledby="network-details" className="glass p-6 sm:p-8 space-y-7 text-ink">
+      <h2 id="network-details" className="text-xl font-semibold tracking-tight">Technical details of the current models</h2>
       {SECTIONS.map((s) => (
         <div key={s.title}>
-          <h3 className="text-sm font-bold">{s.title}</h3>
-          <dl className="mt-2 divide-y divide-slate-200 border-y border-slate-200">
+          <h3 className="text-sm font-semibold">{s.title}</h3>
+          <dl className="mt-2 divide-y divide-line border-y border-line">
             {s.rows.map(([k, v]) => (
               <div key={k} className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-1 sm:gap-4 py-2.5 text-sm">
                 <dt className="font-semibold">{k}</dt>
-                <dd className="text-slate-600 leading-relaxed">{v}</dd>
+                <dd className="text-ink-2 leading-relaxed">{v}</dd>
               </div>
             ))}
           </dl>

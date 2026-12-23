@@ -318,11 +318,11 @@ export default function Predict() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             
             {/* LEFT COLUMN: Upload Brain Images & Preview */}
-            <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-xs space-y-6">
+            <div className="glass p-6 space-y-6">
               {/* Section Header */}
               <div className="flex items-center gap-2">
-                <CloudUpload size={18} className="text-[#078BFF]" />
-                <h3 className="text-base font-extrabold text-[#0B2B55]">
+                <CloudUpload size={18} className="text-accent" />
+                <h3 className="text-lg font-semibold text-ink">
                   Upload Brain Images
                 </h3>
               </div>
@@ -346,7 +346,7 @@ export default function Predict() {
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="pet-resolution" className="text-xs font-bold text-[#142B4E]">
+                <label htmlFor="pet-resolution" className="text-[0.8125rem] font-semibold text-ink">
                   PET image resolution (required)
                 </label>
                 <select
@@ -358,16 +358,16 @@ export default function Predict() {
                     setError(null);
                     setFormErrors(({petResolution: _, ...rest}) => rest);
                   }}
-                  className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
+                  className="input text-[0.9375rem] w-full px-3 py-2 cursor-pointer"
                 >
                   <option value="">Select resolution</option>
                   <option value="6">6 mm</option>
                   <option value="8">8 mm</option>
                 </select>
-                <p id="pet-resolution-help" className="text-xs text-slate-600">
+                <p id="pet-resolution-help" className="text-[0.8125rem] text-ink-2">
                   For ADNI processed PET: choose 6 mm if the image description says “Uniform 6mm Res”. Choose 8 mm if it says “Uniform Resolution” with no number.
                 </p>
-                {formErrors.petResolution && <div className="text-xs text-rose-600 font-semibold">{formErrors.petResolution}</div>}
+                {formErrors.petResolution && <div className="text-[0.8125rem] text-rose-600 font-semibold">{formErrors.petResolution}</div>}
               </div>
 
               {/* Uploaded Images Preview Cards */}

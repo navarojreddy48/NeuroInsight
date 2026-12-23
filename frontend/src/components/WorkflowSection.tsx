@@ -1,41 +1,20 @@
-import {LogIn, Filter, Layers, GitMerge, Cpu, Sparkles, MonitorCheck, Database} from 'lucide-react';
 import {WORKFLOW} from '../data/platform';
-
-// The internal workflow from sign-in to stored, reviewable results.
-const ICONS = {auth: LogIn, pre: Filter, feat: Layers, fuse: GitMerge, cls: Cpu, xai: Sparkles, show: MonitorCheck, store: Database} as const;
+import {SectionHead} from './Shell';
 
 export default function WorkflowSection() {
   return (
-    <section className="bg-white py-24 sm:py-32 px-6 lg:px-12 text-[#10264A] border-t border-[#CBDDF5]">
-      <div className="max-w-[1400px] mx-auto space-y-14">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#078BFF] uppercase tracking-widest">
-            <span className="w-2 h-2 rounded-full bg-[#078BFF]" />
-            <span>Internal Workflow</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0B2B55] tracking-tight">How NeuroInsight Works</h2>
-          <p className="text-sm sm:text-base text-[#64748B] leading-relaxed">
-            Eight stages, from signing in to a stored result that can be reviewed. Each analysis takes several minutes on this computer.
-          </p>
-        </div>
-
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {WORKFLOW.map((st, i) => {
-            const Icon = ICONS[st.key as keyof typeof ICONS];
-            const num = String(i + 1).padStart(2, '0');
-            return (
-              <li key={st.key} className="bg-[#F3F8FF] rounded-2xl p-6 border border-[#CBDDF5] hover:border-[#078BFF]/50 hover:shadow-lg transition-all duration-300 group">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-full bg-white border border-[#CBDDF5] flex items-center justify-center font-mono font-extrabold text-sm text-[#078BFF] group-hover:bg-[#078BFF] group-hover:text-white transition-colors">{num}</div>
-                  <div className="w-9 h-9 rounded-xl bg-[#E2EEFE] text-[#078BFF] flex items-center justify-center"><Icon size={18} /></div>
-                </div>
-                <h3 className="text-base font-extrabold text-[#0B2B55] mb-2">{st.title}</h3>
-                <p className="text-xs text-[#64748B] leading-relaxed">{st.text}</p>
-              </li>
-            );
-          })}
-        </ol>
+    <section className="page py-16 lg:py-24 grid lg:grid-cols-[0.8fr_1.2fr] gap-12 lg:gap-16 items-start">
+      <div className="lg:sticky lg:top-32">
+        <SectionHead title="From sign-in to a stored result">Eight stages, ending in a result that can be reviewed later. Each analysis takes several minutes on this computer.</SectionHead>
       </div>
+      <ol className="glass px-7 sm:px-9 divide-y divide-line">
+        {WORKFLOW.map((s, i) => (
+          <li key={s.key} className="py-6 grid grid-cols-[2rem_1fr] gap-3">
+            <span className="text-lg font-semibold text-accent tabular-nums">{i + 1}</span>
+            <div><h3 className="font-semibold text-lg leading-7">{s.title}</h3><p className="text-ink-2 mt-1 leading-relaxed">{s.text}</p></div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

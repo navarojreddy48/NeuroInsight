@@ -1,18 +1,15 @@
 import results from '../data/modelResults.json';
+import {SectionHead} from './Shell';
 
 function Bars({rows}: {rows: {name: string; value: number}[]}) {
   const max = Math.max(...rows.map((r) => r.value));
   return (
-    <dl className="space-y-3">
+    <dl className="space-y-4">
       {rows.map((r) => (
-        <div key={r.name}>
-          <div className="flex justify-between gap-3 text-sm">
-            <dt className="font-semibold">{r.name}</dt>
-            <dd className="tabular-nums text-slate-600">{r.value.toFixed(2)}</dd>
-          </div>
-          <div className="mt-1 h-2.5 rounded-sm bg-[#DCE9F8]" aria-hidden="true">
-            <div className="h-full rounded-sm bg-[#0874D1]" style={{width: `${(r.value / max) * 100}%`}} />
-          </div>
+        <div key={r.name} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-[0.9375rem]">
+          <dt>{r.name}</dt>
+          <dd className="tabular-nums text-ink-2">{r.value.toFixed(2)}</dd>
+          <div className="col-span-2 h-2 rounded-full bg-ink/8"><div className="h-full rounded-full bg-accent" style={{width: `${(100 * r.value) / max}%`}} /></div>
         </div>
       ))}
     </dl>
@@ -27,30 +24,22 @@ export default function ImportancePanels() {
     {title: 'CN vs MCI vs AD: inputs', text: 'CDR counts most. It is closely tied to how the diagnosis is made.', rows: threeGroupInputs},
   ];
   return (
-    <section id="explainability" className="bg-white py-24 px-6 lg:px-12 text-[#10264A]">
-      <div className="max-w-[1200px] mx-auto space-y-10">
-        <div className="max-w-2xl space-y-3">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B2B55] tracking-tight">See what moved a result</h2>
-          <p className="text-base text-slate-600 leading-relaxed">
-            Every analysis shows which brain regions and scores moved its result, drawn on the person’s own scan. These charts
-            show the average effect across participants held out from training.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {panels.map((p) => (
-            <div key={p.title} className="rounded-2xl bg-[#F3F8FF] border border-[#CBDDF5] p-7 space-y-5">
-              <div>
-                <h3 className="text-lg font-bold text-[#0B2B55]">{p.title}</h3>
-                <p className="text-sm text-slate-600 mt-1">{p.text}</p>
-              </div>
-              <Bars rows={p.rows} />
-            </div>
-          ))}
-        </div>
-        <p className="text-sm text-slate-600 max-w-2xl">
-          Longer bars moved the score more, in either direction. They show what the models used, not what causes Alzheimer’s disease.
-        </p>
+    <section id="explainability" className="page py-16 lg:py-24 space-y-12">
+      <SectionHead title="See what moved a result">
+        Every analysis shows which brain regions and scores moved its result, drawn on the person’s own scan. These charts show the average
+        effect across participants held out from training.
+      </SectionHead>
+      <div className="grid lg:grid-cols-2 gap-5">
+        {panels.map((p) => (
+          <article key={p.title} className="glass p-7 sm:p-9 space-y-7">
+            <div><h3 className="text-xl font-semibold">{p.title}</h3><p className="text-ink-2 mt-1.5">{p.text}</p></div>
+            <Bars rows={p.rows} />
+          </article>
+        ))}
       </div>
+      <p className="text-[0.9375rem] text-ink-3 max-w-2xl leading-relaxed">
+        Longer bars moved the score more, in either direction. They show what the models used, not what causes Alzheimer’s disease.
+      </p>
     </section>
   );
 }

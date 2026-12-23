@@ -24,17 +24,17 @@ export default function ResearchSignificance() {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-sm space-y-6">
+    <div className="glass p-6 space-y-6">
       {/* Header */}
-      <div className="pb-4 border-b border-slate-100">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#078BFF] uppercase tracking-wider">
+      <div className="pb-4 border-b border-line">
+        <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-accent">
           <Award className="w-4 h-4" />
           <span>Research Synthesis &amp; Academic Scope</span>
         </div>
-        <h2 className="text-xl font-bold text-[#142B4E] tracking-tight mt-1">
+        <h2 className="text-xl font-semibold text-ink tracking-tight mt-1">
           Scientific Significance &amp; Methodological Limitations
         </h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+        <p className="text-[0.8125rem] text-ink-3 mt-1 max-w-3xl leading-relaxed">
           What the study shows, and what it does not.
         </p>
       </div>
@@ -44,24 +44,24 @@ export default function ResearchSignificance() {
         {significancePoints.map((sp, idx) => (
           <div
             key={idx}
-            className="p-5 rounded-xl border border-slate-100 bg-slate-50/50 space-y-2"
+            className="p-5 rounded-2xl border border-line bg-white/45 space-y-2"
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#078BFF] flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-lg bg-accent/8 text-accent flex items-center justify-center font-semibold text-[0.8125rem]">
               0{idx + 1}
             </div>
-            <h3 className="text-sm font-bold text-[#142B4E]">{sp.title}</h3>
-            <p className="text-xs text-slate-500 leading-relaxed font-normal">{sp.desc}</p>
+            <h3 className="text-sm font-semibold text-ink">{sp.title}</h3>
+            <p className="text-[0.8125rem] text-ink-3 leading-relaxed font-normal">{sp.desc}</p>
           </div>
         ))}
       </div>
 
       {/* Limitations Section */}
-      <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+      <div className="p-5 rounded-2xl bg-white/45 border border-line space-y-3">
+        <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
           <ShieldAlert className="w-4 h-4 text-amber-600" />
           <span>Documented Methodological Limitations</span>
         </div>
-        <ul className="space-y-2 text-xs text-slate-600">
+        <ul className="space-y-2 text-[0.8125rem] text-ink-2">
           {limitations.map((lim, idx) => (
             <li key={idx} className="flex items-start gap-2 leading-relaxed">
               <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
@@ -72,16 +72,16 @@ export default function ResearchSignificance() {
       </div>
 
       {/* Academic Citation / ADNI Attribution */}
-      <div className="p-4 bg-slate-900 text-slate-300 rounded-xl text-xs space-y-2 font-mono">
-        <div className="flex items-center justify-between text-slate-400 text-xs pb-1 border-b border-slate-800">
-          <span className="font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-            <FileCode2 className="w-3.5 h-3.5 text-[#08D9F2]" />
+      <div className="well p-5 text-ink-2 text-[0.8125rem] space-y-2">
+        <div className="flex items-center justify-between text-ink-3 text-[0.8125rem] pb-1 border-b border-line">
+          <span className="font-semibold text-ink flex items-center gap-1.5">
+            <FileCode2 className="w-3.5 h-3.5 text-aqua" />
             <span>Dataset &amp; Software Attribution</span>
           </span>
-          <span className="text-[#08D9F2]">ADNI Consortium</span>
+          <span className="text-aqua">ADNI Consortium</span>
         </div>
-        <p className="text-xs font-sans leading-relaxed text-slate-400">
-          Data used in preparation of this system were obtained from the Alzheimer’s Disease Neuroimaging Initiative (ADNI) database (<a href="https://adni.loni.usc.edu" target="_blank" rel="noreferrer" className="text-[#08D9F2] hover:underline inline-flex items-center gap-0.5">adni.loni.usc.edu <ExternalLink className="w-3 h-3" /></a>). The ADNI was launched in 2003 as a public-private partnership led by Principal Investigator Michael W. Weiner, MD.
+        <p className="text-[0.8125rem] font-sans leading-relaxed text-ink-3">
+          Data used in preparation of this system were obtained from the Alzheimer’s Disease Neuroimaging Initiative (ADNI) database (<a href="https://adni.loni.usc.edu" target="_blank" rel="noreferrer" className="text-aqua hover:underline inline-flex items-center gap-0.5">adni.loni.usc.edu <ExternalLink className="w-3 h-3" /></a>). The ADNI was launched in 2003 as a public-private partnership led by Principal Investigator Michael W. Weiner, MD.
         </p>
       </div>
     </div>

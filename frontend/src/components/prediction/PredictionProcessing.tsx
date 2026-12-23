@@ -42,24 +42,24 @@ export default function PredictionProcessing({jobId, stage, uploadProgress, conn
 
   // One list, two layouts: left to right when the card is wide enough for nine columns, top to bottom otherwise.
   return (
-    <section aria-labelledby="analysis-progress" className="p-6 sm:p-8 rounded-2xl bg-white border border-[#DFE9F5] shadow-lg max-w-2xl lg:max-w-none mx-auto space-y-6 text-[#142B4E] @container">
+    <section aria-labelledby="analysis-progress" className="glass p-6 sm:p-8 max-w-2xl lg:max-w-none mx-auto space-y-6 text-ink @container">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 id="analysis-progress" className="text-xl font-extrabold">{failure ? 'Analysis did not finish' : 'Analysis in progress'}</h3>
-            <p role="status" className="text-sm text-slate-600 mt-1">
+            <h3 id="analysis-progress" className="text-xl font-semibold">{failure ? 'Analysis did not finish' : 'Analysis in progress'}</h3>
+            <p role="status" className="text-sm text-ink-2 mt-1">
               {queued ? 'Uploaded. Waiting to start.' : `${failure ? 'Stopped at stage' : 'Stage'} ${current + 1} of ${total}: ${ANALYSIS_STAGES[current].label}`}
             </p>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-xs text-slate-500">{failure ? 'Ran for' : 'Elapsed'}</div>
-            <div className="font-mono font-bold tabular-nums">{clock(elapsed)}</div>
+            <div className="text-[0.8125rem] text-ink-3">{failure ? 'Ran for' : 'Elapsed'}</div>
+            <div className="font-mono font-semibold tabular-nums">{clock(elapsed)}</div>
           </div>
         </div>
 
         <div aria-hidden="true" className="flex gap-1 @min-[52rem]:hidden">
           {ANALYSIS_STAGES.map((s, i) => (
-            <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-emerald-500' : i === current ? (failure ? 'bg-rose-500' : 'bg-[#078BFF] animate-pulse') : 'bg-slate-200'}`} />
+            <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-cn' : i === current ? (failure ? 'bg-rose-500' : 'bg-accent animate-pulse') : 'bg-ink/10'}`} />
           ))}
         </div>
 
@@ -75,23 +75,23 @@ export default function PredictionProcessing({jobId, stage, uploadProgress, conn
           const state = i < done ? 'Completed' : i === current ? (failure ? 'Stopped' : 'In progress') : failure ? 'Not run' : 'Waiting';
           return (
             <li key={s.key} aria-current={i === current ? 'step' : undefined} className="relative flex gap-4 pb-4 last:pb-0 @min-[52rem]:flex-col @min-[52rem]:items-center @min-[52rem]:gap-3 @min-[52rem]:pb-0 @min-[52rem]:px-1.5 @min-[52rem]:text-center">
-              {i < total - 1 && <span aria-hidden="true" className={`absolute left-[13px] top-7 bottom-0 w-0.5 @min-[52rem]:left-1/2 @min-[52rem]:top-[17px] @min-[52rem]:bottom-auto @min-[52rem]:w-full @min-[52rem]:h-0.5 ${i < done ? 'bg-emerald-300' : 'bg-slate-200'}`} />}
+              {i < total - 1 && <span aria-hidden="true" className={`absolute left-[13px] top-7 bottom-0 w-0.5 @min-[52rem]:left-1/2 @min-[52rem]:top-[17px] @min-[52rem]:bottom-auto @min-[52rem]:w-full @min-[52rem]:h-0.5 ${i < done ? 'bg-cn/25' : 'bg-ink/10'}`} />}
               <span
                 aria-hidden="true"
-                className={`relative w-7 h-7 @min-[52rem]:w-9 @min-[52rem]:h-9 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
-                  state === 'Completed' ? 'bg-emerald-600 text-white' : state === 'In progress' ? 'bg-[#0069C9] text-white ring-4 ring-[#078BFF]/20' : state === 'Stopped' ? 'bg-rose-600 text-white ring-4 ring-rose-500/20' : 'bg-white text-slate-500 border border-slate-300'
+                className={`relative w-7 h-7 @min-[52rem]:w-9 @min-[52rem]:h-9 shrink-0 rounded-full flex items-center justify-center text-[0.8125rem] font-semibold ${
+                  state === 'Completed' ? 'bg-cn text-white' : state === 'In progress' ? 'bg-accent text-white ring-4 ring-accent/20' : state === 'Stopped' ? 'bg-rose-600 text-white ring-4 ring-rose-500/20' : 'bg-white text-ink-3 border border-line'
                 }`}
               >
                 {state === 'Completed' ? <Check size={15} strokeWidth={3} /> : state === 'In progress' ? <Loader2 size={15} className="animate-spin" /> : state === 'Stopped' ? <X size={15} strokeWidth={3} /> : i + 1}
               </span>
               <div className="flex-1 min-w-0 pt-1 @min-[52rem]:pt-0 @min-[52rem]:w-full">
                 <div className="flex items-center justify-between gap-3 @min-[52rem]:flex-col @min-[52rem]:justify-start @min-[52rem]:gap-1">
-                  <span className={`text-sm @min-[52rem]:text-[13px] @min-[52rem]:leading-tight @min-[52rem]:min-h-8 @min-[52rem]:flex @min-[52rem]:items-start ${i > current && i >= done ? 'text-slate-500' : 'font-bold'}`}>{s.label}</span>
-                  <span className={`text-xs font-semibold whitespace-nowrap ${state === 'Completed' ? 'text-emerald-700' : state === 'In progress' ? 'text-[#0069C9]' : state === 'Stopped' ? 'text-rose-700' : 'text-slate-500'}`}>
+                  <span className={`text-sm @min-[52rem]:text-[13px] @min-[52rem]:leading-tight @min-[52rem]:min-h-8 @min-[52rem]:flex @min-[52rem]:items-start ${i > current && i >= done ? 'text-ink-3' : 'font-semibold'}`}>{s.label}</span>
+                  <span className={`text-[0.8125rem] font-semibold whitespace-nowrap ${state === 'Completed' ? 'text-cn' : state === 'In progress' ? 'text-accent' : state === 'Stopped' ? 'text-rose-700' : 'text-ink-3'}`}>
                     {state}{i === 0 && uploading ? ` ${uploadProgress}%` : ''}
                   </span>
                 </div>
-                {i === current && !failure && <p className="text-xs text-slate-600 mt-1 leading-relaxed @min-[52rem]:hidden">{s.detail}</p>}
+                {i === current && !failure && <p className="text-[0.8125rem] text-ink-2 mt-1 leading-relaxed @min-[52rem]:hidden">{s.detail}</p>}
               </div>
             </li>
           );
@@ -101,13 +101,13 @@ export default function PredictionProcessing({jobId, stage, uploadProgress, conn
       {failure && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950 leading-relaxed">{failure.reason}</p>}
 
       {current >= 0 && !failure && (
-        <p className="hidden @min-[52rem]:flex items-center gap-2.5 rounded-xl bg-[#F3F8FF] border border-[#CBDDF5] px-4 py-3 text-sm">
+        <p className="hidden @min-[52rem]:flex items-center gap-2.5 rounded-xl bg-white/45 border border-line px-4 py-3 text-sm">
           <strong>{ANALYSIS_STAGES[current].label}</strong>
-          <span className="text-slate-600">{ANALYSIS_STAGES[current].detail}</span>
+          <span className="text-ink-2">{ANALYSIS_STAGES[current].detail}</span>
         </p>
       )}
 
-      <p className="pt-4 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+      <p className="pt-4 border-t border-line text-[0.8125rem] text-ink-2 leading-relaxed">
         {failure
           ? 'The uploaded scans were deleted. To try again, start a new analysis and upload them again.'
           : jobId

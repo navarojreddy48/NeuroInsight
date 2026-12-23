@@ -1,132 +1,26 @@
-import {Scan, Layers, ClipboardCheck, ArrowRight, GitMerge} from 'lucide-react';
+import {Scan, Crosshair, ClipboardList} from 'lucide-react';
+
+const INPUTS = [
+  {title: 'T1-weighted MRI', icon: Scan, text: 'Shows the size of brain regions, such as the hippocampus and the fluid spaces.', note: '18 measurements'},
+  {title: '18F-AV45 Amyloid PET', icon: Crosshair, text: 'Shows how much tracer each region takes up. The tracer binds to amyloid plaques.', note: '18 measurements'},
+  {title: 'Clinical Information', icon: ClipboardList, text: 'Age, sex, MMSE, ADAS-Cog 13 and CDR are required. Education and APOE4 are optional.', note: 'Use the visit closest to the scans'},
+];
 
 export default function MultimodalOverview() {
-  const clinicalFeatures = [
-    'Age',
-    'Sex',
-    'MMSE',
-    'ADAS-Cog13',
-    "CDR",
-    'APOE4',
-  ];
-
   return (
-    <div className="p-7 rounded-2xl bg-white border border-[#DFE9F5] shadow-xs space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-        <div>
-          <h3 className="text-base font-extrabold text-[#142B4E]">
-            What goes into an analysis
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            MRI, PET and clinical data each show something different.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-xs font-bold text-[#078BFF] bg-[#F3F7FD] px-2.5 py-1 rounded-md border border-[#DFE9F5]">
-            Used together
-          </span>
-        </div>
+    <section className="glass p-7">
+      <h3 className="text-xl font-semibold">What goes into an analysis</h3>
+      <p className="text-ink-3 mt-1">Imaging features and clinical data are fused into one result: CN, MCI or AD.</p>
+      <div className="grid md:grid-cols-3 gap-8 mt-7">
+        {INPUTS.map((i) => (
+          <div key={i.title}>
+            <i.icon size={26} strokeWidth={1.7} className="text-accent" aria-hidden="true" />
+            <h4 className="font-semibold mt-4">{i.title}</h4>
+            <p className="text-[0.9375rem] text-ink-2 mt-1.5 leading-relaxed">{i.text}</p>
+            <p className="text-sm text-ink-3 mt-2">{i.note}</p>
+          </div>
+        ))}
       </div>
-
-      {/* Tri-Modality Connected Grid */}
-      <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-        
-        {/* CARD 1: MRI */}
-        <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#078BFF]/25 hover:border-[#078BFF] transition-colors relative flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center">
-                <Scan size={20} strokeWidth={2.2} />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#078BFF] px-2 py-0.5 rounded bg-blue-50 border border-blue-100">
-                Structural
-              </span>
-            </div>
-            <h4 className="text-base font-bold text-[#142B4E]">T1-weighted MRI</h4>
-            <div className="text-xs font-semibold text-[#078BFF] mt-0.5">Brain structure</div>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Shows the size of brain regions, such as the hippocampus and the fluid spaces.
-            </p>
-          </div>
-          <div className="pt-3 border-t border-slate-200/60 text-xs font-mono text-slate-400">
-            18 measurements
-          </div>
-        </div>
-
-        {/* CARD 2: PET */}
-        <div className="p-5 rounded-2xl bg-[#FAF5FF] border border-purple-200 hover:border-purple-400 transition-colors relative flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#8B5CF6] flex items-center justify-center">
-                <Layers size={20} strokeWidth={2.2} />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#8B5CF6] px-2 py-0.5 rounded bg-purple-50 border border-purple-200">
-                Molecular
-              </span>
-            </div>
-            <h4 className="text-base font-bold text-[#142B4E]">18F-AV45 Amyloid PET</h4>
-            <div className="text-xs font-semibold text-[#8B5CF6] mt-0.5">Amyloid tracer</div>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Shows how much tracer each region takes up. The tracer binds to amyloid plaques.
-            </p>
-          </div>
-          <div className="pt-3 border-t border-purple-100 text-xs font-mono text-slate-400">
-            18 measurements
-          </div>
-        </div>
-
-        {/* CARD 3: CLINICAL DATA */}
-        <div className="p-5 rounded-2xl bg-[#ECFEFF]/60 border border-cyan-200 hover:border-cyan-400 transition-colors relative flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-cyan-100 text-[#08D9F2] flex items-center justify-center">
-                <ClipboardCheck size={20} strokeWidth={2.2} />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#06B6D4] px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200">
-                Cognitive &amp; Genetic
-              </span>
-            </div>
-            <h4 className="text-base font-bold text-[#142B4E]">Clinical Information</h4>
-            <div className="text-xs font-semibold text-[#06B6D4] mt-0.5">5 required, 2 optional</div>
-            <div className="pt-2 flex flex-wrap gap-1.5">
-              {clinicalFeatures.map((feat) => (
-                <span
-                  key={feat}
-                  className="text-xs font-semibold text-slate-700 px-2 py-0.5 rounded-md bg-white border border-slate-200 shadow-2xs"
-                >
-                  {feat}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="pt-3 border-t border-cyan-100 text-xs font-mono text-slate-400">
-            Use the visit closest to the scans
-          </div>
-        </div>
-
-      </div>
-
-      {/* Central Visual Connector Banner */}
-      <div className="p-4 rounded-xl bg-[#071A36] text-white flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#0B2B55] text-[#08D9F2] flex items-center justify-center shrink-0 border border-[#08D9F2]/30">
-            <GitMerge size={18} />
-          </div>
-          <div>
-            <div className="text-xs font-extrabold text-white">Combined result</div>
-            <div className="text-xs text-slate-300">
-              Imaging features and clinical data are fused into one result
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-bold text-[#08D9F2] shrink-0">
-          <span>CN, MCI or AD</span>
-          <ArrowRight size={14} />
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
-

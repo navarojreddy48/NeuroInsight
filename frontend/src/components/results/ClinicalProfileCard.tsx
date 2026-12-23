@@ -43,22 +43,22 @@ export default function ClinicalProfileCard({result}: ClinicalProfileCardProps) 
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-xs space-y-4">
+    <div className="glass p-6 space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="flex items-center justify-between border-b border-line pb-3">
         <div className="flex items-center gap-2">
-          <ClipboardList size={18} className="text-[#078BFF]" />
+          <ClipboardList size={18} className="text-accent" />
           <div>
-            <h3 className="text-base font-extrabold text-[#0B2B55]">
+            <h3 className="text-lg font-semibold text-ink">
               Clinical Assessment Profile
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-[0.8125rem] text-ink-3">
               Which clinical values were entered. The values themselves are not stored with the result.
             </p>
           </div>
         </div>
 
-        <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+        <span className="text-[0.8125rem] font-semibold text-ink-3 bg-ink/6 px-2.5 py-1 rounded-full border border-line">
           Subject Case: {result.case_id}
         </span>
       </div>
@@ -71,33 +71,33 @@ export default function ClinicalProfileCard({result}: ClinicalProfileCardProps) 
           return (
             <div
               key={metric.key}
-              className={`p-3.5 rounded-xl border transition-all ${
+              className={`p-3.5 rounded-2xl border transition-all ${
                 isMissing
-                  ? 'bg-slate-50 border-slate-200/60 opacity-75'
-                  : 'bg-[#F8FAFC] border-slate-200/80 shadow-2xs'
+                  ? 'bg-white/45 border-line opacity-75'
+                  : 'bg-white/45 border-line'
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block truncate">
+              <span className="text-[0.8125rem] font-semibold text-ink-3 block truncate">
                 {metric.label}
               </span>
 
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span
-                  className={`text-sm font-extrabold ${
-                    isMissing ? 'text-slate-400 italic font-normal' : 'text-[#0B2B55]'
+                  className={`text-sm font-semibold ${
+                    isMissing ? 'text-ink-3 italic font-normal' : 'text-ink'
                   }`}
                 >
                   {metric.value}
                 </span>
 
                 {metric.unit && (
-                  <span className="text-xs font-semibold text-slate-400">
+                  <span className="text-[0.8125rem] font-semibold text-ink-3">
                     {metric.unit}
                   </span>
                 )}
 
                 {metric.code && (
-                  <span className="text-xs font-mono text-[#078BFF] bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100 ml-auto">
+                  <span className="text-[0.8125rem] font-mono text-accent bg-accent/8 px-1.5 py-0.2 rounded border border-accent/25 ml-auto">
                     {metric.code}
                   </span>
                 )}
@@ -107,11 +107,11 @@ export default function ClinicalProfileCard({result}: ClinicalProfileCardProps) 
         })}
       </div>
 
-      <div className="pt-2 text-xs text-slate-500 flex items-center justify-between border-t border-slate-100">
+      <div className="pt-2 text-[0.8125rem] text-ink-3 flex items-center justify-between border-t border-line">
         <span className="flex items-center gap-1.5">
-          <CheckCircle2 size={13} className="text-emerald-500" /> Only whether a value was entered is shown here.
+          <CheckCircle2 size={13} className="text-cn" /> Only whether a value was entered is shown here.
         </span>
-        <span className="font-mono text-slate-400 text-xs">
+        <span className="font-mono text-ink-3 text-[0.8125rem]">
           Missing values are replaced with typical ones
         </span>
       </div>
