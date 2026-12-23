@@ -89,7 +89,7 @@ def create_app(settings=None,model_factory=None):
             logging.getLogger('neuroinsight').exception('Hybrid network could not be loaded');hybrid=None
         app.state.hybrid=hybrid
         app.state.raw_tools=tools
-        app.state.artifacts=Artifacts(cfg.runtime);app.state.artifacts.purge(restart=True)
+        app.state.artifacts=Artifacts(cfg.runtime,cfg.retention_hours);app.state.artifacts.purge(restart=True)
         prep.artifacts=app.state.artifacts
         app.state.store=store;app.state.model=model;app.state.reason=reason
         app.state.jobs=Jobs(store,prep,model,cfg.runtime,regional_models,hybrid)

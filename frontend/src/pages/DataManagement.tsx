@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Download, RefreshCw} from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import {downloadDatasetSummary, fetchClinicalFeatures, fetchDatasetOverview} from '../services/api';
+import {duration} from '../lib/duration';
 import type {ClinicalFeatureItem, DatasetOverview} from '../types';
 
 const PRIVACY = [
@@ -85,7 +86,7 @@ export default function DataManagement() {
             <section className={card} aria-labelledby="stored">
               <h2 id="stored" className="text-lg font-semibold">Stored now</h2>
               <p className="text-sm text-ink-2 mt-1 mb-3">
-                Analyses by all users. Results are deleted {overview.retention_hours} hours after they finish. Case IDs stay in the database.
+                Analyses by all users. Results are deleted {duration(overview.retention_hours)} after they finish. Case IDs stay in the database.
               </p>
               <Facts
                 rows={[

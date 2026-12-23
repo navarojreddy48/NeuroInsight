@@ -1,5 +1,6 @@
 import {useState, useEffect} from 'react';
 import {fetchModelInfo, type ModelInfo} from '../../services/api';
+import {duration} from '../../lib/duration';
 
 export default function ModelOverview() {
   const [modelInfo, setModelInfo] = useState<ModelInfo | null>(null);
@@ -18,7 +19,7 @@ export default function ModelOverview() {
     {label: 'Clinical Inputs', value: "Age, sex, MMSE, ADAS-Cog, CDR"},
     {label: "Results", value: "CN, MCI, AD and CN vs AD"},
     {label: 'Explanations', value: 'SHAP, brain maps, 3D Grad-CAM'},
-    {label: 'Saved results', value: `Kept for ${modelInfo?.retention_hours ?? 24} hours`},
+    {label: 'Saved results', value: modelInfo ? `Kept for ${duration(modelInfo.retention_hours)}` : 'Kept for a limited time'},
   ];
 
   return (

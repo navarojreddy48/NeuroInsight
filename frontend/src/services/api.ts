@@ -79,7 +79,7 @@ export async function fetchModelInfo(): Promise<ModelInfo | null> {
   }
 }
 
-export async function fetchPredictions(): Promise<{items: Job[]; error?: string}> {
+export async function fetchPredictions(): Promise<{items: Job[]; retention_hours?: number; error?: string}> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/predictions`, {
       headers: {
@@ -91,7 +91,7 @@ export async function fetchPredictions(): Promise<{items: Job[]; error?: string}
       return {items: [], error: `Failed to load prediction history (HTTP ${res.status})`};
     }
     const data = await res.json();
-    return {items: data.items || []};
+    return {items: data.items || [], retention_hours: data.retention_hours};
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unable to connect to prediction engine';
     return {items: [], error: message};

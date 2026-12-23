@@ -1,5 +1,6 @@
 import {Link} from 'react-router-dom';
 import {RefreshCw, Plus, Clock} from 'lucide-react';
+import {duration} from '../../lib/duration';
 
 interface HistoryHeaderProps {
   totalCount: number;
@@ -7,6 +8,7 @@ interface HistoryHeaderProps {
   loading: boolean;
   onRefresh: () => void;
   lastUpdated?: Date | null;
+  keepHours?: number;
 }
 
 export default function HistoryHeader({
@@ -15,6 +17,7 @@ export default function HistoryHeader({
   loading,
   onRefresh,
   lastUpdated,
+  keepHours,
 }: HistoryHeaderProps) {
   const formatTime = (d?: Date | null) => {
     if (!d) return 'Just now';
@@ -36,7 +39,7 @@ export default function HistoryHeader({
               </span>
             </div>
             <p className="text-sm text-ink-3 mt-0.5">
-              Results are deleted automatically 24 hours after they finish. Export any report you want to keep.
+              Results are deleted automatically {keepHours ? `${duration(keepHours)} after they finish` : 'after a limited time'}. Export any report you want to keep.
             </p>
           </div>
         </div>

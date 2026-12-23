@@ -177,7 +177,7 @@ Total request ≤290 MiB (including chunked bodies), preparation JSON ≤64 KiB,
 - Controlled local operator token, not public patient accounts or a multi-tenant clinical service. No regulatory-compliance claim.
 - Generated upload paths under `runtime/platform/uploads`; incoming filenames never become directory paths. No raw clinical values or imaging contents in application logs or database.
 - Uploads/metadata are removed before completed/failed status is exposed. Restart clears prior uploads and marks unfinished jobs interrupted. Native model calls are serialized, not force-killed unsafely; an operator must restart a hung service.
-- PostgreSQL retains study code, timestamps, status, model scores, missing-field names, hashes and preparation metrics for 24 hours on access/startup. Temporary clinical data resides in worker memory until completion; no forensic memory-wipe claim.
+- PostgreSQL retains study code, timestamps, status, model scores, missing-field names, hashes and preparation metrics for `NEURO_RETENTION_HOURS` (default 24; 720 is 30 days), checked on access/startup. Temporary clinical data resides in worker memory until completion; no forensic memory-wipe claim.
 - Connection/status calls have 15-second deadlines; upload admission has a 180-second browser timeout. Accepted jobs continue after browser disconnect. Retry unchanged inputs under the same idempotency key; changed inputs under an old key return 409. Queue capacity: three pending/running jobs.
 - Explicit CORS, no cached API results, token in tab memory only. Local ports stay on loopback. Remote deployment requires an appropriate HTTPS compute service and identity/access design; do not expose the development port directly.
 

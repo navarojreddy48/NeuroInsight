@@ -22,6 +22,7 @@ export default function History() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [keepHours, setKeepHours] = useState<number>();
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,6 +50,7 @@ export default function History() {
         setJobs([]);
       } else {
         setJobs(result.items || []);
+        setKeepHours(result.retention_hours);
         setLastUpdated(new Date());
 
         // Prepopulate confidences if result is already attached
@@ -82,6 +84,7 @@ export default function History() {
       const result = await fetchPredictions().catch(() => null);
       if (result && !result.error) {
         setJobs(result.items || []);
+        setKeepHours(result.retention_hours);
         setLastUpdated(new Date());
       }
     }, 5000);
@@ -229,6 +232,7 @@ export default function History() {
           loading={loading}
           onRefresh={loadData}
           lastUpdated={lastUpdated}
+          keepHours={keepHours}
         />
 
         {/* 2. Loading Skeleton */}

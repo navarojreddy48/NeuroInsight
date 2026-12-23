@@ -3,7 +3,7 @@ import {Link} from 'react-router-dom';
 
 const ACTIONS = [
   {title: 'New Brain Analysis', text: 'Upload an MRI and a PET.', icon: Brain, path: '/predict'},
-  {title: 'View Analysis History', text: 'Open results from the last 24 hours.', icon: History, path: '/history'},
+  {title: 'View Analysis History', text: 'Open your saved results.', icon: History, path: '/history'},
   {title: 'Model Results', text: 'See accuracy on new participants and what each input adds.', icon: ChartNoAxesColumn, path: '/model-results'},
   {title: 'Research Methodology', text: 'How the models work.', icon: BookOpen, path: '/research-methodology'},
 ];

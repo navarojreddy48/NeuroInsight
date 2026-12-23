@@ -111,3 +111,12 @@ def test_original_nifti_tensor_function(config):
     assert metrics['metrics']['PET_renormalized'] is False
     assert metrics['metrics']['tensor_array_order']=='ZYX1'
     assert 'Running original MRI / PET tensor preparation' in stages
+def test_images_are_kept_as_long_as_the_result(tmp_path):
+    import os,time
+    from neuroinsight.artifacts import Artifacts
+    store=Artifacts(tmp_path,720);old,recent='a'*32,'b'*32
+    for jid,days in [(old,31),(recent,29)]:
+        store.folder(jid).mkdir();store.finish(jid)
+        then=time.time()-days*24*3600;os.utime(store.folder(jid)/'FINISHED.json',(then,then))
+    store.purge()
+    assert not store.folder(old).exists() and store.folder(recent).exists()
