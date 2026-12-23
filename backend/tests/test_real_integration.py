@@ -37,4 +37,5 @@ def test_real_frozen_model_api_roundtrip(monkeypatch):
         p=value['result']['probabilities']
         np.testing.assert_allclose([p[k] for k in ['CN','MCI','AD']],[.6410650014877319,.2953813374042511,.06355367600917816],atol=2.5e-5,rtol=2e-5)
         report={'status':'REAL_MODEL_API_ROUNDTRIP_PASSED','subject_id':row['subject_id'],'job_id':jid,'probabilities':p,'mock_model':False,'test_partition_accessed':False}
-        (ROOT/'REAL_MODEL_INTEGRATION.json').write_text(json.dumps(report,indent=2))
+        # Holds a real participant ID, so it stays in the untracked runtime folder.
+        (ROOT/'runtime/REAL_MODEL_INTEGRATION.json').write_text(json.dumps(report,indent=2))
