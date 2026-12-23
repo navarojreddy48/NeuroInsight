@@ -32,9 +32,6 @@ export default function Footer() {
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm font-normal">
               {PLATFORM.title}. A research system that uses MRI, amyloid PET and clinical data.
             </p>
-            <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-              {PLATFORM.department}, {PLATFORM.institution}, {PLATFORM.city}.
-            </p>
           </div>
 
           {/* CENTER SECTION (4 COLS): QUICK LINKS */}

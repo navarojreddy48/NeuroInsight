@@ -3,9 +3,6 @@
 export const PLATFORM = {
   title: "NeuroInsight: An Explainable Multimodal AI System for Alzheimer's Disease",
   shortTitle: 'Explainable Multimodal AI',
-  department: 'Department of CSE (AI & ML)',
-  institution: 'MLR Institute of Technology',
-  city: 'Hyderabad, India',
   indexTerms: ["Alzheimer's Disease", 'Multimodal AI', 'MRI', 'PET', 'Clinical Data', 'Explainable AI', 'Grad-CAM', 'SHAP', 'Multimodal Feature Fusion'],
   summary:
     'NeuroInsight places a person into one of three groups (cognitively normal, mild cognitive impairment or Alzheimer’s disease) from a T1 MRI, an amyloid PET and clinical data, and shows which brain regions and which inputs moved the result. It is a decision-support tool: clinical expertise stays at the centre.',
