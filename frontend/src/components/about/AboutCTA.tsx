@@ -1,4 +1,5 @@
 import {ArrowRight} from 'lucide-react';
+import SectionLink from '../SectionLink';
 import {Link} from 'react-router-dom';
 
 export default function AboutCTA() {
@@ -34,12 +35,12 @@ export default function AboutCTA() {
                 <ArrowRight size={18} strokeWidth={2.5} />
               </Link>
 
-              <a
-                href="#technology"
+              <SectionLink
+                to="technology"
                 className="inline-flex items-center gap-2 bg-[#06152F]/80 hover:bg-[#06152F] text-slate-300 hover:text-white border border-[#0B2B55] hover:border-[#08D9F2]/40 font-semibold text-base px-7 py-3.5 rounded-xl transition-all duration-200"
               >
                 <span>Review Technology</span>
-              </a>
+              </SectionLink>
             </div>
           </div>
 

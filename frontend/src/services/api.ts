@@ -2,8 +2,6 @@ import type {
   Job,
   ServiceHealth,
   DatasetOverview,
-  DatasetManifestInfo,
-  DatasetValidationSummary,
   ClinicalFeaturesResponse,
   User,
   AuthResponse,
@@ -12,16 +10,15 @@ import type {
 } from '../types';
 
 export const API_BASE_URL = 'http://127.0.0.1:8000';
-export const SERVICE_TOKEN = 'NeuroInsight-Local-Operator-Session-Token-2026-Ready';
 
 export function getAuthToken(): string {
   try {
-    const userToken = localStorage.getItem('neuroinsight_token');
+    const userToken = localStorage.getItem('neuroinsight_token') ?? sessionStorage.getItem('neuroinsight_token');
     if (userToken) return userToken;
   } catch {
     // Ignore in non-browser or test environments
   }
-  return SERVICE_TOKEN;
+  return '';
 }
 
 export interface ModelInfo {
@@ -271,36 +268,6 @@ export async function downloadPredictionReport(jobId: string, caseId?: string): 
 export async function fetchDatasetOverview(): Promise<DatasetOverview | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/dataset/overview`, {
-      headers: {
-        Authorization: `Bearer ${getAuthToken()}`,
-      },
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
-export async function fetchDatasetManifest(): Promise<DatasetManifestInfo | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/dataset/manifest`, {
-      headers: {
-        Authorization: `Bearer ${getAuthToken()}`,
-      },
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
-export async function fetchDatasetValidation(): Promise<DatasetValidationSummary | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/dataset/validation`, {
       headers: {
         Authorization: `Bearer ${getAuthToken()}`,
       },

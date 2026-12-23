@@ -3,11 +3,9 @@ import {Link, useNavigate} from 'react-router-dom';
 import {
   Menu,
   Bell,
-  CheckCircle2,
   RefreshCw,
   LogOut,
   ChevronDown,
-  Activity,
   Info,
   User
 } from 'lucide-react';
@@ -31,13 +29,12 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  const displayName = user?.full_name || 'Dr. Navaroj Reddy';
+  const displayName = user?.full_name || 'Signed-in user';
   const displayRole = user?.role ? (user.role === 'researcher' ? 'Research Investigator' : user.role) : 'Research User';
-  const displayEmail = user?.email || 'operator@neuroinsight.local';
+  const displayEmail = user?.email || '';
 
   // Check health on mount and periodically
   const checkServiceHealth = async () => {
-    setEngineState('checking');
     const result = await fetchHealth();
     if (result.connected && result.health) {
       setEngineState('ready');
@@ -53,6 +50,15 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
     const interval = setInterval(checkServiceHealth, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  const statusItems = [
+    {name: 'Analysis service', ok: engineState !== 'offline' && healthData !== null},
+    {name: 'Scan processing', ok: Boolean(healthData?.raw_scan_preprocessing)},
+    {name: 'Deep-learning network', ok: Boolean(healthData?.hybrid_network)},
+    {name: 'CN vs AD model', ok: Boolean(healthData?.regional_models)},
+    {name: 'Database', ok: Boolean(healthData?.database_connected)},
+  ];
+  const problem = engineState !== 'checking' && statusItems.some((item) => !item.ok);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -96,13 +102,13 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
             </span>
             <span className="text-slate-500 font-normal">|</span>
             <span className="hidden sm:inline-block text-xs font-semibold text-slate-300">
-              AI for Brain Health
+              Explainable Multimodal AI
             </span>
           </div>
         </Link>
       </div>
 
-      {/* Right: Engine Status, Notifications & Dr. Navaroj Reddy Profile */}
+      {/* Right: Engine Status, Notifications & Profile */}
       <div className="flex items-center gap-3 sm:gap-5">
         
         {/* Backend Engine Status Pill */}
@@ -110,7 +116,7 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
           {engineState === 'checking' && (
             <>
               <RefreshCw size={12} className="animate-spin text-amber-400" />
-              <span className="font-semibold text-amber-300 text-[11px]">Connecting Engine...</span>
+              <span className="font-semibold text-amber-300 text-xs">Connecting Engine...</span>
             </>
           )}
           {engineState === 'ready' && (
@@ -119,13 +125,13 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
               </span>
-              <span className="font-bold text-emerald-300 text-[11px]">Engine Ready</span>
+              <span className="font-bold text-emerald-300 text-xs">Engine Ready</span>
             </>
           )}
           {engineState === 'offline' && (
             <>
               <span className="w-2 h-2 rounded-full bg-rose-500" />
-              <span className="font-bold text-rose-300 text-[11px]">Engine Offline</span>
+              <span className="font-bold text-rose-300 text-xs">Engine Offline</span>
             </>
           )}
         </div>
@@ -135,40 +141,29 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
             className="relative p-2 text-slate-300 hover:text-white hover:bg-[#0B2B55] rounded-xl transition-colors"
-            aria-label="Notifications"
+            aria-label={problem ? "System status: something is not working" : "System status"}
           >
             <Bell size={19} />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#EF4444] rounded-full ring-2 ring-[#071A36]" />
+            {problem && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#EF4444] rounded-full ring-2 ring-[#071A36]" />}
           </button>
 
           {notificationsOpen && (
             <div className="absolute right-0 mt-3 w-80 bg-white rounded-2xl border border-[#DFE9F5] shadow-xl p-4 z-50 animate-in fade-in duration-150">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                 <h4 className="text-xs font-bold text-[#142B4E] uppercase tracking-wider">
-                  System Notifications
+                  System status
                 </h4>
-                <span className="text-[10px] text-slate-400">Live Status</span>
+                <span className="text-xs text-slate-400">Checked every 30 seconds</span>
               </div>
 
-              <div className="space-y-2.5 text-xs">
-                <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100 flex items-start gap-2.5">
-                  <CheckCircle2 size={16} className="text-[#078BFF] shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-[#142B4E]">Pipeline Verified</div>
-                    <div className="text-[11px] text-slate-500">
-                      {healthData?.pipeline_id ? `Active: ${healthData.pipeline_id}` : 'Local tensor preparation verified.'}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                  <Activity size={16} className="text-[#08D9F2] shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-[#142B4E]">Multimodal Ensemble Ready</div>
-                    <div className="text-[11px] text-slate-500">Paired MRI/PET inference service active.</div>
-                  </div>
-                </div>
-              </div>
+              <ul className="space-y-2 text-sm">
+                {statusItems.map((item) => (
+                  <li key={item.name} className="flex items-center justify-between gap-3">
+                    <span className="text-[#142B4E]">{item.name}</span>
+                    <span className={`font-bold ${item.ok ? 'text-emerald-700' : 'text-rose-700'}`}>{item.ok ? 'Working' : 'Not working'}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -184,7 +179,7 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
             </div>
             <div className="hidden sm:flex flex-col text-left">
               <span className="text-xs font-bold text-white leading-tight">{displayName}</span>
-              <span className="text-[10px] font-medium text-slate-400">{displayRole}</span>
+              <span className="text-xs font-medium text-slate-400">{displayRole}</span>
             </div>
             <ChevronDown size={14} className="text-slate-400 hidden sm:block" />
           </button>
@@ -193,11 +188,11 @@ export default function DashboardHeader({onOpenMobile}: DashboardHeaderProps) {
             <div className="absolute right-0 mt-3 w-56 bg-white rounded-2xl border border-[#DFE9F5] shadow-xl p-3 z-50 animate-in fade-in duration-150 space-y-1">
               <div className="px-3 py-2 border-b border-slate-100 mb-1">
                 <div className="text-xs font-bold text-[#142B4E]">{displayName}</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate">{displayEmail}</div>
+                <div className="text-xs text-slate-400 font-mono truncate">{displayEmail}</div>
               </div>
 
               <Link
-                to="/about"
+                to="/about-platform"
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-[#078BFF] hover:bg-[#F3F7FD] transition-colors"
               >
                 <Info size={14} />

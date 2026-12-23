@@ -1,222 +1,153 @@
-import {useState, useEffect, useCallback} from 'react';
+import {useCallback, useEffect, useState} from 'react';
+import {Download, RefreshCw} from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
-import DatasetOverviewCards from '../components/data-management/DatasetOverviewCards';
-import CohortCompositionChart from '../components/data-management/CohortCompositionChart';
-import MultimodalAvailability from '../components/data-management/MultimodalAvailability';
-import DatabaseStatusCard from '../components/data-management/DatabaseStatusCard';
-import DatasetIntegrityCard from '../components/data-management/DatasetIntegrityCard';
-import ClinicalFeatureInventory from '../components/data-management/ClinicalFeatureInventory';
-import DataPrivacyGovernance from '../components/data-management/DataPrivacyGovernance';
-import ManagementActionsBar from '../components/data-management/ManagementActionsBar';
-import ManifestViewerModal from '../components/data-management/ManifestViewerModal';
+import {downloadDatasetSummary, fetchClinicalFeatures, fetchDatasetOverview} from '../services/api';
+import type {ClinicalFeatureItem, DatasetOverview} from '../types';
 
-import {
-  fetchDatasetOverview,
-  fetchDatasetManifest,
-  fetchDatasetValidation,
-  fetchClinicalFeatures,
-  downloadDatasetSummary,
-} from '../services/api';
+const PRIVACY = [
+  'Scans are processed on this computer. Nothing is sent to an outside service.',
+  'Uploaded scans are deleted when the analysis finishes or fails.',
+  'You need to sign in to see results, and you see only your own.',
+  'Use study codes such as 041_S_6786. Never enter a person’s name or contact details.',
+  'ADNI data must be used under the ADNI Data Use Agreement.',
+  'This is research software. It has no medical, HIPAA or GDPR certification.',
+];
 
-import type {
-  DatasetOverview,
-  DatasetManifestInfo,
-  DatasetValidationSummary,
-  ClinicalFeatureItem,
-} from '../types';
+const button =
+  'inline-flex items-center gap-2 rounded-xl border border-[#CBDDF5] bg-white px-4 py-2.5 text-sm font-bold text-[#142B4E] hover:bg-[#F3F8FF] disabled:opacity-50 cursor-pointer';
 
-import {Database, ShieldCheck, AlertCircle, RefreshCw} from 'lucide-react';
+function Facts({rows}: {rows: [string, number | string][]}) {
+  return (
+    <dl className="divide-y divide-slate-200 text-sm">
+      {rows.map(([name, value]) => (
+        <div key={name} className="flex justify-between gap-4 py-2.5">
+          <dt className="text-slate-600">{name}</dt>
+          <dd className="font-bold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export default function DataManagement() {
   const [overview, setOverview] = useState<DatasetOverview | null>(null);
-  const [manifest, setManifest] = useState<DatasetManifestInfo | null>(null);
-  const [validation, setValidation] = useState<DatasetValidationSummary | null>(null);
   const [features, setFeatures] = useState<ClinicalFeatureItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [manifestOpen, setManifestOpen] = useState<boolean>(false);
-  const [manifestLoading, setManifestLoading] = useState<boolean>(false);
-  const [validating, setValidating] = useState<boolean>(false);
-  const [notification, setNotification] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const [overviewData, validationData, featuresData] = await Promise.all([
-        fetchDatasetOverview(),
-        fetchDatasetValidation(),
-        fetchClinicalFeatures(),
-      ]);
-
-      if (overviewData) {
-        setOverview(overviewData);
-      } else {
-        setError('Unable to retrieve dataset telemetry from backend service.');
-      }
-
-      if (validationData) {
-        setValidation(validationData);
-      }
-
-      if (featuresData && featuresData.features) {
-        setFeatures(featuresData.features);
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to connect to backend';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
+    const [data, inputs] = await Promise.all([fetchDatasetOverview(), fetchClinicalFeatures()]);
+    if (data?.study) setOverview(data);
+    else setError('The analysis service could not be reached. Restart it, then refresh.');
+    setFeatures(inputs?.features ?? []);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    load();
+  }, [load]);
 
-  const handleOpenManifest = async () => {
-    setManifestOpen(true);
-    setManifestLoading(true);
-    try {
-      const data = await fetchDatasetManifest();
-      setManifest(data);
-    } catch {
-      setManifest(null);
-    } finally {
-      setManifestLoading(false);
-    }
-  };
-
-  const handleValidate = async () => {
-    setValidating(true);
-    try {
-      const data = await fetchDatasetValidation();
-      if (data) {
-        setValidation(data);
-        setNotification('Dataset validation check completed: Status "Not yet verified".');
-      }
-    } catch {
-      setNotification('Dataset validation check failed to contact backend.');
-    } finally {
-      setValidating(false);
-      setTimeout(() => setNotification(null), 5000);
-    }
-  };
-
-  const handleExportSummary = async () => {
+  const exportSummary = async () => {
     try {
       await downloadDatasetSummary();
-      setNotification('Dataset summary JSON successfully downloaded.');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Export failed';
-      setNotification(`Export error: ${msg}`);
-    } finally {
-      setTimeout(() => setNotification(null), 5000);
+    } catch {
+      setError('The summary could not be downloaded. Try again.');
     }
   };
+
+  const d = overview?.study.development;
+  const card = 'bg-white rounded-2xl border border-[#DFE9F5] p-6';
 
   return (
     <AppLayout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#DFE9F5]">
+      <div className="max-w-6xl mx-auto space-y-6 text-[#142B4E]">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#078BFF]">
-              <Database className="w-4 h-4" />
-              <span>Relational Repository & Governance</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#142B4E] tracking-tight mt-1">
-              Data Management & Privacy
-            </h1>
-            <p className="text-sm text-slate-500 mt-1 max-w-3xl">
-              PostgreSQL 16 relational storage telemetry, ADNI research cohort balance parameters, multimodal verification status, and verified data privacy controls.
-            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Data and privacy</h1>
+            <p className="text-sm text-slate-600 mt-1">What is stored, what the models were built on, and how data is protected.</p>
           </div>
-
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-[#078BFF] border border-blue-200">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>PostgreSQL 16 Engine</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Global Notification Banner */}
-        {notification && (
-          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 flex items-center justify-between animate-in fade-in duration-200">
-            <span>{notification}</span>
-            <button
-              onClick={() => setNotification(null)}
-              className="text-emerald-600 hover:text-emerald-800 ml-4"
-            >
-              ✕
+          <div className="flex gap-3">
+            <button type="button" className={button} onClick={load} disabled={loading}>
+              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Refresh
+            </button>
+            <button type="button" className={button} onClick={exportSummary} disabled={!overview}>
+              <Download size={16} /> Export summary
             </button>
           </div>
-        )}
+        </header>
 
-        {/* Offline / Backend Error Alert */}
-        {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <strong className="font-semibold">Backend Service Offline:</strong> {error}. Ensure the local FastAPI service is running on port 8000 and PostgreSQL is listening on port 5432.
-            </div>
-            <button
-              onClick={loadData}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-rose-700 bg-white border border-rose-300 rounded-lg hover:bg-rose-50"
-            >
-              <RefreshCw className="w-3 h-3" />
-              <span>Retry</span>
-            </button>
+        {error && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900">{error}</p>}
+
+        {overview && d && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section className={card} aria-labelledby="stored">
+              <h2 id="stored" className="text-lg font-bold">Stored now</h2>
+              <p className="text-sm text-slate-600 mt-1 mb-3">
+                Analyses by all users. Results are deleted {overview.retention_hours} hours after they finish. Case IDs stay in the database.
+              </p>
+              <Facts
+                rows={[
+                  ['Completed analyses', overview.stored.completed],
+                  ['Waiting or running', overview.stored.running],
+                  ['Not completed', overview.stored.not_completed],
+                  ['Case IDs', overview.stored.case_ids],
+                  ['Database', overview.database.connected ? 'Connected' : 'Not connected'],
+                ]}
+              />
+            </section>
+            <section className={card} aria-labelledby="study">
+              <h2 id="study" className="text-lg font-bold">Study participants</h2>
+              <p className="text-sm text-slate-600 mt-1 mb-3">
+                All from ADNI. Their records are not in this website’s database.
+              </p>
+              <Facts
+                rows={[
+                  ['Used to develop the models', d.total],
+                  ['Training, validation, held out', `${d.training}, ${d.validation}, ${d.held_out}`],
+                  ['CN, MCI, AD', `${d.cn}, ${d.mci}, ${d.ad}`],
+                  ['New people tested with scans', overview.study.new_participants.with_scans],
+                  ['New people tested on clinical data', overview.study.new_participants.clinical_only],
+                ]}
+              />
+            </section>
           </div>
         )}
 
-        {/* Management Actions Bar */}
-        <ManagementActionsBar
-          loading={loading || validating}
-          onRefresh={loadData}
-          onOpenManifest={handleOpenManifest}
-          onValidate={handleValidate}
-          onExportSummary={handleExportSummary}
-        />
-
-        {/* 1. Dataset Overview Cards (4 cards: Subjects, MRI, PET, Clinical) */}
-        <DatasetOverviewCards overview={overview} loading={loading} />
-
-        {/* 2. Diagnostic Classification Schema (Reference Distribution) */}
-        <CohortCompositionChart actualSubjectsCount={overview?.database_counts?.subjects ?? 0} />
-
-        {/* 3. Multimodal Availability (T1 MRI, 18F-AV45 Amyloid PET, Clinical Metadata) */}
-        <MultimodalAvailability overview={overview} />
-
-        {/* 4. PostgreSQL Database Status Card */}
-        <DatabaseStatusCard
-          overview={overview}
-          loading={loading}
-          onRefresh={loadData}
-        />
-
-        {/* 5. Dataset Integrity & Quality Control Checks */}
-        <DatasetIntegrityCard
-          validation={validation}
-          loading={validating}
-          onRunValidation={handleValidate}
-        />
-
-        {/* 6. Clinical Feature Inventory (7 Standardized Features) */}
-        <ClinicalFeatureInventory features={features} />
-
-        {/* 7. Data Privacy, Governance & Regulatory Scope */}
-        <DataPrivacyGovernance />
-
-        {/* Manifest Inspector Modal */}
-        {manifestOpen && (
-          <ManifestViewerModal
-            manifest={manifest}
-            loading={manifestLoading}
-            onClose={() => setManifestOpen(false)}
-          />
+        {features.length > 0 && (
+          <section className={card} aria-labelledby="inputs">
+            <h2 id="inputs" className="text-lg font-bold">Clinical values used</h2>
+            <div className="overflow-x-auto mt-3">
+              <table className="w-full text-sm text-left">
+                <thead className="text-slate-600">
+                  <tr>
+                    {['Value', 'Accepted', 'What it is', 'If left empty'].map((h) => (
+                      <th key={h} scope="col" className="font-semibold py-2 pr-6 whitespace-nowrap">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 align-top">
+                  {features.map((f) => (
+                    <tr key={f.field}>
+                      <th scope="row" className="font-bold py-3 pr-6">{f.name}</th>
+                      <td className="py-3 pr-6 whitespace-nowrap">{f.range}</td>
+                      <td className="py-3 pr-6 min-w-56">{f.description}</td>
+                      <td className="py-3 min-w-56">{f.required ? 'Required' : f.if_missing}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         )}
+
+        <section className={card} aria-labelledby="privacy">
+          <h2 id="privacy" className="text-lg font-bold">Privacy</h2>
+          <ul className="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-700 leading-relaxed">
+            {PRIVACY.map((p) => <li key={p}>{p}</li>)}
+          </ul>
+        </section>
       </div>
     </AppLayout>
   );

@@ -178,7 +178,7 @@ describe('NeuroInsight Authentication & Navigation Flow Tests', () => {
       fireEvent.change(screen.getByLabelText(/^Confirm Password$/i), {target: {value: 'short'}});
       fireEvent.submit(form);
 
-      expect(screen.getByText(/Password must be at least 8 characters long/i)).toBeDefined();
+      expect(screen.getByText(/Use at least 10 characters for your password/i)).toBeDefined();
 
       fireEvent.change(screen.getByLabelText(/^Password$/i), {target: {value: 'LongPassword123!'}});
       fireEvent.change(screen.getByLabelText(/^Confirm Password$/i), {target: {value: 'MismatchedPassword123!'}});
@@ -232,6 +232,27 @@ describe('NeuroInsight Authentication & Navigation Flow Tests', () => {
         expect(screen.getByTestId('login-page')).toBeDefined();
       });
       expect(screen.queryByTestId('dashboard-page')).toBeNull();
+    });
+
+    it('forgets the session with the browser tab when "Keep me signed in" is off', async () => {
+      const user = {id: 1, email: 'user@test.org', full_name: 'Test', role: 'researcher'};
+      vi.mocked(api.apiLogin).mockResolvedValue({token: 'nis_short', user});
+      localStorage.clear();
+      sessionStorage.clear();
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/login']}>
+            <Login />
+          </MemoryRouter>
+        </AuthProvider>
+      );
+      fireEvent.click(screen.getByRole('checkbox'));
+      fireEvent.change(screen.getByLabelText(/email/i), {target: {value: 'user@test.org'}});
+      fireEvent.change(document.querySelector('input[type=password]')!, {target: {value: 'quiet-river-lamp-42'}});
+      fireEvent.click(screen.getByRole('button', {name: /^Sign In/i}));
+      await waitFor(() => expect(sessionStorage.getItem('neuroinsight_token')).toBe('nis_short'));
+      expect(localStorage.getItem('neuroinsight_token')).toBeNull();
+      sessionStorage.clear();
     });
 
     it('allows access to protected route when authenticated', async () => {

@@ -4,21 +4,28 @@ import {AlertCircle, ArrowLeft, RotateCcw} from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import ResultHeader from '../components/results/ResultHeader';
 import PrimaryResultCard from '../components/results/PrimaryResultCard';
+import RegionalModelsCard from '../components/results/RegionalModelsCard';
+import RegionalExplanationCard from '../components/results/RegionalExplanationCard';
+import HybridGradCam from '../components/results/HybridGradCam';
 import ProbabilityDistributionCard from '../components/results/ProbabilityDistributionCard';
 import MultimodalImagingSection from '../components/results/MultimodalImagingSection';
-import GradCamSection from '../components/results/GradCamSection';
-import ClinicalShapleySection from '../components/results/ClinicalShapleySection';
 import ClinicalProfileCard from '../components/results/ClinicalProfileCard';
 import AuditInfoSection from '../components/results/AuditInfoSection';
 import ResultBottomActions from '../components/results/ResultBottomActions';
 import ResultSkeleton from '../components/results/ResultSkeleton';
+import PredictionProcessing from '../components/prediction/PredictionProcessing';
+import {stageIndex} from '../data/analysisStages';
 import {
   fetchPrediction,
+  fetchJobStatus,
   fetchArtifacts,
   fetchArtifactBlobUrl,
   downloadPredictionReport,
 } from '../services/api';
+import {isCurrent} from '../data/modelName';
 import type {Job} from '../types';
+
+const isActive = (job: Job | null) => job?.status === 'queued' || job?.status === 'running';
 
 export default function Result() {
   const {id} = useParams<{id: string}>();
@@ -26,12 +33,9 @@ export default function Result() {
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [connectionLost, setConnectionLost] = useState(false);
 
   // Authenticated Artifact Blob URLs
-  const [gradcamArtifactUrl, setGradcamArtifactUrl] = useState<string | null>(null);
-  const [mriEaiArtifactUrl, setMriEaiArtifactUrl] = useState<string | null>(null);
-  const [petEaiArtifactUrl, setPetEaiArtifactUrl] = useState<string | null>(null);
-  const [shapleyArtifactUrl, setShapleyArtifactUrl] = useState<string | null>(null);
   const [qcArtifactUrl, setQcArtifactUrl] = useState<string | null>(null);
 
   const loadPredictionData = async (jobId: string) => {
@@ -42,34 +46,13 @@ export default function Result() {
       // 1. Fetch prediction record
       const jobData = await fetchPrediction(jobId);
       setJob(jobData);
+      if (jobData.status !== 'completed') return;   // still running, or it stopped: there are no files to load
 
       // 2. Fetch artifact file manifest
       const artifactFiles = await fetchArtifacts(jobId);
       const fileNames = new Set(artifactFiles.map((f) => f.name));
 
       // 3. Load authenticated blob URLs for available visual artifacts
-      if (fileNames.has('MRI_PET_GRADCAM.png')) {
-        const url = await fetchArtifactBlobUrl(jobId, 'MRI_PET_GRADCAM.png');
-        setGradcamArtifactUrl(url);
-      }
-      if (fileNames.has('MRI_EAI.png')) {
-        const url = await fetchArtifactBlobUrl(jobId, 'MRI_EAI.png');
-        setMriEaiArtifactUrl(url);
-        if (!fileNames.has('MRI_PET_GRADCAM.png')) {
-          setGradcamArtifactUrl(url);
-        }
-      }
-      if (fileNames.has('PET_EAI.png')) {
-        const url = await fetchArtifactBlobUrl(jobId, 'PET_EAI.png');
-        setPetEaiArtifactUrl(url);
-      }
-      if (fileNames.has('CLINICAL_SHAPLEY.png')) {
-        const url = await fetchArtifactBlobUrl(jobId, 'CLINICAL_SHAPLEY.png');
-        setShapleyArtifactUrl(url);
-      } else if (fileNames.has('CLINICAL_EAI.png')) {
-        const url = await fetchArtifactBlobUrl(jobId, 'CLINICAL_EAI.png');
-        setShapleyArtifactUrl(url);
-      }
       if (fileNames.has('registration_QC.png')) {
         const url = await fetchArtifactBlobUrl(jobId, 'registration_QC.png');
         setQcArtifactUrl(url);
@@ -95,6 +78,36 @@ export default function Result() {
     }
   }, [id]);
 
+  // Follow an analysis that is still running, then load its result.
+  const active = isActive(job);
+  useEffect(() => {
+    if (!id || !active) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async () => {
+      try {
+        const status = await fetchJobStatus(id);
+        if (stopped) return;
+        setConnectionLost(false);
+        if (status.status === 'completed') return void loadPredictionData(id);
+        setJob(status);
+        if (!isActive(status)) return;
+      } catch {
+        if (stopped) return;
+        setConnectionLost(true);
+      }
+      timer = setTimeout(check, 2000);
+    };
+    timer = setTimeout(check, 2000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [id, active]);
+
+  // A failed analysis whose stage is known gets the timeline, marked where it stopped.
+  const stoppedAtStage = !error && job?.status === 'failed' && !job.result && stageIndex(job.stage) > 0;
+
   const handlePrint = () => {
     window.print();
   };
@@ -116,8 +129,32 @@ export default function Result() {
         {/* Loading State Skeleton */}
         {loading && <ResultSkeleton />}
 
+        {/* Still running: show its stages instead of a missing result */}
+        {!loading && !error && job && active && (
+          <PredictionProcessing jobId={job.id} stage={job.stage} startedAt={job.created} connectionLost={connectionLost} />
+        )}
+
+        {!loading && job && stoppedAtStage && (
+          <div className="space-y-5">
+            <PredictionProcessing
+              jobId={job.id}
+              stage={job.stage}
+              startedAt={job.created}
+              failure={{reason: job.error || 'The analysis stopped unexpectedly. Nothing was predicted.', endedAt: job.updated}}
+            />
+            <div className="flex flex-wrap gap-3">
+              <Link to="/predict" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0069C9] hover:bg-[#0058a8] text-white text-xs font-bold">
+                <RotateCcw size={14} /> Start a new analysis
+              </Link>
+              <Link to="/history" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700">
+                <ArrowLeft size={14} /> Analysis History
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Error / Not Found State */}
-        {!loading && (error || !job || !job.result) && (
+        {!loading && !(active && !error) && !stoppedAtStage && (error || !job || !job.result) && (
           <div className="p-8 sm:p-12 bg-white rounded-2xl border border-[#DFE9F5] shadow-xs text-center space-y-4 max-w-xl mx-auto my-12">
             <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-100">
               <AlertCircle size={28} />
@@ -125,10 +162,10 @@ export default function Result() {
 
             <div className="space-y-1">
               <h2 className="text-lg font-extrabold text-[#0B2B55]">
-                Prediction Unavailable
+                {job?.status === 'failed' || job?.status === 'interrupted' ? 'Analysis did not finish' : 'Prediction Unavailable'}
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                {error || 'The requested analysis record could not be loaded or its temporary retention period has expired.'}
+                {error || job?.error || 'The requested analysis record could not be loaded or its temporary retention period has expired.'}
               </p>
             </div>
 
@@ -156,7 +193,7 @@ export default function Result() {
         )}
 
         {/* Successful Prediction Result Display */}
-        {!loading && job && job.result && (
+        {!loading && !active && job && job.result && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* 1. Header with Breadcrumb & Quick Actions */}
             <ResultHeader
@@ -165,8 +202,14 @@ export default function Result() {
               onDownloadReport={handleDownloadReport}
             />
 
+            {!isCurrent(job.result) && (
+              <p role="note" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                <strong>This result came from a previous version of NeuroInsight.</strong> Run the analysis again to get a result from the current models.
+              </p>
+            )}
+
             {/* 2. Hero Two-Column: Primary Result Card & Probability Distribution */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6 items-stretch">
               <PrimaryResultCard
                 result={job.result}
                 createdTimestamp={job.created}
@@ -177,28 +220,21 @@ export default function Result() {
               />
             </div>
 
+            <p className="text-xs text-slate-500 leading-relaxed px-1">
+              These probabilities describe this assessment only. They are not the model’s overall accuracy, and they support, not replace, a clinical assessment.
+            </p>
+
+            <RegionalModelsCard result={job.result} />
+
+            <RegionalExplanationCard result={job.result} jobId={job.id} />
+
+            <HybridGradCam result={job.result} jobId={job.id} />
+
             {/* 3. Multimodal Imaging Analysis Section */}
             <MultimodalImagingSection
               result={job.result}
               jobId={job.id}
               qcArtifactUrl={qcArtifactUrl}
-            />
-
-            {/* 4. Explainable AI: 3D Grad-CAM Brain Activation Analysis */}
-            <GradCamSection
-              jobId={job.id}
-              explanations={job.result.explanations}
-              predictedClass={job.result.predicted_class}
-              gradcamArtifactUrl={gradcamArtifactUrl}
-              mriEaiArtifactUrl={mriEaiArtifactUrl}
-              petEaiArtifactUrl={petEaiArtifactUrl}
-            />
-
-            {/* 5. SHAP: Clinical Feature Contribution */}
-            <ClinicalShapleySection
-              clinicalShapley={job.result.explanations?.clinical}
-              shapleyArtifactUrl={shapleyArtifactUrl}
-              predictedClass={job.result.predicted_class}
             />
 
             {/* 6. Clinical Assessment Profile Summary */}

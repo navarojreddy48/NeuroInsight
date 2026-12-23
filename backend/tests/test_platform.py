@@ -80,7 +80,7 @@ def test_failed_worker_never_returns_prediction(config):
 def test_startup_failure_is_not_ready(config):
     def broken():raise RuntimeError('missing weights')
     with TestClient(create_app(config,broken)) as c:
-        assert c.get('/api/health',headers=HEADERS).json()['ready'] is False
+        assert c.get('/api/health',headers=HEADERS).json()['prepared_volume_inference'] is False
         a,b=arrays();assert send(c,a,b).status_code==503
 def test_store_ownership_restart_and_retention(config):
     from sqlalchemy import text

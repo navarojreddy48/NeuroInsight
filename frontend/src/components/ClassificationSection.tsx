@@ -1,11 +1,16 @@
+import results from '../data/modelResults.json';
+
+const three = results.main[1];
+const recognised = (i: number) => `In the held-out test, ${three.confusion[i][i]} of ${three.confusion[i].reduce((a, b) => a + b, 0)} were recognised.`;
+
 export default function ClassificationSection() {
   const classes = [
     {
       code: 'CN',
       title: 'Cognitively Normal',
-      desc: 'Represents the cognitively normal classification.',
-      details: 'Preserved cortical volume, absence of pathological atrophy, and non-elevated amyloid retention.',
-      badge: 'Normal Baseline',
+      desc: "People whose thinking and memory are normal for their age.",
+      details: recognised(0),
+      badge: "Normal",
       colorTheme: 'blue',
       borderColor: 'border-[#078BFF]/30 hover:border-[#078BFF]',
       badgeColor: 'bg-blue-50 text-[#078BFF] border-blue-200',
@@ -32,9 +37,9 @@ export default function ClassificationSection() {
     {
       code: 'MCI',
       title: 'Mild Cognitive Impairment',
-      desc: 'Represents the mild cognitive impairment classification.',
-      details: 'Early measurable objective decline, subtle medial temporal changes, and variable amyloid binding.',
-      badge: 'Early Prodromal',
+      desc: "Measurable memory or thinking problems, while daily life is mostly unaffected.",
+      details: recognised(1),
+      badge: "Mild",
       colorTheme: 'cyan',
       borderColor: 'border-[#08D9F2]/40 hover:border-[#08D9F2]',
       badgeColor: 'bg-cyan-50 text-[#08D9F2] border-cyan-200',
@@ -67,9 +72,9 @@ export default function ClassificationSection() {
     {
       code: 'AD',
       title: "Alzheimer's Disease",
-      desc: "Represents the Alzheimer's disease classification.",
-      details: 'Marked progressive cortical atrophy, hippocampal shrinkage, and elevated tracer accumulation.',
-      badge: 'Pathological Stage',
+      desc: "Dementia with a clinical diagnosis of Alzheimer’s disease.",
+      details: recognised(2),
+      badge: "Dementia",
       colorTheme: 'purple',
       borderColor: 'border-[#8B5CF6]/40 hover:border-[#8B5CF6]',
       badgeColor: 'bg-purple-50 text-[#8B5CF6] border-purple-200',
@@ -106,10 +111,10 @@ export default function ClassificationSection() {
             <span>Target Diagnostic Spectrum</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0B2B55] tracking-tight">
-            Three Classes. One Intelligent Platform.
+            The three groups
           </h2>
           <p className="text-sm sm:text-base text-[#64748B] font-normal leading-relaxed">
-            The multimodal models classify brain health across three primary stages of the cognitive health continuum.
+            Figures are from the deep-learning network, on {three.n} people held out from its training.
           </p>
         </div>
 
@@ -130,7 +135,7 @@ export default function ClassificationSection() {
                   <span className="font-mono text-3xl font-extrabold text-[#0B2B55]">
                     {cls.code}
                   </span>
-                  <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${cls.badgeColor}`}>
+                  <span className={`text-xs font-bold px-3 py-1 rounded-full border ${cls.badgeColor}`}>
                     {cls.badge}
                   </span>
                 </div>

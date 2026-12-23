@@ -6,11 +6,11 @@ export default function PlatformOverview() {
       step: '01',
       title: 'Brain Imaging',
       tagline: 'Structural & Molecular Phenotyping',
-      description: 'Analyze structural MRI and amyloid PET imaging to explore different characteristics of the brain.',
+      description: "Measures brain regions on MRI and PET.",
       details: [
         'T1-weighted high-resolution structural MRI',
         '18F-AV45 Amyloid radiotracer distribution',
-        'Spatial normalization & intensity standardization'
+        'PET lined up with the person’s own MRI'
       ],
       icon: Scan,
       badgeColor: 'text-[#078BFF] bg-[#078BFF]/10 border-[#078BFF]/20',
@@ -22,7 +22,7 @@ export default function PlatformOverview() {
       step: '02',
       title: 'Clinical Integration',
       tagline: 'Cognitive & Genetic Biomarkers',
-      description: 'Combine demographic, cognitive, and genetic information to support multimodal analysis.',
+      description: "Uses background, cognitive scores and APOE4.",
       details: [
         'Standardized cognitive batteries (MMSE & ADAS-Cog)',
         'Clinical Dementia Rating (CDR Global staging)',
@@ -37,12 +37,12 @@ export default function PlatformOverview() {
     {
       step: '03',
       title: 'Intelligent Prediction',
-      tagline: 'Multimodal Deep Learning',
-      description: 'Apply multimodal deep learning to classify subjects into CN, MCI, and AD categories.',
+      tagline: 'Combined Prediction',
+      description: "Estimates the closest of three groups: CN, MCI or AD.",
       details: [
-        'Calibrated late-fusion linear probability combination',
+        'A probability for each group',
         'Cognitively Normal (CN) baseline differentiation',
-        'MCI prodromal and AD clinical severity mapping'
+        'Mild cognitive impairment (MCI) and Alzheimer’s disease (AD)'
       ],
       icon: BrainCircuit,
       badgeColor: 'text-[#8B5CF6] bg-[#8B5CF6]/10 border-[#8B5CF6]/20',
@@ -65,7 +65,7 @@ export default function PlatformOverview() {
             Understanding NeuroInsight
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            A tripartite computational pipeline harmonizing multi-source neurobiological signals into a transparent, unified classification architecture.
+            Three parts work together: imaging, clinical data and prediction.
           </p>
         </div>
 
@@ -91,7 +91,7 @@ export default function PlatformOverview() {
 
                   {/* Title & Tagline */}
                   <div className="space-y-1 mb-4">
-                    <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${card.badgeColor}`}>
+                    <span className={`inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${card.badgeColor}`}>
                       {card.tagline}
                     </span>
                     <h3 className="text-2xl font-extrabold text-[#10264A] pt-1">

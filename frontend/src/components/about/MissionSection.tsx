@@ -4,7 +4,7 @@ export default function MissionSection() {
   const highlights = [
     {
       title: 'AI-Driven Research',
-      description: 'Investigating deep learning architectures to discover complex neurodegenerative patterns across patient cohorts.',
+      description: "Testing what MRI and amyloid PET add to clinical assessment.",
       icon: Cpu,
       accent: 'from-[#078BFF]/10 to-[#08D9F2]/10',
       iconColor: 'text-[#078BFF]',
@@ -12,7 +12,7 @@ export default function MissionSection() {
     },
     {
       title: 'Multimodal Intelligence',
-      description: 'Synthesizing complementary modalities including volumetric T1 MRI, amyloid PET radiotracers, and clinical scores.',
+      description: "Using MRI, amyloid PET and clinical scores together.",
       icon: Network,
       accent: 'from-[#08D9F2]/10 to-[#078BFF]/10',
       iconColor: 'text-[#08D9F2]',
@@ -20,7 +20,7 @@ export default function MissionSection() {
     },
     {
       title: 'Explainable Predictions',
-      description: 'Providing visual heatmaps and feature attribution metrics to ensure complete methodological transparency.',
+      description: "Showing which brain regions and scores moved each result.",
       icon: Eye,
       accent: 'from-[#8B5CF6]/10 to-[#078BFF]/10',
       iconColor: 'text-[#8B5CF6]',
@@ -43,7 +43,7 @@ export default function MissionSection() {
                 Our Mission
               </h2>
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-                To explore the potential of artificial intelligence in neuroscience by combining advanced medical imaging, clinical information, and deep learning techniques to support Alzheimer's disease research.
+                To explore the potential of artificial intelligence in neuroscience by combining advanced medical imaging, clinical information, and machine learning to support Alzheimer's disease research.
               </p>
             </div>
 
@@ -83,7 +83,7 @@ export default function MissionSection() {
                   Multimodal Data Convergence
                 </span>
                 <p className="text-xs text-slate-400 mt-1">
-                  Synchronous integration of anatomical, molecular, and cognitive streams
+                  MRI, PET and clinical data in one analysis
                 </p>
               </div>
 
@@ -108,9 +108,9 @@ export default function MissionSection() {
                     <div className="w-6 h-6 rounded-lg bg-[#078BFF]/15 text-[#078BFF] flex items-center justify-center">
                       <Layers size={14} />
                     </div>
-                    <span className="text-[11px] font-extrabold text-[#10264A]">MRI (T1) Scan</span>
+                    <span className="text-xs font-extrabold text-[#10264A]">MRI (T1) Scan</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-medium">Volumetric Brain Anatomy</div>
+                  <div className="text-xs text-slate-500 font-medium">Volumetric Brain Anatomy</div>
                   <div className="mt-2 h-1 w-full bg-[#078BFF]/20 rounded-full overflow-hidden">
                     <div className="h-full bg-[#078BFF] w-4/5 rounded-full" />
                   </div>
@@ -122,9 +122,9 @@ export default function MissionSection() {
                     <div className="w-6 h-6 rounded-lg bg-purple-100 text-[#8B5CF6] flex items-center justify-center">
                       <Activity size={14} />
                     </div>
-                    <span className="text-[11px] font-extrabold text-[#10264A]">PET (18F-AV45)</span>
+                    <span className="text-xs font-extrabold text-[#10264A]">PET (18F-AV45)</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-medium">Amyloid Tracer Density</div>
+                  <div className="text-xs text-slate-500 font-medium">Amyloid tracer uptake</div>
                   <div className="mt-2 h-1 w-full bg-purple-200 rounded-full overflow-hidden">
                     <div className="h-full bg-[#8B5CF6] w-3/5 rounded-full" />
                   </div>
@@ -135,8 +135,8 @@ export default function MissionSection() {
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#078BFF] to-[#08D9F2] text-[#06152F] flex items-center justify-center mb-1">
                     <Cpu size={22} strokeWidth={2.2} />
                   </div>
-                  <span className="text-[10px] font-extrabold text-white">AI Fusion</span>
-                  <span className="text-[8px] text-[#08D9F2] font-semibold uppercase">Core Engine</span>
+                  <span className="text-xs font-extrabold text-white">AI Fusion</span>
+                  <span className="text-xs text-[#08D9F2] font-semibold uppercase">Core Engine</span>
                 </div>
 
                 {/* Bottom Node: Clinical Assessment */}
@@ -145,16 +145,16 @@ export default function MissionSection() {
                     <div className="w-6 h-6 rounded-lg bg-cyan-100 text-[#08D9F2] flex items-center justify-center">
                       <Dna size={14} />
                     </div>
-                    <span className="text-[11px] font-extrabold text-[#10264A]">Clinical Data</span>
+                    <span className="text-xs font-extrabold text-[#10264A]">Clinical Data</span>
                   </div>
-                  <div className="text-[10px] text-slate-500">MMSE · CDR · ADAS-Cog · APOE4</div>
+                  <div className="text-xs text-slate-500">MMSE · CDR · ADAS-Cog · APOE4</div>
                 </div>
               </div>
 
               {/* Bottom Caption */}
               <div className="pt-4 border-t border-slate-100 text-center">
                 <span className="text-xs text-slate-500 font-medium">
-                  Continuous multimodal synthesis feeds the predictive deep neural architecture.
+                  All three are used in every analysis.
                 </span>
               </div>
 

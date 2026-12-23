@@ -186,7 +186,7 @@ export default function MultimodalImagingSection({
         <div className="flex flex-wrap items-center gap-2">
           {/* Master Synchronize Planes Switcher */}
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
-            <span className="text-[10px] font-bold text-slate-500 px-1 hidden md:inline">Sync Planes:</span>
+            <span className="text-xs font-bold text-slate-500 px-1 hidden md:inline">Sync Planes:</span>
             {(['axial', 'coronal', 'sagittal'] as const).map((plane) => (
               <button
                 key={plane}
@@ -218,11 +218,11 @@ export default function MultimodalImagingSection({
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#078BFF] text-xs font-bold hover:bg-blue-100 transition-colors"
             >
               <CheckCircle2 size={13} />
-              <span>Registration QC Passed</span>
+              <span>View scan alignment</span>
             </button>
           )}
 
-          <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+          <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
             Grid: {gridSize}
           </span>
         </div>
@@ -250,7 +250,7 @@ export default function MultimodalImagingSection({
                       setMriPlane(plane);
                       setMriSlice(Math.floor(getPlaneSliceCount(plane) / 2));
                     }}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold capitalize transition-all cursor-pointer ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold capitalize transition-all cursor-pointer ${
                       mriPlane === plane
                         ? 'bg-[#078BFF] text-white shadow-xs'
                         : 'text-slate-600 hover:text-[#0B2B55]'
@@ -295,7 +295,7 @@ export default function MultimodalImagingSection({
                     <ZoomIn size={18} className="text-[#08D9F2]" />
                     <span>Click to Expand &amp; Zoom</span>
                   </div>
-                  <div className="absolute bottom-2 left-3 text-[10px] text-slate-300 font-mono bg-black/75 px-2 py-0.5 rounded uppercase border border-slate-700/60">
+                  <div className="absolute bottom-2 left-3 text-xs text-slate-300 font-mono bg-black/75 px-2 py-0.5 rounded uppercase border border-slate-700/60">
                     T1 {mriPlane} · Slice {mriSlice + 1} / {totalMriSlices} · {gridSpacing}
                   </div>
                 </>
@@ -308,7 +308,7 @@ export default function MultimodalImagingSection({
                   <div className="text-xs font-bold text-slate-300">
                     MRI image preview unavailable
                   </div>
-                  <p className="text-[11px] text-slate-500 max-w-[260px] leading-relaxed">
+                  <p className="text-xs text-slate-500 max-w-[260px] leading-relaxed">
                     The corresponding imaging volume artifact could not be retrieved for this prediction.
                   </p>
                 </div>
@@ -330,7 +330,7 @@ export default function MultimodalImagingSection({
                     type="button"
                     onClick={() => setMriSlice(Math.floor(totalMriSlices / 2))}
                     title="Reset to center anatomical slice"
-                    className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw size={10} />
                     <span>Center</span>
@@ -373,7 +373,7 @@ export default function MultimodalImagingSection({
                 </button>
               </div>
 
-              <div className="flex justify-between items-center text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between items-center text-xs font-mono text-slate-400">
                 <span>0 ({mriPolarity.min})</span>
                 <span className="text-slate-400 font-sans">
                   Depth: {((mriSlice - totalMriSlices / 2) * 2.0).toFixed(1)} mm
@@ -386,22 +386,22 @@ export default function MultimodalImagingSection({
           {/* MRI Attributes Table */}
           <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200">
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Dimensions</span>
+              <span className="text-xs text-slate-400 block font-semibold">Dimensions</span>
               <span className="font-mono text-slate-700">{gridSize} voxels</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Active Slice</span>
+              <span className="text-xs text-slate-400 block font-semibold">Active Slice</span>
               <span className="font-mono text-slate-700 capitalize">
                 {mriPlane} · Slice {mriSlice + 1} of {totalMriSlices}
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Resolution</span>
+              <span className="text-xs text-slate-400 block font-semibold">Resolution</span>
               <span className="font-mono text-slate-700">{gridSpacing}</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Volume Hash (SHA256)</span>
-              <span className="font-mono text-[10px] text-slate-500 truncate block" title={result.input_sha256?.mri || ''}>
+              <span className="text-xs text-slate-400 block font-semibold">Volume Hash (SHA256)</span>
+              <span className="font-mono text-xs text-slate-500 truncate block" title={result.input_sha256?.mri || ''}>
                 {result.input_sha256?.mri || 'Verified by model runtime'}
               </span>
             </div>
@@ -427,7 +427,7 @@ export default function MultimodalImagingSection({
                       setPetPlane(plane);
                       setPetSlice(Math.floor(getPlaneSliceCount(plane) / 2));
                     }}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold capitalize transition-all cursor-pointer ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold capitalize transition-all cursor-pointer ${
                       petPlane === plane
                         ? 'bg-purple-600 text-white shadow-xs'
                         : 'text-slate-600 hover:text-[#0B2B55]'
@@ -472,7 +472,7 @@ export default function MultimodalImagingSection({
                     <ZoomIn size={18} className="text-[#08D9F2]" />
                     <span>Click to Expand &amp; Zoom</span>
                   </div>
-                  <div className="absolute bottom-2 left-3 text-[10px] text-slate-300 font-mono bg-black/75 px-2 py-0.5 rounded uppercase border border-slate-700/60">
+                  <div className="absolute bottom-2 left-3 text-xs text-slate-300 font-mono bg-black/75 px-2 py-0.5 rounded uppercase border border-slate-700/60">
                     18F-AV45 {petPlane} · Slice {petSlice + 1} / {totalPetSlices} · SUVR SCALED
                   </div>
                 </>
@@ -485,7 +485,7 @@ export default function MultimodalImagingSection({
                   <div className="text-xs font-bold text-slate-300">
                     PET image preview unavailable
                   </div>
-                  <p className="text-[11px] text-slate-500 max-w-[260px] leading-relaxed">
+                  <p className="text-xs text-slate-500 max-w-[260px] leading-relaxed">
                     The corresponding imaging volume artifact could not be retrieved for this prediction.
                   </p>
                 </div>
@@ -507,7 +507,7 @@ export default function MultimodalImagingSection({
                     type="button"
                     onClick={() => setPetSlice(Math.floor(totalPetSlices / 2))}
                     title="Reset to center anatomical slice"
-                    className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw size={10} />
                     <span>Center</span>
@@ -550,7 +550,7 @@ export default function MultimodalImagingSection({
                 </button>
               </div>
 
-              <div className="flex justify-between items-center text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between items-center text-xs font-mono text-slate-400">
                 <span>0 ({petPolarity.min})</span>
                 <span className="text-slate-400 font-sans">
                   Depth: {((petSlice - totalPetSlices / 2) * 2.0).toFixed(1)} mm
@@ -563,22 +563,22 @@ export default function MultimodalImagingSection({
           {/* PET Attributes Table */}
           <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200">
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Target Radiotracer</span>
+              <span className="text-xs text-slate-400 block font-semibold">Target Radiotracer</span>
               <span className="font-bold text-slate-700">18F-AV45 (Amyloid-&beta;)</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Active Slice</span>
+              <span className="text-xs text-slate-400 block font-semibold">Active Slice</span>
               <span className="font-mono text-slate-700 capitalize">
                 {petPlane} · Slice {petSlice + 1} of {totalPetSlices}
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Reference Region</span>
+              <span className="text-xs text-slate-400 block font-semibold">Reference Region</span>
               <span className="font-semibold text-slate-700">Cerebellar Cortex (SUVR)</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block font-semibold">Volume Hash (SHA256)</span>
-              <span className="font-mono text-[10px] text-slate-500 truncate block" title={result.input_sha256?.pet || ''}>
+              <span className="text-xs text-slate-400 block font-semibold">Volume Hash (SHA256)</span>
+              <span className="font-mono text-xs text-slate-500 truncate block" title={result.input_sha256?.pet || ''}>
                 {result.input_sha256?.pet || 'Verified by model runtime'}
               </span>
             </div>

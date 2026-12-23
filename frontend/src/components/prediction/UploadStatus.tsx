@@ -19,7 +19,7 @@ export default function UploadStatus({progress, fileName}: UploadStatusProps) {
           )}
           <span className="truncate">{fileName || 'Uploading imaging data...'}</span>
         </div>
-        <span className="font-mono text-[11px] text-[#078BFF] font-bold">{progress}%</span>
+        <span className="font-mono text-xs text-[#078BFF] font-bold">{progress}%</span>
       </div>
 
       <div className="w-full h-1.5 rounded-full bg-blue-100 overflow-hidden">

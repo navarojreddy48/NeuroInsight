@@ -6,7 +6,7 @@ export default function ClassificationSection() {
       code: 'CN',
       title: 'Cognitively Normal',
       stage: 'Baseline Control',
-      description: 'Classification category representing cognitively normal subjects.',
+      description: "People whose thinking and memory are normal for their age.",
       characteristics: [
         'Normal age-adjusted cognitive performance (MMSE 28-30)',
         'Intact medial temporal lobe volume on T1 MRI',
@@ -28,7 +28,7 @@ export default function ClassificationSection() {
       code: 'MCI',
       title: 'Mild Cognitive Impairment',
       stage: 'Prodromal / Intermediate',
-      description: 'Classification category representing subjects with mild cognitive impairment.',
+      description: "Measurable memory or thinking problems, while daily life is mostly unaffected.",
       characteristics: [
         'Objective memory impairment with preserved daily function',
         'Subtle hippocampal/entorhinal volume shrinkage',
@@ -50,7 +50,7 @@ export default function ClassificationSection() {
       code: 'AD',
       title: "Alzheimer's Disease",
       stage: 'Clinical Dementia',
-      description: "Classification category representing subjects classified within the Alzheimer's disease group.",
+      description: "Dementia with a clinical diagnosis of Alzheimer’s disease.",
       characteristics: [
         'Significant cognitive decline affecting multiple domains',
         'Pronounced cerebral cortical atrophy & ventricular enlargement',
@@ -83,7 +83,7 @@ export default function ClassificationSection() {
             Three Prediction Categories
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            NeuroInsight investigates classification boundaries across the three primary clinical diagnostic states defined by the research criteria.
+            The groups follow the clinical diagnoses recorded in the ADNI study.
           </p>
         </div>
 
@@ -148,14 +148,14 @@ export default function ClassificationSection() {
                       <circle cx="115" cy="95" r="2.5" fill={cat.brainVisual.secondary} />
                     </svg>
 
-                    <span className="absolute bottom-2 right-3 text-[9px] font-mono text-slate-400">
+                    <span className="absolute bottom-2 right-3 text-xs font-mono text-slate-400">
                       Modality Profile: {cat.code}
                     </span>
                   </div>
 
                   {/* Title & Description */}
                   <div>
-                    <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${cat.badgeBg} mb-2`}>
+                    <span className={`inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded ${cat.badgeBg} mb-2`}>
                       {cat.stage}
                     </span>
                     <h3 className="text-xl font-extrabold text-[#10264A] mb-1">
@@ -168,7 +168,7 @@ export default function ClassificationSection() {
 
                   {/* Characteristics Checklist */}
                   <div className="pt-4 border-t border-slate-100 space-y-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       Key Clinical Indicators:
                     </div>
                     {cat.characteristics.map((char) => (

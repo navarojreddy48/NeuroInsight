@@ -1,11 +1,13 @@
-import {render, screen, fireEvent, cleanup} from '@testing-library/react';
+import {render, screen, cleanup, waitFor} from '@testing-library/react';
 import {describe, it, expect, afterEach} from 'vitest';
 import {MemoryRouter} from 'react-router-dom';
 import PrimaryResultCard from '../components/results/PrimaryResultCard';
+import RegionalExplanationCard from '../components/results/RegionalExplanationCard';
+import HybridGradCam from '../components/results/HybridGradCam';
+import {HYBRID, PREVIOUS, modelName} from '../data/modelName';
+import RegionalModelsCard from '../components/results/RegionalModelsCard';
 import ProbabilityDistributionCard from '../components/results/ProbabilityDistributionCard';
 import MultimodalImagingSection from '../components/results/MultimodalImagingSection';
-import GradCamSection from '../components/results/GradCamSection';
-import ClinicalShapleySection from '../components/results/ClinicalShapleySection';
 import ClinicalProfileCard from '../components/results/ClinicalProfileCard';
 import AuditInfoSection from '../components/results/AuditInfoSection';
 import ResultHeader from '../components/results/ResultHeader';
@@ -73,6 +75,88 @@ describe('Prediction Results & Explainability Page Unit Tests', () => {
     cleanup();
   });
 
+  it('shows both regional answers, their tested accuracy', () => {
+    const tested_on = {correct: 105, n: 123, accuracy: 105 / 123, accuracy95: [0.789, 0.911]};
+    const answer = {model: 'all_cdr__ref', model_sha256: 'a', inputs: 'MRI and PET', tested_on};
+    const {container} = render(
+      <RegionalModelsCard
+        result={{
+          ...mockResult,
+          deep_learning: {model_sha256: 'b', predicted_class: 'CN', probabilities: {CN: 0.6, MCI: 0.3, AD: 0.1}},
+          regional_models: {
+            status: 'completed',
+            three_class: {...answer, predicted_class: 'MCI', probabilities: {CN: 0.2, MCI: 0.7, AD: 0.1}},
+            cn_vs_ad: {...answer, predicted_class: 'AD', probabilities: {CN: 0.4, AD: 0.6}},
+            estimated_fields: ['education'],
+          },
+        }}
+      />
+    );
+    for (const text of ['70.0%', '60.0%', '85.4%', 'years of education', 'CDR was used']) {
+      expect(container.textContent).toContain(text);
+    }
+  });
+
+  it('explains both answers and says what the PET row is not', async () => {
+    const tested_on = {correct: 1, n: 1, accuracy: 1, accuracy95: [1, 1]};
+    const answer = {model: 'm', model_sha256: 'a', inputs: 'x', tested_on, predicted_class: 'AD' as const, probabilities: {CN: 0.1, AD: 0.9}};
+    const {container} = render(
+      <RegionalExplanationCard
+        jobId="none"
+        result={{
+          ...mockResult,
+          regional_models: {
+            status: 'completed', three_class: answer, cn_vs_ad: answer, estimated_fields: [],
+            explanation: {
+              cn_vs_ad: {
+                mri: [{region: 'Hippocampus', value: 1.05}],
+                pet: [{region: 'Cerebellar cortex', value: -9}, {region: 'Cortex', value: 2.5}],
+                totals: [{name: 'Brain size (MRI)', value: -2.21}],
+              },
+              three_class: {towards: 'AD', totals: [{name: 'CDR', value: 7.71}]},
+            },
+          },
+        }}
+      />
+    );
+    for (const text of ['Hippocampus', '+1.05', '−2.21', '+7.71', '+2.50', 'It is not each region’s effect on the score']) {
+      expect(container.textContent).toContain(text);
+    }
+    expect(container.textContent).not.toContain('Cerebellar cortex');
+    await waitFor(() => expect(screen.getAllByText(/brain map is not available/i).length).toBe(2));
+  });
+
+  it('shows only the current models, and never relabels a saved result from a previous version', async () => {
+    const tested_on = {correct: 173, n: 203, accuracy: 173 / 203, accuracy95: [0.803, 0.901]};
+    const answer = {model: 'm', model_sha256: 'a', inputs: 'x', tested_on, predicted_class: 'AD' as const, probabilities: {CN: 0.1, MCI: 0.2, AD: 0.7}};
+    const part = (predicted_class: 'MCI' | 'AD') => ({predicted_class, probabilities: {CN: 0.2, MCI: 0.4, AD: 0.4}});
+    const result: PredictionResult = {
+      ...mockResult,
+      prediction_source: 'regional_models',
+      regional_models: {
+        status: 'completed', main_model: 'hybrid_network', gradcam_inside_brain: {mri: 0.62, pet: 0.8}, previous_gradcam: {status: 'completed', predicted_class: 'CN', inside_brain: {mri: 0.71, pet: 0}}, cn_vs_ad: answer, estimated_fields: [],
+        three_class: {...answer, modality_weights: {MRI: 0.1, PET: 0.2, 'Clinical data': 0.7}, scan_networks: {mri: part('MCI'), pet: part('AD')}},
+        baseline_three_class: {...answer, predicted_class: 'MCI', probabilities: {CN: 0.1, MCI: 0.6, AD: 0.3}},
+      },
+    };
+    const {container} = render(<><RegionalModelsCard result={result} /><HybridGradCam result={result} jobId="none" /></>);
+    for (const text of ['Hybrid deep-learning network', '85.2%', '173 times', 'MRI network answered MCI', 'Only colour inside the brain is shown', '62% of the MRI map and 80% of the PET map', 'previous 3D model answered CN', 'It was not used for this result', '71% of the MRI map.', 'Almost none of the PET map lay inside the brain']) {
+      expect(container.textContent).toContain(text);
+    }
+    expect(container.textContent).not.toMatch(/baseline|earlier|ensemble/i);
+    expect(container.textContent).not.toMatch(/weight the network gave|MRI 10\.0%/i);
+    await waitFor(() => expect(screen.getAllByText(/Grad-CAM picture is not available/i).length).toBe(2));
+    expect(modelName(result)).toBe(HYBRID);
+    expect(modelName({...result, regional_models: {status: 'completed', three_class: answer, cn_vs_ad: answer, estimated_fields: []}})).toBe(PREVIOUS);
+    expect(modelName(mockResult)).toBe(PREVIOUS);
+  });
+
+  it('never shows made-up clinical values', () => {
+    const {container} = render(<ClinicalProfileCard result={mockResult} />);
+    expect(container.textContent).toContain('Provided');
+    expect(container.textContent).not.toMatch(/72|11\.5|Heterozygous/);
+  });
+
   it('renders ResultHeader with breadcrumb, subject ID, and actions', () => {
     render(
       <MemoryRouter>
@@ -138,123 +222,6 @@ describe('Prediction Results & Explainability Page Unit Tests', () => {
     expect(screen.getByLabelText(/PET Slice Depth Slider/i)).toBeDefined();
     expect(screen.getAllByText(/Slice 65 \/ 128/i).length).toBe(2);
     expect(screen.getAllByText(/Interactive Slice Navigation/i).length).toBe(2);
-  });
-
-  it('renders GradCamSection with explainability context and color legend', () => {
-    render(
-      <GradCamSection
-        explanations={mockResult.explanations}
-        predictedClass={mockResult.predicted_class}
-        gradcamArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-dual.png"
-        mriEaiArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-mri.png"
-        petEaiArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-pet.png"
-      />
-    );
-
-    expect(screen.getByText('Multimodal 3D Grad-CAM Activation Analysis')).toBeDefined();
-    expect(screen.getByText('Low Regional Attribution')).toBeDefined();
-    expect(screen.getByText('Peak Gradient Activation')).toBeDefined();
-    expect(screen.getByRole('button', {name: /Dual Overlay/i})).toBeDefined();
-    expect(screen.getByRole('button', {name: /MRI Grad-CAM/i})).toBeDefined();
-    expect(screen.getByRole('button', {name: /PET Grad-CAM/i})).toBeDefined();
-
-    // Initial tab is Dual Overlay
-    expect(screen.getAllByText(/Row 1: MRI Grad-CAM · Row 2: PET Grad-CAM/i).length).toBeGreaterThanOrEqual(1);
-    const initialImg = screen.getByAltText(/Multimodal 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
-    expect(initialImg.src).toContain('mock-gradcam-dual.png');
-
-    // Switch to MRI Grad-CAM
-    fireEvent.click(screen.getByRole('button', {name: /MRI Grad-CAM/i}));
-    expect(screen.getByText('MRI (T1) 3D Grad-CAM Activation Analysis')).toBeDefined();
-    expect(screen.getByText(/Structural T1 MRI \(MedicalNet ResNet-18 Probe\)/i)).toBeDefined();
-    const mriImg = screen.getByAltText(/MRI 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
-    expect(mriImg.src).toContain('mock-gradcam-mri.png');
-
-    // Switch to PET Grad-CAM
-    fireEvent.click(screen.getByRole('button', {name: /PET Grad-CAM/i}));
-    expect(screen.getByText('PET (18F-AV45) 3D Grad-CAM Activation Analysis')).toBeDefined();
-    expect(screen.getByText(/Molecular 18F-AV45 PET \(Compact CNN Probe\)/i)).toBeDefined();
-    const petImg = screen.getByAltText(/PET 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
-    expect(petImg.src).toContain('mock-gradcam-pet.png');
-
-    // Switch back to Dual Overlay
-    fireEvent.click(screen.getByRole('button', {name: /Dual Overlay/i}));
-    expect(screen.getByText('Multimodal 3D Grad-CAM Activation Analysis')).toBeDefined();
-    const backDualImg = screen.getByAltText(/Multimodal 3D Grad-CAM Activation Overlay/i) as HTMLImageElement;
-    expect(backDualImg.src).toContain('mock-gradcam-dual.png');
-  });
-
-  it('renders honest unavailable state when MRI or PET Grad-CAM artifact is missing', () => {
-    render(
-      <GradCamSection
-        explanations={mockResult.explanations}
-        predictedClass={mockResult.predicted_class}
-        gradcamArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-dual.png"
-        mriEaiArtifactUrl={null}
-        petEaiArtifactUrl={null}
-      />
-    );
-
-    // Initial dual overlay works
-    expect(screen.getByRole('button', {name: /Dual Overlay/i})).toBeDefined();
-
-    // Switch to MRI Grad-CAM where mri artifact is null: MUST NOT fall back to dual image
-    fireEvent.click(screen.getByRole('button', {name: /MRI Grad-CAM/i}));
-    expect(screen.getByText(/MRI \(T1\) Grad-CAM visualization unavailable/i)).toBeDefined();
-    expect(screen.queryByAltText(/MRI 3D Grad-CAM Activation Overlay/i)).toBeNull();
-
-    // Switch to PET Grad-CAM where pet artifact is null: MUST NOT fall back to dual image
-    fireEvent.click(screen.getByRole('button', {name: /PET Grad-CAM/i}));
-    expect(screen.getByText(/PET \(18F-AV45\) Grad-CAM visualization unavailable/i)).toBeDefined();
-    expect(screen.queryByAltText(/PET 3D Grad-CAM Activation Overlay/i)).toBeNull();
-  });
-
-  it('opens fullscreen modal on image click with accurate multimodal titles', () => {
-    render(
-      <GradCamSection
-        explanations={mockResult.explanations}
-        predictedClass={mockResult.predicted_class}
-        gradcamArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-dual.png"
-        mriEaiArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-mri.png"
-        petEaiArtifactUrl="blob:http://127.0.0.1:8000/mock-gradcam-pet.png"
-      />
-    );
-
-    // Click preview container to open modal
-    const initialImg = screen.getByAltText(/Multimodal 3D Grad-CAM Activation Overlay/i);
-    fireEvent.click(initialImg.parentElement!);
-
-    expect(screen.getByText('Multimodal 3D Grad-CAM Activation Analysis (MCI)')).toBeDefined();
-    expect(screen.getByText('Row 1: MRI Grad-CAM Attribution · Row 2: PET Grad-CAM Attribution (Axial, Coronal, Sagittal)')).toBeDefined();
-
-    // Close modal
-    fireEvent.click(screen.getByRole('button', {name: /Close modal/i}));
-  });
-
-  it('renders GradCamSection empty state when artifacts are not generated', () => {
-    render(
-      <GradCamSection
-        explanations={{status: 'not_generated'}}
-        predictedClass={mockResult.predicted_class}
-      />
-    );
-
-    expect(screen.getByText('3D Grad-CAM Maps Not Stored')).toBeDefined();
-  });
-
-  it('renders ClinicalShapleySection with signed feature bars and notice', () => {
-    render(
-      <ClinicalShapleySection
-        clinicalShapley={mockResult.explanations?.clinical}
-        predictedClass={mockResult.predicted_class}
-      />
-    );
-
-    expect(screen.getByText('Clinical Feature Contribution (SHAP)')).toBeDefined();
-    expect(screen.getByText('CDR Global Dementia Rating')).toBeDefined();
-    expect(screen.getByText('MMSE Cognitive Score')).toBeDefined();
-    expect(screen.getByText('+0.1018')).toBeDefined();
-    expect(screen.getByText(/Feature attribution illustrates how individual clinical variables/i)).toBeDefined();
   });
 
   it('renders ClinicalProfileCard with parameters and missing field indicator', () => {

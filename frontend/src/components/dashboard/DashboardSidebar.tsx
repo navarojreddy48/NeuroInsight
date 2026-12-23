@@ -3,7 +3,8 @@ import {
   CloudUpload,
   History,
   Database,
-  BarChart3,
+  BookOpen,
+  ChartNoAxesColumn,
   FileText,
   Info,
   X
@@ -61,9 +62,15 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
       active: isDataManagementActive,
     },
     {
+      name: 'Model Results',
+      path: '/model-results',
+      icon: ChartNoAxesColumn,
+      active: location.pathname === '/model-results',
+    },
+    {
       name: 'Research & Methodology',
       path: '/research-methodology',
-      icon: BarChart3,
+      icon: BookOpen,
       active: isResearchActive,
     },
     {
@@ -74,9 +81,9 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
     },
     {
       name: 'About Platform',
-      path: '/about',
+      path: '/about-platform',
       icon: Info,
-      active: false,
+      active: location.pathname === '/about-platform',
     },
   ];
 
@@ -175,7 +182,7 @@ export default function DashboardSidebar({mobileOpen = false, onCloseMobile}: Da
             </div>
 
             <div className="text-sm font-extrabold text-white tracking-tight">NeuroInsight</div>
-            <div className="text-[11px] text-[#08D9F2] font-semibold mt-0.5">
+            <div className="text-xs text-[#08D9F2] font-semibold mt-0.5">
               Multimodal AI for Alzheimer's Detection
             </div>
           </div>

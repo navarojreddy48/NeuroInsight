@@ -1,6 +1,12 @@
 import {useState} from 'react';
 import {ChevronDown, ChevronUp, Cpu, Copy, Check} from 'lucide-react';
 import type {PredictionResult} from '../../types';
+import {HYBRID, PREVIOUS, modelName} from '../../data/modelName';
+
+const DETAIL = {
+  [HYBRID]: '3D scan networks for MRI and PET, joined with region features and clinical data by gated fusion',
+  [PREVIOUS]: 'Run the analysis again to use the current models',
+};
 
 interface AuditInfoSectionProps {
   result: PredictionResult;
@@ -62,26 +68,26 @@ export default function AuditInfoSection({
             
             {/* Model Details */}
             <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Model Architecture
               </span>
               <div className="font-bold text-[#0B2B55]">
-                Late-Fusion 3D ResNet + Multimodal Ensemble
+                {modelName(result)}
               </div>
-              <div className="text-[11px] text-slate-500">
-                Ensemble: Decoupled subnetwork probability synthesis (MRI, PET, Clinical)
+              <div className="text-xs text-slate-500">
+                {DETAIL[modelName(result)]}
               </div>
             </div>
 
             {/* Pipeline & Version */}
             <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Runtime Version &amp; Mode
               </span>
               <div className="font-bold text-[#0B2B55]">
                 NeuroInsight 2.0.0 (Audited Frozen Model)
               </div>
-              <div className="text-[11px] text-slate-500 flex items-center gap-1">
+              <div className="text-xs text-slate-500 flex items-center gap-1">
                 <span>Preprocessing Mode:</span>
                 <span className="font-mono font-bold uppercase text-[#078BFF]">{prepMode}</span>
               </div>
@@ -89,13 +95,13 @@ export default function AuditInfoSection({
 
             {/* Inference Telemetry */}
             <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Analysis Request ID
               </span>
-              <div className="font-mono text-slate-700 text-[11px] truncate" title={analysisId || result.request_id}>
+              <div className="font-mono text-slate-700 text-xs truncate" title={analysisId || result.request_id}>
                 {analysisId || result.request_id}
               </div>
-              <div className="text-[10px] text-slate-400 font-mono">
+              <div className="text-xs text-slate-400 font-mono">
                 {formattedDate}
               </div>
             </div>
@@ -112,7 +118,7 @@ export default function AuditInfoSection({
               {/* Model SHA */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-slate-200">
                 <span className="font-bold text-slate-600 sm:w-36">Model SHA256:</span>
-                <span className="font-mono text-[11px] text-slate-700 truncate max-w-md">
+                <span className="font-mono text-xs text-slate-700 truncate max-w-md">
                   {result.model_sha256}
                 </span>
                 <button
@@ -129,7 +135,7 @@ export default function AuditInfoSection({
               {result.input_sha256?.mri && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-slate-600 sm:w-36">MRI Input SHA256:</span>
-                  <span className="font-mono text-[11px] text-slate-700 truncate max-w-md">
+                  <span className="font-mono text-xs text-slate-700 truncate max-w-md">
                     {result.input_sha256.mri}
                   </span>
                   <button
@@ -147,7 +153,7 @@ export default function AuditInfoSection({
               {result.input_sha256?.pet && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-slate-600 sm:w-36">PET Input SHA256:</span>
-                  <span className="font-mono text-[11px] text-slate-700 truncate max-w-md">
+                  <span className="font-mono text-xs text-slate-700 truncate max-w-md">
                     {result.input_sha256.pet}
                   </span>
                   <button

@@ -6,7 +6,8 @@ export interface ClinicalData {
   mmse: number | null;
   adas_cog13: number | null;
   cdr_global: number | null;
-  apoe4: number | null; // 1 = Carrier, 0 = Non-carrier
+  apoe4: number | null; // Number of APOE4 alleles: 0, 1 or 2
+  education?: number | null;
 }
 
 export interface ExplanationImagingMeta {
@@ -50,6 +51,41 @@ export interface ExplanationData {
   limitations?: string[];
 }
 
+export interface RegionalAnswer {
+  model: string;
+  model_sha256: string;
+  inputs: string;
+  probabilities: Partial<Record<TargetClass, number>>;
+  predicted_class: TargetClass;
+  tested_on: {correct: number; n: number; accuracy: number; accuracy95: [number, number] | number[]};
+  modality_weights?: Record<string, number>;
+  scan_networks?: Record<'mri' | 'pet', {predicted_class: TargetClass; probabilities: Partial<Record<TargetClass, number>>}>;
+}
+
+export interface RegionEffect {
+  region: string;
+  value: number;
+}
+
+export interface RegionalExplanation {
+  cn_vs_ad: {mri: RegionEffect[]; pet: RegionEffect[]; totals: {name: string; value: number}[]};
+  three_class: {towards: TargetClass; totals: {name: string; value: number}[]};
+}
+
+export type RegionalModelsResult =
+  | {status: 'unavailable'; reason: string}
+  | {
+      status: 'completed';
+      main_model?: 'hybrid_network';
+      gradcam_inside_brain?: Record<'mri' | 'pet', number>;
+      previous_gradcam?: {status: 'completed' | 'failed'; predicted_class?: TargetClass; inside_brain?: Record<'mri' | 'pet', number>};
+      three_class: RegionalAnswer;
+      baseline_three_class?: RegionalAnswer;
+      cn_vs_ad: RegionalAnswer;
+      estimated_fields: string[];
+      explanation?: RegionalExplanation;
+    };
+
 export interface PredictionResult {
   schema: string;
   case_id: string;
@@ -64,6 +100,9 @@ export interface PredictionResult {
   missing_clinical_fields: string[];
   explanations: ExplanationData;
   diagnostic_dependence?: boolean;
+  prediction_source?: 'regional_models' | 'deep_learning';
+  regional_models?: RegionalModelsResult;
+  deep_learning?: Pick<PredictionResult, 'model_sha256' | 'probabilities' | 'predicted_class' | 'weights'>;
   calibrated_clinical_risk?: boolean;
 }
 
@@ -88,6 +127,8 @@ export interface ServiceHealth {
   retention_hours: number;
   prepared_volume_inference?: boolean;
   raw_scan_preprocessing?: boolean;
+  regional_models?: boolean;
+  hybrid_network?: boolean;
   new_case_explanations?: boolean;
   database?: string;
   database_connected?: boolean;
@@ -101,110 +142,26 @@ export interface ServiceConnection {
 
 export interface DatasetOverview {
   schema: string;
-  expected_cohort: {
-    total_subjects: number;
-    cn: number;
-    mci: number;
-    ad: number;
-    expected_mri: number;
-    expected_pet: number;
-    expected_clinical: number;
+  study: {
+    development: {total: number; training: number; validation: number; held_out: number; cn: number; mci: number; ad: number};
+    new_participants: {with_scans: number; clinical_only: number};
   };
-  database_counts: {
-    subjects: number;
-    clinical_records: number;
-    prediction_records: number;
-    jobs_total: number;
-  };
-  modalities: {
-    mri: {
-      name: string;
-      expected: number;
-      verified_files: number;
-      storage_status: string;
-      processing_status: string;
-      status: 'Available' | 'Partially Available' | 'Missing' | 'Not Verified' | 'Unknown';
-    };
-    pet: {
-      name: string;
-      expected: number;
-      verified_files: number;
-      storage_status: string;
-      processing_status: string;
-      status: 'Available' | 'Partially Available' | 'Missing' | 'Not Verified' | 'Unknown';
-    };
-    clinical: {
-      name: string;
-      expected: number;
-      database_records: number;
-      storage_status: string;
-      processing_status: string;
-      status: 'Available' | 'Partially Available' | 'Missing' | 'Not Verified' | 'Unknown';
-    };
-  };
-  database_status: {
-    engine: string;
-    connected: boolean;
-    ready: boolean;
-    migration_revision: string;
-    active_tables: string[];
-    pool_configured: boolean;
-  };
-  manifest: {
-    filename: string;
-    exists: boolean;
-    status: string;
-    message: string;
-  };
-  cohort_reference_distribution: {
-    title: string;
-    note: string;
-    classes: {
-      class_name: string;
-      code: string;
-      count: number;
-      percentage: number;
-      color: string;
-    }[];
-  };
-}
-
-export interface DatasetManifestInfo {
-  exists: boolean;
-  filename: string;
-  expected_subjects: number;
-  mri_image_ids: number | null;
-  pet_image_ids: number | null;
-  validation_status: string;
-  message: string;
-}
-
-export interface DatasetValidationCheck {
-  status: string;
-  details?: string;
-  duplicates_count?: number;
-}
-
-export interface DatasetValidationSummary {
-  status: string;
-  summary: string;
-  checks: Record<string, DatasetValidationCheck>;
-  last_validated: string | null;
+  stored: {completed: number; running: number; not_completed: number; case_ids: number};
+  database: {connected: boolean};
+  retention_hours: number;
 }
 
 export interface ClinicalFeatureItem {
   name: string;
   field: string;
-  type: string;
   range: string;
-  encoding: string;
   description: string;
-  missing_handling: string;
+  required: boolean;
+  if_missing: string;
 }
 
 export interface ClinicalFeaturesResponse {
   features: ClinicalFeatureItem[];
-  privacy_notice: string;
 }
 
 export interface User {

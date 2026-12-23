@@ -9,15 +9,17 @@ export default function ModelOverview() {
     fetchModelInfo().then(setModelInfo);
   }, []);
 
-  const isReady = modelInfo?.ready ?? true;
+  const isReady = modelInfo?.ready ?? false;
 
   const specs = [
-    {label: 'Model Architecture', value: 'Multimodal Deep Learning Ensemble'},
-    {label: 'Imaging Inputs', value: 'T1 MRI + 18F-AV45 PET (128³ Voxels)'},
-    {label: 'Clinical Inputs', value: 'Age, Sex, MMSE, ADAS-Cog, CDR, APOE4'},
-    {label: 'Output Categories', value: 'CN · MCI · AD (Softmax Probabilities)'},
-    {label: 'Explainability Engines', value: 'Grad-CAM (Spatial) + SHAP (Attribution)'},
-    {label: 'Pipeline Lock', value: modelInfo?.pipeline_id || 'tensor541-fa47a143306f74e8'},
+    {label: 'Approach', value: 'Multimodal fusion pipeline'},
+    {label: 'Feature extraction', value: '3D scan networks and SynthSeg regions'},
+    {label: 'Classifier', value: 'Hybrid deep-learning network'},
+    {label: 'Imaging Inputs', value: "T1 MRI and AV45 PET"},
+    {label: 'Clinical Inputs', value: "Age, sex, MMSE, ADAS-Cog, CDR"},
+    {label: "Results", value: "CN, MCI, AD and CN vs AD"},
+    {label: 'Explanations', value: 'SHAP, brain maps, 3D Grad-CAM'},
+    {label: 'Saved results', value: `Kept for ${modelInfo?.retention_hours ?? 24} hours`},
   ];
 
   return (
@@ -35,7 +37,7 @@ export default function ModelOverview() {
           </div>
 
           <span
-            className={`text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 ${
+            className={`text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 ${
               isReady
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                 : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -46,11 +48,11 @@ export default function ModelOverview() {
                 isReady ? 'bg-emerald-500' : 'bg-rose-500'
               }`}
             />
-            <span>{isReady ? 'Model Ready' : 'Model Offline'}</span>
+            <span>{isReady ? 'Running' : 'Not running'}</span>
           </span>
         </div>
         <p className="text-xs text-slate-500 mt-1">
-          Frozen multimodal ensemble specifications and runtime configuration.
+          What the analysis service is running now.
         </p>
       </div>
 
@@ -59,7 +61,7 @@ export default function ModelOverview() {
         {specs.map((item) => (
           <div key={item.label} className="pt-2.5 first:pt-0 flex items-center justify-between gap-4">
             <span className="text-slate-400 font-semibold">{item.label}</span>
-            <span className="font-bold text-[#142B4E] text-right font-mono text-[11px] truncate max-w-[220px]">
+            <span className="font-bold text-[#142B4E] text-right font-mono text-xs truncate max-w-[220px]">
               {item.value}
             </span>
           </div>
@@ -68,8 +70,8 @@ export default function ModelOverview() {
 
       {/* Footer Info */}
       <div className="p-3.5 rounded-xl bg-[#F3F7FD] border border-[#DFE9F5] flex items-center justify-between text-xs">
-        <span className="text-slate-500 font-medium">Audited Parameters:</span>
-        <span className="font-mono font-bold text-[#078BFF]">14,787,489 Weights</span>
+        <span className="text-slate-500 font-medium">Research use only</span>
+        <span className="font-mono font-bold text-[#078BFF]">Not for diagnosis</span>
       </div>
     </div>
   );

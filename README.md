@@ -1,5 +1,13 @@
 # Raw preprocessing and new-case EAI update (v3)
 
+## Which model gives the result (December 2026)
+
+- **CN / MCI / AD:** the hybrid deep-learning network (`backend/neuroinsight/hybrid.py`, weights in `hybrid_model.npz`). It is the version that uses only the website form's inputs: 173 of 203 held-out participants correct (85.2%). The weights are the locked Colab model, converted by `backend/export_hybrid_model.py`; nothing is trained in the website.
+- **Uploaded scans use only these models.** If one cannot run, the analysis stops and nothing is predicted. The regional model's own three-group answer is stored in the record as `baseline_three_class` and is not shown on the site. The older 3D network is used only by the prepared-volume API, which the site does not offer.
+- **Grad-CAM** colours are limited to the brain; `gradcam_inside_brain` records the share of each map that lay inside it.
+- **CN vs AD:** unchanged (`regional.py`, no cognitive tests), 74 of 82.
+- Website numbers come from `export_model_results.py`. The test protocol and results are in `../hybrid_dl_upgrade_v1/final_results`.
+
 The website now has a raw/static-AV45 upload workflow. Read [the v3 raw-pipeline guide](docs/RAW_PIPELINE_V3.md) for current capabilities, external-tool setup, derived-file retention and verification limits. The v2 baseline below describes the prior prepared-input implementation; its statements that raw processing/EAI are not implemented are superseded by v3. Actual raw-patient end-to-end validation remains blocked by missing model assets and processing environments.
 
 ---

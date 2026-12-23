@@ -1,23 +1,24 @@
 import {ArrowRight, Cpu, Network, BarChart3, ArrowUpRight} from 'lucide-react';
+import SectionLink from './SectionLink';
 
 export default function AboutSection() {
   const cards = [
     {
       title: 'AI & Deep Learning',
-      desc: 'Advanced deep learning techniques for brain imaging analysis.',
-      subtext: '3D Volumetric Neural Nets',
+      desc: "Trained models read measurements from brain scans.",
+      subtext: "Deep-learning feature extraction",
       icon: Cpu,
     },
     {
       title: 'Multimodal Intelligence',
-      desc: 'Integration of MRI, PET, and clinical information.',
-      subtext: 'Tri-Modal Late Fusion',
+      desc: "MRI, PET and clinical scores are used together.",
+      subtext: "Three kinds of data",
       icon: Network,
     },
     {
       title: 'Explainable AI',
-      desc: 'Interpretable visualizations and feature-level insights.',
-      subtext: 'Grad-CAM & SHAP Metrics',
+      desc: "See which brain regions and scores moved a result.",
+      subtext: "Regional brain maps",
       icon: BarChart3,
     },
   ];
@@ -41,21 +42,21 @@ export default function AboutSection() {
             </h2>
 
             <p className="text-base sm:text-lg text-[#64748B] leading-relaxed font-normal">
-              NeuroInsight is an explainable multimodal AI research platform that integrates structural brain imaging, amyloid PET imaging, and clinical information to study Alzheimer's disease classification.
+              NeuroInsight is an explainable AI system for research on Alzheimer’s disease. It combines brain MRI, amyloid PET and clinical scores.
             </p>
 
             <p className="text-sm text-[#64748B] leading-relaxed">
-              By combining macroscopic structural neuroanatomy from T1-weighted MRI, molecular biomarker kinetics from 18F-AV45 PET, and quantitative neuropsychological assessments, NeuroInsight supports reproducible neuroscience investigation.
+              MRI shows the size of brain regions. Amyloid PET shows uptake of a tracer that binds to amyloid plaques. Clinical scores describe memory and thinking. NeuroInsight uses all three and shows how each one affected the result.
             </p>
 
             <div className="pt-2">
-              <a
-                href="#features"
+              <SectionLink
+                to="features"
                 className="inline-flex items-center gap-3 bg-[#0B2B55] hover:bg-[#06152F] text-white font-semibold text-sm sm:text-base px-8 py-3.5 rounded-xl shadow-lg shadow-[#0B2B55]/15 transition-all duration-200 transform hover:-translate-y-0.5"
               >
                 <span>Learn More</span>
                 <ArrowRight size={17} className="text-[#08D9F2]" strokeWidth={2.5} />
-              </a>
+              </SectionLink>
             </div>
           </div>
 

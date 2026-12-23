@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {ArrowRight, RefreshCw, AlertCircle, Eye, FileText, CheckCircle2, Clock, XCircle} from 'lucide-react';
 import {fetchPredictions} from '../../services/api';
 import type {Job, TargetClass} from '../../types';
+import {stageText} from '../../data/analysisStages';
 
 export default function RecentAnalysesTable() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -42,27 +43,27 @@ export default function RecentAnalysesTable() {
   const renderPredictionBadge = (pred?: TargetClass) => {
     if (!pred) {
       return (
-        <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+        <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
           Pending
         </span>
       );
     }
     if (pred === 'CN') {
       return (
-        <span className="text-[11px] font-bold text-[#078BFF] bg-[#078BFF]/10 px-2.5 py-0.5 rounded-full border border-[#078BFF]/30">
+        <span className="text-xs font-bold text-[#078BFF] bg-[#078BFF]/10 px-2.5 py-0.5 rounded-full border border-[#078BFF]/30">
           CN (Normal)
         </span>
       );
     }
     if (pred === 'MCI') {
       return (
-        <span className="text-[11px] font-bold text-[#08D9F2] bg-[#08D9F2]/10 px-2.5 py-0.5 rounded-full border border-[#08D9F2]/30">
+        <span className="text-xs font-bold text-[#08D9F2] bg-[#08D9F2]/10 px-2.5 py-0.5 rounded-full border border-[#08D9F2]/30">
           MCI (Impaired)
         </span>
       );
     }
     return (
-      <span className="text-[11px] font-bold text-[#8B5CF6] bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-200">
+      <span className="text-xs font-bold text-[#8B5CF6] bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-200">
         AD (Alzheimer's)
       </span>
     );
@@ -71,7 +72,7 @@ export default function RecentAnalysesTable() {
   const renderStatusBadge = (status: Job['status']) => {
     if (status === 'completed') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
           <CheckCircle2 size={12} className="text-emerald-500" />
           <span>Completed</span>
         </span>
@@ -79,14 +80,14 @@ export default function RecentAnalysesTable() {
     }
     if (status === 'running' || status === 'queued') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
           <Clock size={12} className="text-amber-500 animate-spin" />
           <span>Processing</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
         <XCircle size={12} className="text-rose-500" />
         <span>Failed</span>
       </span>
@@ -177,7 +178,7 @@ export default function RecentAnalysesTable() {
           /* DATA TABLE */
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <tr className="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
                 <th className="pb-3 pl-2">Subject ID</th>
                 <th className="pb-3">Analysis Date</th>
                 <th className="pb-3">Input Modalities</th>
@@ -201,7 +202,7 @@ export default function RecentAnalysesTable() {
 
                   {/* Modalities */}
                   <td className="py-4">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
                       MRI + PET + Clinical
                     </span>
                   </td>
@@ -218,6 +219,15 @@ export default function RecentAnalysesTable() {
 
                   {/* Action */}
                   <td className="py-4 text-right pr-2">
+                    {job.status !== 'completed' ? (
+                      <Link
+                        to={`/predictions/${job.id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#078BFF] hover:text-[#066fd1] px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                      >
+                        <Eye size={13} />
+                        <span>{job.status === 'running' || job.status === 'queued' ? 'View Progress' : 'What Happened'}</span>
+                      </Link>
+                    ) : (
                     <button
                       onClick={() => setSelectedJob(job)}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[#078BFF] hover:text-[#066fd1] px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
@@ -225,6 +235,7 @@ export default function RecentAnalysesTable() {
                       <Eye size={13} />
                       <span>View Details</span>
                     </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -263,8 +274,8 @@ export default function RecentAnalysesTable() {
 
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <span className="text-slate-500 font-semibold">Execution Stage</span>
-                <span className="text-slate-600 font-mono text-[11px] truncate max-w-[240px]">
-                  {selectedJob.stage}
+                <span className="text-slate-600 font-mono text-xs truncate max-w-[240px]">
+                  {stageText(selectedJob.stage, selectedJob.status)}
                 </span>
               </div>
 

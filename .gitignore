@@ -19,3 +19,7 @@ frontend/coverage/
 *.tsbuildinfo
 backend/.pytest_cache/
 *.sqlite*
+
+# Local only: participant-level files and old copies
+paper_figures/
+_backup_frontend_20261221_older_models/

@@ -221,8 +221,10 @@ describe('History Component Tests', () => {
       expect(screen.getByText('Failed')).toBeDefined();
 
       // Check Links
-      const viewLinks = screen.getAllByText('View Details');
-      expect(viewLinks.length).toBe(4);
+      expect(screen.getAllByText('View Details').length).toBe(2);
+      const progress = screen.getByRole('link', {name: /View Progress/});
+      expect(progress.getAttribute('href')).toBe('/predictions/3a8bb78923a14ff79203847291a82bc1');
+      expect(screen.getByRole('link', {name: /What Happened/})).toBeDefined();
     });
   });
 

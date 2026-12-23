@@ -9,6 +9,7 @@ import RecentAnalysesTable from '../components/dashboard/RecentAnalysesTable';
 import ModelOverview from '../components/dashboard/ModelOverview';
 import QuickActions from '../components/dashboard/QuickActions';
 import DashboardFooter from '../components/dashboard/DashboardFooter';
+import ApproachStrip from '../components/approach/ApproachStrip';
 
 export default function Dashboard() {
   useEffect(() => {
@@ -22,6 +23,9 @@ export default function Dashboard() {
 
       {/* 2. Research Statistics KPI Cards */}
       <StatisticsCards />
+
+      {/* 2b. The pipeline every analysis follows */}
+      <ApproachStrip />
 
       {/* 3. Workflow & AI Inference Specifications Side-by-Side */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

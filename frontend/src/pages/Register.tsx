@@ -40,8 +40,8 @@ export default function Register() {
       setError('Please provide a valid institutional or research email address.');
       return;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+    if (password.length < 10) {
+      setError('Use at least 10 characters for your password.');
       return;
     }
     if (password !== confirmPassword) {
@@ -91,8 +91,8 @@ export default function Register() {
             <span className="text-lg font-extrabold tracking-tight text-white flex items-center">
               Neuro<span className="text-[#08D9F2]">Insight</span>
             </span>
-            <span className="text-[9px] font-bold tracking-wider text-slate-400 uppercase -mt-0.5">
-              AI for Brain Health
+            <span className="text-xs font-bold tracking-wider text-slate-400 uppercase -mt-0.5">
+              Explainable Multimodal AI
             </span>
           </div>
         </Link>
@@ -111,7 +111,7 @@ export default function Register() {
           
           {/* Form Header */}
           <div className="space-y-1.5 text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B2B55]/70 border border-[#08D9F2]/30 text-[11px] font-bold text-[#08D9F2] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B2B55]/70 border border-[#08D9F2]/30 text-xs font-bold text-[#08D9F2] uppercase tracking-wider mb-2">
               <CheckCircle2 size={13} />
               <span>Investigational Access</span>
             </div>
@@ -150,7 +150,7 @@ export default function Register() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Dr. Navaroj Reddy"
+                  placeholder="Your full name"
                   className="w-full pl-10 pr-4 py-2.5 bg-[#06152F] border border-[#0B2B55] focus:border-[#08D9F2] focus:ring-1 focus:ring-[#08D9F2] rounded-xl text-sm text-white placeholder-slate-500 transition-colors outline-hidden"
                 />
               </div>
@@ -197,7 +197,7 @@ export default function Register() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min. 8 characters"
+                    placeholder="At least 10 characters"
                     className="w-full pl-10 pr-10 py-2.5 bg-[#06152F] border border-[#0B2B55] focus:border-[#08D9F2] focus:ring-1 focus:ring-[#08D9F2] rounded-xl text-sm text-white placeholder-slate-500 transition-colors outline-hidden"
                   />
                   <button
@@ -253,7 +253,7 @@ export default function Register() {
                   onChange={(e) => setAcknowledged(e.target.checked)}
                   className="mt-0.5 w-4 h-4 rounded bg-[#06152F] border-[#0B2B55] text-[#078BFF] focus:ring-0 focus:ring-offset-0"
                 />
-                <span className="text-[11px] text-slate-300 leading-relaxed">
+                <span className="text-xs text-slate-300 leading-relaxed">
                   I understand that NeuroInsight is an investigational research prototype for academic evaluation and does not possess regulatory clearance as an autonomous diagnostic device.
                 </span>
               </label>
@@ -293,7 +293,7 @@ export default function Register() {
       </main>
 
       {/* Simple Footer */}
-      <footer className="py-4 text-center text-[11px] text-slate-300 relative z-10 border-t border-[#0B2B55]/50">
+      <footer className="py-4 text-center text-xs text-slate-300 relative z-10 border-t border-[#0B2B55]/50">
         NeuroInsight Investigational Research Platform &copy; 2026. For academic evaluation only.
       </footer>
     </div>

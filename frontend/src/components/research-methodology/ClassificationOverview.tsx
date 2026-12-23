@@ -10,7 +10,7 @@ export default function ClassificationMethodology() {
       border: 'border-blue-200',
       pillBg: 'bg-blue-100 text-blue-800',
       definition:
-        'Participants demonstrating age-appropriate cognitive performance across standardized batteries, no subjective memory complaints, a global CDR of 0.0, and non-pathological cortical amyloid accumulation.',
+        "Normal memory and thinking for age, usually with a global CDR of 0. Some have raised amyloid.",
       hallmarks: [
         'Preserved hippocampal and entorhinal cortex volumes',
         'Minimal or negative cortical 18F-AV45 amyloid uptake',
@@ -42,7 +42,7 @@ export default function ClassificationMethodology() {
       border: 'border-purple-200',
       pillBg: 'bg-purple-100 text-purple-800',
       definition:
-        'Dementia syndrome with progressive, multifocal cognitive decline severe enough to compromise occupational and social autonomy, substantiated by objective neurodegenerative and molecular amyloid pathology.',
+        "Dementia with a clinical diagnosis of Alzheimer’s disease. In ADNI this is a clinical judgement and was not confirmed by examining brain tissue.",
       hallmarks: [
         'Marked bilateral hippocampal atrophy and diffuse cortical thinning',
         'Widespread, elevated neocortical 18F-AV45 radiotracer binding',
@@ -62,10 +62,10 @@ export default function ClassificationMethodology() {
             <span>Target Classification Space</span>
           </div>
           <h2 className="text-xl font-bold text-[#142B4E] tracking-tight mt-1">
-            Trilateral Diagnostic Categories (CN · MCI · AD)
+            The three groups (CN, MCI, AD)
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            NeuroInsight structures Alzheimer’s disease detection as a trilateral classification problem, distinguishing cognitively intact aging from intermediate prodromal impairment and overt clinical dementia.
+            The groups follow the clinical diagnoses recorded in ADNI. The features below are typical, not required.
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export default function ClassificationMethodology() {
               </p>
 
               <div className="pt-2 border-t border-slate-200/60 space-y-1.5">
-                <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
                   Pathological &amp; Clinical Hallmarks
                 </span>
                 <ul className="space-y-1 text-xs text-slate-600">
@@ -117,7 +117,7 @@ export default function ClassificationMethodology() {
       <div className="p-3.5 bg-rose-50/80 border border-rose-200/70 rounded-xl text-xs text-rose-950 flex items-start gap-2.5">
         <AlertOctagon className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <strong className="font-bold text-rose-900">Investigational Use Notice:</strong> Classification categories represent probabilistic model predictions intended exclusively for academic pair programming, scientific evaluation, and multimodal decision-support research. The system is not cleared as an independent medical device or standalone clinical diagnostic tool.
+          <strong className="font-bold text-rose-900">Investigational Use Notice:</strong> The results are for research only and must not be used to diagnose anyone.
         </div>
       </div>
     </div>

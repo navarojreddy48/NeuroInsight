@@ -1,11 +1,11 @@
-import {Brain, History, BookOpen, ArrowRight} from 'lucide-react';
+import {Brain, History, BookOpen, ChartNoAxesColumn, ArrowRight} from 'lucide-react';
 import {Link} from 'react-router-dom';
 
 export default function QuickActions() {
   const actions = [
     {
       title: 'New Brain Analysis',
-      description: 'Upload MRI and PET images for AI inference.',
+      description: "Upload an MRI and a PET.",
       icon: Brain,
       path: '/predict',
       color: '#078BFF',
@@ -14,7 +14,7 @@ export default function QuickActions() {
     },
     {
       title: 'View Analysis History',
-      description: 'Explore previously completed prediction jobs.',
+      description: "Open results from the last 24 hours.",
       icon: History,
       path: '/history',
       color: '#08D9F2',
@@ -22,10 +22,19 @@ export default function QuickActions() {
       borderHover: 'hover:border-[#08D9F2]/50',
     },
     {
+      title: 'Model Results',
+      description: 'See accuracy on new participants and what each input adds.',
+      icon: ChartNoAxesColumn,
+      path: '/model-results',
+      color: '#0874D1',
+      iconBg: 'bg-blue-100 text-[#0874D1]',
+      borderHover: 'hover:border-[#0874D1]/50',
+    },
+    {
       title: 'Research Methodology',
-      description: 'Understand the multimodal model architecture.',
+      description: "How the models work.",
       icon: BookOpen,
-      path: '/about',
+      path: '/research-methodology',
       color: '#8B5CF6',
       iconBg: 'bg-purple-100 text-[#8B5CF6]',
       borderHover: 'hover:border-purple-300',
@@ -38,12 +47,12 @@ export default function QuickActions() {
         <h3 className="text-base font-extrabold text-[#142B4E]">
           Quick Actions
         </h3>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
           Direct Shortcuts
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5">
         {actions.map((act) => {
           const Icon = act.icon;
           return (

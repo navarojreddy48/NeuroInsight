@@ -74,6 +74,20 @@ export default function History() {
     loadData();
   }, [loadData]);
 
+  // While an analysis is running, keep the list current without the loading screen.
+  const anyActive = jobs.some((j) => j.status === 'running' || j.status === 'queued');
+  useEffect(() => {
+    if (!anyActive) return;
+    const timer = setInterval(async () => {
+      const result = await fetchPredictions().catch(() => null);
+      if (result && !result.error) {
+        setJobs(result.items || []);
+        setLastUpdated(new Date());
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [anyActive]);
+
   // Derived high-level counts
   const totalCount = jobs.length;
   const completedCount = jobs.filter((j) => j.status === 'completed').length;
@@ -112,12 +126,10 @@ export default function History() {
     if (dateRangeFilter !== 'all') {
       const now = Date.now() / 1000; // in seconds
       let cutoffSeconds = 0;
-      if (dateRangeFilter === 'today') {
-        cutoffSeconds = 24 * 3600;
-      } else if (dateRangeFilter === '7days') {
-        cutoffSeconds = 7 * 24 * 3600;
-      } else if (dateRangeFilter === '30days') {
-        cutoffSeconds = 30 * 24 * 3600;
+      if (dateRangeFilter === 'hour') {
+        cutoffSeconds = 3600;
+      } else if (dateRangeFilter === '6hours') {
+        cutoffSeconds = 6 * 3600;
       }
       result = result.filter((j) => {
         const itemTime = j.created < 1e11 ? j.created : j.created / 1000;

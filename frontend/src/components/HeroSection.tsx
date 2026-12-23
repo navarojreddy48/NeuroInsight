@@ -1,4 +1,5 @@
 import {ArrowRight, ChevronRight, Sparkles, LogIn} from 'lucide-react';
+import SectionLink from './SectionLink';
 import {Link} from 'react-router-dom';
 import BrainIllustration from './BrainIllustration';
 
@@ -19,20 +20,24 @@ export default function HeroSection() {
           {/* Small Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#08D9F2]/40 bg-[#0B2B55]/50 backdrop-blur-sm text-xs font-bold tracking-wider text-[#08D9F2] uppercase shadow-sm">
             <span className="w-2 h-2 rounded-full bg-[#08D9F2] animate-pulse" />
-            <span>AI-Powered Neuroscience Platform</span>
+            <span>Explainable Multimodal AI · Research Project</span>
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-white tracking-tight leading-[1.12]">
-            Understanding the Brain Through{' '}
+          <h1 className="text-4xl sm:text-5xl lg:text-[48px] font-extrabold text-white tracking-tight leading-[1.12]">
+            An Explainable Multimodal AI System for{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#08D9F2] to-[#078BFF]">
-              Artificial Intelligence
+              Alzheimer’s Disease
             </span>
           </h1>
 
           {/* Supporting Description */}
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl font-normal">
-            NeuroInsight combines advanced brain imaging, clinical information, and multimodal deep learning to explore Alzheimer's disease detection and explainable brain analysis.
+            Upload a T1 MRI, an amyloid PET and clinical data. NeuroInsight places the person into cognitively normal, mild cognitive impairment or
+            Alzheimer’s disease, gives a probability for each, and shows which brain regions and inputs moved the result.
+          </p>
+          <p className="text-sm text-slate-400 leading-relaxed max-w-2xl">
+            A decision-support tool for research: clinical expertise stays at the centre.
           </p>
 
           {/* CTA Buttons */}
@@ -56,13 +61,13 @@ export default function HeroSection() {
             </Link>
 
             {/* Explore Platform Link */}
-            <a
-              href="#features"
+            <SectionLink
+              to="features"
               className="inline-flex items-center gap-2 bg-transparent hover:bg-[#0B2B55]/60 text-slate-300 hover:text-white font-semibold text-sm sm:text-base px-6 py-4 rounded-xl border border-slate-700 hover:border-slate-500 backdrop-blur-sm transition-all duration-200"
             >
               <span>Explore Platform</span>
               <ChevronRight size={18} className="text-[#08D9F2]" />
-            </a>
+            </SectionLink>
           </div>
 
           {/* Supporting Multimodal Line */}

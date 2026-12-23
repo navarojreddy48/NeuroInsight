@@ -83,7 +83,7 @@ export default function HistoryStatistics({
 
             <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span className="truncate">{card.subtext}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${card.badgeColor}`}>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${card.badgeColor}`}>
                 {card.badge}
               </span>
             </div>

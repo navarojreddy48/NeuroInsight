@@ -60,11 +60,11 @@ export default function ProbabilityDistributionCard({
                 Class Probability Distribution
               </h3>
               <p className="text-xs text-slate-500">
-                Normalized Softmax probabilities across diagnostic targets.
+                How strongly the model matched each group.
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+          <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
             &Sigma; = 1.000
           </span>
         </div>
@@ -89,16 +89,16 @@ export default function ProbabilityDistributionCard({
                       {cls.name}
                     </span>
                     {isHighest && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#078BFF] text-white">
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#078BFF] text-white">
                         <CheckCircle2 size={11} /> Predicted Target
                       </span>
                     )}
                   </div>
                   <div className="flex items-baseline gap-1.5 font-mono">
                     <span className={`text-base font-black ${isHighest ? cls.color : 'text-[#0B2B55]'}`}>
-                      {percent.toFixed(1)}%
+                      {percent >= 99.9 ? 'over 99.9' : percent < 0.1 ? 'under 0.1' : percent.toFixed(1)}%
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-xs text-slate-400">
                       ({rawProb.toFixed(4)})
                     </span>
                   </div>
@@ -118,9 +118,8 @@ export default function ProbabilityDistributionCard({
       </div>
 
       {/* Explanatory Footer */}
-      <div className="pt-2 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
-        <span>Late-Fusion Integration: Decoupled subnetwork probability synthesis</span>
-        <span className="font-mono text-slate-400">Temperature = 1.0</span>
+      <div className="pt-2 text-xs text-slate-500 border-t border-slate-100 flex items-center justify-between">
+        <span>These are model outputs, not a person’s chance of having a disease.</span>
       </div>
     </div>
   );

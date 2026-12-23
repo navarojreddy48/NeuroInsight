@@ -16,18 +16,33 @@ from fastapi.responses import JSONResponse, FileResponse, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
-from validation import MODEL_SHA
 from .schemas import Clinical,Preparation,RawMetadata,UserRegisterRequest,UserLoginRequest,UserResponse,AuthResponse
 from .raw_pipeline import RawPipeline,RawTools
+from .regional import RegionalModels,EXPECTED_SHA,REQUIRED
 from .explain import ExplainEngine
 from .artifacts import Artifacts,ALLOWED
 from .settings import Settings
 from .database import get_db, check_db_connection, close_db_engine
-from .models import ResearchSubject, ClinicalMetadata, PredictionRecord, Job, AuditLog, User, UserSession
-from .auth import hash_password, verify_password, validate_email, create_session, verify_session, revoke_session
+from .models import ResearchSubject, Job, User
+from .auth import LoginGuard, password_problem, registration_allowed, hash_password, verify_password, validate_email, create_session, verify_session, revoke_session
 from .store import Store,Conflict,public
 from .preprocessing import PreparationEngine,digest
 from .jobs import Jobs
+
+# This token was once written into the public website code, so it must never grant access again.
+PUBLISHED_TOKEN_SHA256={'fd5b50dcae0d3389c372ea5156d07a7de3493ba64b725be403f0e2d93c45f687'}
+
+# Participants used in the study. Fixed facts, not database counts.
+STUDY={
+    'development':{'total':541,'training':379,'validation':82,'held_out':80,'cn':177,'mci':176,'ad':188},
+    'new_participants':{'with_scans':123,'clinical_only':586},
+}
+
+def upright(volume,index,axis):
+    """One slice of a ZYX, LPS volume, drawn with origin='lower': top of head or face up, patient's left on the left, face to the right in side view."""
+    import numpy as np
+    view=np.take(volume,index,axis=axis)[:,::-1]
+    return view[::-1] if axis==0 else view
 
 def create_app(settings=None,model_factory=None):
     cfg=settings or Settings.load()
@@ -63,15 +78,27 @@ def create_app(settings=None,model_factory=None):
         tools=RawTools(os.getenv('NEURO_RAW_TOOLS_PROFILE',str(cfg.runtime/'raw_tools.json')))
         prep.raw_pipeline=RawPipeline(cfg.base,rawlocks,tools)
         prep.explainer=ExplainEngine(cfg.base,rawlocks,model)
+        try:regional_models=RegionalModels(expected=EXPECTED_SHA)
+        except Exception:regional_models=None
+        app.state.regional_models=regional_models
+        try:
+            from .hybrid import HybridNetwork
+            hybrid=await asyncio.to_thread(HybridNetwork)
+        except Exception:
+            import logging
+            logging.getLogger('neuroinsight').exception('Hybrid network could not be loaded');hybrid=None
+        app.state.hybrid=hybrid
         app.state.raw_tools=tools
         app.state.artifacts=Artifacts(cfg.runtime);app.state.artifacts.purge(restart=True)
         prep.artifacts=app.state.artifacts
         app.state.store=store;app.state.model=model;app.state.reason=reason
-        app.state.jobs=Jobs(store,prep,model,cfg.runtime)
+        app.state.jobs=Jobs(store,prep,model,cfg.runtime,regional_models,hybrid)
         app.state.admission=asyncio.Lock()
         yield
         await asyncio.to_thread(app.state.jobs.close);store.close();close_db_engine();tempfile.tempdir=old_tempdir
     app=FastAPI(title='NeuroInsight Research Platform',version='2.0.0',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+    app.state.login_guard = LoginGuard()
+    def current_ready():return app.state.hybrid is not None and app.state.regional_models is not None
     public_paths = {'/api/auth/login', '/api/auth/register'}
     @app.middleware('http')
     async def guards(request, call_next):
@@ -84,14 +111,14 @@ def create_app(settings=None,model_factory=None):
                 elif supplied:
                     token = supplied.strip()
 
-                is_service_token = len(cfg.token) >= 32 and hmac.compare_digest(token, cfg.token)
+                is_service_token = len(cfg.token) >= 32 and hashlib.sha256(cfg.token.encode()).hexdigest() not in PUBLISHED_TOKEN_SHA256 and hmac.compare_digest(token, cfg.token)
 
                 if is_service_token:
                     request.state.owner = hashlib.sha256(cfg.token.encode()).hexdigest()
                     request.state.user = {
                         'id': 0,
                         'email': 'operator@neuroinsight.local',
-                        'full_name': 'Dr. Navaroj Reddy',
+                        'full_name': 'Local operator',
                         'role': 'lead_researcher',
                     }
                 elif token.startswith('nis_'):
@@ -116,14 +143,17 @@ def create_app(settings=None,model_factory=None):
     # Outer CORS middleware also covers auth/error responses for approved origins.
     app.add_middleware(CORSMiddleware,allow_origins=cfg.origins,allow_methods=['GET','POST','DELETE'],allow_headers=['Authorization','Content-Type','Idempotency-Key'])
     @app.post('/api/auth/register', response_model=AuthResponse, status_code=201)
-    async def auth_register(payload: UserRegisterRequest, db: Session = Depends(get_db)):
+    async def auth_register(payload: UserRegisterRequest, request: Request, db: Session = Depends(get_db)):
+        if not registration_allowed(request.client.host if request.client else ''):
+            raise HTTPException(403, 'New accounts can only be created on the computer running NeuroInsight.')
         email = payload.email.strip().lower()
         if not validate_email(email):
             raise HTTPException(422, 'Invalid email address format.')
         if len(payload.full_name.strip()) < 2:
             raise HTTPException(422, 'Full name must be at least 2 characters.')
-        if len(payload.password) < 8:
-            raise HTTPException(422, 'Password must be at least 8 characters long.')
+        problem = password_problem(payload.password, email, payload.full_name)
+        if problem:
+            raise HTTPException(422, problem)
 
         existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
         if existing:
@@ -153,15 +183,22 @@ def create_app(settings=None,model_factory=None):
         }
 
     @app.post('/api/auth/login', response_model=AuthResponse)
-    async def auth_login(payload: UserLoginRequest, db: Session = Depends(get_db)):
+    async def auth_login(payload: UserLoginRequest, request: Request, db: Session = Depends(get_db)):
         email = payload.email.strip().lower()
         if not email or not payload.password:
             raise HTTPException(400, 'Email and password are required.')
 
+        host = request.client.host if request.client else ''
+        wait = app.state.login_guard.blocked(email, host)
+        if wait:
+            raise HTTPException(429, f'Too many wrong passwords. Try again in {wait} minutes.')
+
         user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
         if not user or not verify_password(payload.password, user.password_hash):
+            app.state.login_guard.failed(email, host)
             raise HTTPException(401, 'Invalid email or password.')
 
+        app.state.login_guard.clear(email, host)
         if not user.is_active:
             raise HTTPException(403, 'Account is deactivated. Contact platform administrator.')
 
@@ -194,271 +231,49 @@ def create_app(settings=None,model_factory=None):
     @app.get('/v1/health')
     async def health(request:Request):
         db_ready, _ = check_db_connection()
-        return {'schema':'neuroinsight.research.v1','ready':app.state.model is not None,'model_sha256':MODEL_SHA,'message':app.state.reason,'pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':app.state.raw_tools.ready(),'raw_static_av45_only':True,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':bool(getattr(app.state.model,'eai_capable',False)),'retention_hours':cfg.retention_hours,'database':'postgresql','database_connected':db_ready}
+        return {'schema':'neuroinsight.research.v1','ready':current_ready(),'model_sha256':app.state.hybrid.sha if app.state.hybrid else None,'message':'The current models passed their checks.' if current_ready() else 'The prediction models could not be loaded. Restart the analysis service.','pipeline_id':locks['pipeline_id'],'prepared_volume_inference':app.state.model is not None,'raw_scan_preprocessing':app.state.raw_tools.ready(),'raw_static_av45_only':True,'regional_models':app.state.regional_models is not None,'hybrid_network':app.state.hybrid is not None,'reviewed_nifti_tensor_preparation':True,'new_case_explanations':bool(getattr(app.state.model,'eai_capable',False)),'retention_hours':cfg.retention_hours,'database':'postgresql','database_connected':db_ready}
     @app.get('/api/model-info')
-    async def info():return locks['model_info']|{'pipeline_id':locks['pipeline_id'],'ready':app.state.model is not None,'retention_hours':cfg.retention_hours}
+    async def info():return locks['model_info']|{'pipeline_id':locks['pipeline_id'],'ready':current_ready(),'retention_hours':cfg.retention_hours}
 
     @app.get('/api/dataset/overview')
-    async def dataset_overview(request:Request,db:Session=Depends(get_db)):
-        subject_count=db.execute(select(func.count(ResearchSubject.case_id))).scalar_one()
-        clinical_count=db.execute(select(func.count(ClinicalMetadata.id))).scalar_one()
-        prediction_count=db.execute(select(func.count(PredictionRecord.id))).scalar_one()
-        job_count=db.execute(select(func.count(Job.id))).scalar_one()
-        db_ready, _ = check_db_connection()
-
-        manifest_candidates=[
-            cfg.base.parent/'NeuroInsight_300_MRI_PET_download_manifest.csv',
-            cfg.base/'NeuroInsight_300_MRI_PET_download_manifest.csv',
-        ]
-        manifest_found=any(p.exists() for p in manifest_candidates)
-
+    async def dataset_overview(db:Session=Depends(get_db)):
+        statuses=dict(db.execute(select(Job.status,func.count(Job.id)).group_by(Job.status)).all())
+        connected,_=check_db_connection()
         return {
-            'schema':'neuroinsight.dataset.v1',
-            'expected_cohort':{
-                'total_subjects':300,
-                'cn':100,
-                'mci':100,
-                'ad':100,
-                'expected_mri':300,
-                'expected_pet':300,
-                'expected_clinical':300,
+            'schema':'neuroinsight.dataset.v2',
+            'study':STUDY,
+            'stored':{
+                'completed':statuses.get('completed',0),
+                'running':statuses.get('queued',0)+statuses.get('running',0),
+                'not_completed':statuses.get('failed',0)+statuses.get('interrupted',0),
+                'case_ids':db.execute(select(func.count(ResearchSubject.case_id))).scalar_one(),
             },
-            'database_counts':{
-                'subjects':subject_count,
-                'clinical_records':clinical_count,
-                'prediction_records':prediction_count,
-                'jobs_total':job_count,
-            },
-            'modalities':{
-                'mri':{
-                    'name':'T1-weighted 3D MRI',
-                    'expected':300,
-                    'verified_files':0,
-                    'storage_status':'Missing from Local Workspace',
-                    'processing_status':'Not Verified',
-                    'status':'Not Verified',
-                },
-                'pet':{
-                    'name':'18F-AV45 Amyloid PET',
-                    'expected':300,
-                    'verified_files':0,
-                    'storage_status':'Missing from Local Workspace',
-                    'processing_status':'Not Verified',
-                    'status':'Not Verified',
-                },
-                'clinical':{
-                    'name':'Standardized Clinical Metadata',
-                    'expected':300,
-                    'database_records':clinical_count,
-                    'storage_status':'PostgreSQL 16',
-                    'processing_status':'Active Schema',
-                    'status':'Available' if clinical_count>0 else 'Partially Available',
-                },
-            },
-            'database_status':{
-                'engine':'PostgreSQL 16',
-                'connected':db_ready,
-                'ready':db_ready,
-                'migration_revision':'9b10e6ef25ca',
-                'active_tables':[
-                    'jobs',
-                    'research_subjects',
-                    'clinical_metadata',
-                    'prediction_records',
-                    'model_metadata',
-                    'audit_logs',
-                ],
-                'pool_configured':True,
-            },
-            'manifest':{
-                'filename':'NeuroInsight_300_MRI_PET_download_manifest.csv',
-                'exists':manifest_found,
-                'status':'Available' if manifest_found else 'Not Available',
-                'message':'Manifest file verified present.' if manifest_found else 'Manifest file "NeuroInsight_300_MRI_PET_download_manifest.csv" is not present in local workspace. No replacement manifest is generated.',
-            },
-            'cohort_reference_distribution':{
-                'title':'Finalized Research Cohort — Reference Distribution',
-                'note':'The PostgreSQL database currently starts empty. These values describe the reference research cohort definition, not populated database rows.',
-                'classes':[
-                    {'class_name':'Cognitively Normal (CN)','code':'CN','count':100,'percentage':33.33,'color':'#078BFF'},
-                    {'class_name':'Mild Cognitive Impairment (MCI)','code':'MCI','count':100,'percentage':33.33,'color':'#08D9F2'},
-                    {'class_name':'Alzheimer\'s Disease (AD)','code':'AD','count':100,'percentage':33.34,'color':'#8B5CF6'},
-                ],
-            },
-        }
-
-    @app.get('/api/dataset/manifest')
-    async def dataset_manifest(request:Request):
-        manifest_candidates=[
-            cfg.base.parent/'NeuroInsight_300_MRI_PET_download_manifest.csv',
-            cfg.base/'NeuroInsight_300_MRI_PET_download_manifest.csv',
-        ]
-        manifest_path=None
-        for p in manifest_candidates:
-            if p.exists():
-                manifest_path=p
-                break
-
-        if manifest_path is None:
-            return {
-                'exists':False,
-                'filename':'NeuroInsight_300_MRI_PET_download_manifest.csv',
-                'expected_subjects':300,
-                'mri_image_ids':None,
-                'pet_image_ids':None,
-                'validation_status':'Missing',
-                'message':'Manifest file "NeuroInsight_300_MRI_PET_download_manifest.csv" is not present in local workspace. No replacement manifest is generated.',
-            }
-
-        import csv
-        with open(manifest_path,'r',encoding='utf-8') as f:
-            reader=list(csv.DictReader(f))
-            mri_ids=sum(1 for r in reader if r.get('mri_image_id'))
-            pet_ids=sum(1 for r in reader if r.get('pet_image_id'))
-            return {
-                'exists':True,
-                'filename':manifest_path.name,
-                'expected_subjects':len(reader),
-                'mri_image_ids':mri_ids,
-                'pet_image_ids':pet_ids,
-                'validation_status':'Verified Present',
-                'message':f'Verified {len(reader)} entries in manifest.',
-            }
-
-    @app.get('/api/dataset/validation')
-    async def dataset_validation(request:Request,db:Session=Depends(get_db)):
-        dup_subjects=db.execute(
-            select(ResearchSubject.case_id,func.count(ResearchSubject.case_id))
-            .group_by(ResearchSubject.case_id)
-            .having(func.count(ResearchSubject.case_id)>1)
-        ).all()
-
-        return {
-            'status':'Not yet verified',
-            'summary':'Cohort-wide validation has not been executed across external datasets. Submitted cases undergo per-job admission checks.',
-            'checks':{
-                'subject_id_consistency':{'status':'Not yet verified','details':'Requires cohort manifest reconciliation'},
-                'mri_pet_pairing':{'status':'Not yet verified','details':'Verified per submission via grid geometry and timestamps'},
-                'missing_clinical_records':{'status':'Not yet verified','details':'Handled per case via strict 6-field schema with explicit nulls'},
-                'duplicate_records':{'status':'Verified Clean' if len(dup_subjects)==0 else 'Duplicates Detected','duplicates_count':len(dup_subjects)},
-                'manifest_consistency':{'status':'Not yet verified','details':'Manifest file pending retrieval from audited repository'},
-                'file_existence':{'status':'Not yet verified','details':'Full 300-case volume files not mounted in local runtime'},
-            },
-            'last_validated':None,
+            'database':{'connected':connected},
+            'retention_hours':cfg.retention_hours,
         }
 
     @app.get('/api/dataset/clinical-features')
     async def clinical_features():
-        return {
-            'features':[
-                {
-                    'name':'Age',
-                    'field':'age',
-                    'type':'Continuous',
-                    'range':'18 – 120 years',
-                    'encoding':'Standardized (z-score via training mean/std)',
-                    'description':'Patient chronological age at the time of baseline cognitive evaluation.',
-                    'missing_handling':'Explicit null; imputed via training cohort median (73.25 years)',
-                },
-                {
-                    'name':'Sex',
-                    'field':'sex',
-                    'type':'Categorical',
-                    'range':'1, 2',
-                    'encoding':'One-hot / Category indicator (1 = Category 1, 2 = Category 2)',
-                    'description':'Source-coded biological sex from ADNI registry; no invented gender mappings.',
-                    'missing_handling':'Explicit null; encoded with missingness indicator',
-                },
-                {
-                    'name':'Education',
-                    'field':'education',
-                    'type':'Continuous',
-                    'range':'Years of formal education',
-                    'encoding':'Standardized feature scale',
-                    'description':'Total completed years of formal educational attainment.',
-                    'missing_handling':'Explicit null; standardized with demographic profile',
-                },
-                {
-                    'name':'MMSE',
-                    'field':'mmse',
-                    'type':'Continuous / Score',
-                    'range':'0 – 30 points',
-                    'encoding':'Standardized (z-score via training mean/std)',
-                    'description':'Mini-Mental State Examination; global screening tool for cognitive impairment.',
-                    'missing_handling':'Explicit null; imputed via training cohort median (29.0 points)',
-                },
-                {
-                    'name':'ADAS-Cog13',
-                    'field':'adas_cog13',
-                    'type':'Continuous / Score',
-                    'range':'0 – 85 points',
-                    'encoding':'Standardized (z-score via training mean/std)',
-                    'description':'Alzheimer\'s Disease Assessment Scale - Cognitive Subscale (13-item version).',
-                    'missing_handling':'Explicit null; imputed via training cohort median (9.33 points)',
-                },
-                {
-                    'name':'CDR Global',
-                    'field':'cdr_global',
-                    'type':'Categorical / Staging',
-                    'range':'0, 0.5, 1, 2, 3',
-                    'encoding':'Global impairment rating scale',
-                    'description':'Clinical Dementia Rating Global score (not sum-of-boxes); core dementia staging metric.',
-                    'missing_handling':'Explicit null; imputed via training cohort median (0.0 points)',
-                },
-                {
-                    'name':'APOE4',
-                    'field':'apoe4',
-                    'type':'Discrete / Allele Count',
-                    'range':'0, 1, 2 alleles',
-                    'encoding':'Categorical carrier indicator (0 = Non-carrier, 1/2 = Carrier)',
-                    'description':'Apolipoprotein E ε4 major genetic susceptibility allele count.',
-                    'missing_handling':'Explicit null; encoded with unknown genotype flag',
-                },
-            ],
-            'privacy_notice':'Individual subject scores and clinical records are never returned by public APIs.',
-        }
+        models=app.state.regional_models.spec['models'] if app.state.regional_models else None
+        def typical(field,index):
+            if not models:return 'A typical training value is used.'
+            two=models['cn_ad']['pipe']['median'][36+index];three=models['three_cdr']['pipe']['median'][index]
+            return f'A typical training value is used: {two:g}.' if two==three else f'A typical training value is used: {two:g} for CN vs AD and {three:g} for CN vs MCI vs AD.'
+        row=lambda name,field,rng,description,required=True,missing='Required':{'name':name,'field':field,'range':rng,'description':description,'required':required,'if_missing':missing}
+        return {'features':[
+            row('Age','age','18 to 120 years','Age at the scan.'),
+            row('Sex','sex','Male or female','As recorded in ADNI.'),
+            row('MMSE','mmse','0 to 30','Mini-Mental State Examination. Lower means more impairment.'),
+            row('ADAS-Cog','adas_cog13','0 to 85','13-item version. Higher means more impairment.'),
+            row('CDR','cdr_global','0, 0.5, 1, 2 or 3','Global Clinical Dementia Rating. Closely tied to the diagnosis.'),
+            row('Education','education','0 to 30 years','Years of education.',False,typical('education',2)),
+            row('APOE4','apoe4','0, 1 or 2','Number of APOE4 gene copies.',False,typical('apoe4',3)),
+        ]}
 
     @app.get('/api/dataset/summary-export')
-    async def dataset_summary_export(request:Request,db:Session=Depends(get_db)):
-        subject_count=db.execute(select(func.count(ResearchSubject.case_id))).scalar_one()
-        clinical_count=db.execute(select(func.count(ClinicalMetadata.id))).scalar_one()
-        prediction_count=db.execute(select(func.count(PredictionRecord.id))).scalar_one()
-        job_count=db.execute(select(func.count(Job.id))).scalar_one()
-        db_ready, _ = check_db_connection()
-
-        export_data={
-            'title':'NeuroInsight Research Platform — Dataset & Privacy Summary',
-            'timestamp':time.time(),
-            'iso_timestamp':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
-            'expected_cohort':{
-                'total_subjects':300,
-                'cn':100,
-                'mci':100,
-                'ad':100,
-                't1_mri_scans':300,
-                'av45_pet_scans':300,
-            },
-            'database_actual':{
-                'database_engine':'PostgreSQL 16',
-                'connected':db_ready,
-                'subjects_count':subject_count,
-                'clinical_records_count':clinical_count,
-                'prediction_records_count':prediction_count,
-                'jobs_count':job_count,
-            },
-            'modality_verification':{
-                't1_mri':'Not Verified',
-                'av45_pet':'Not Verified',
-                'clinical_metadata':'Active Schema / Strict JSON Validation',
-            },
-            'validation_status':'Not yet verified',
-            'governance':{
-                'disclaimer':'Investigational research decision support platform. Outputs do not constitute an independent clinical diagnosis.',
-                'auth':'Bearer token required; loopback binding only.',
-                'storage':'No raw scans or patient clinical records exposed.',
-            },
-        }
-        return JSONResponse(export_data,headers={'Content-Disposition':'attachment; filename="NeuroInsight_Dataset_Summary.json"'})
+    async def dataset_summary_export(db:Session=Depends(get_db)):
+        data={'title':'NeuroInsight data summary','created':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}|await dataset_overview(db)
+        return JSONResponse(data,headers={'Content-Disposition':'attachment; filename="NeuroInsight_Dataset_Summary.json"'})
     @app.get('/api/predictions')
     async def history(request:Request,db:Session=Depends(get_db)):
         app.state.store.expired(cfg.retention_hours)
@@ -533,8 +348,8 @@ def create_app(settings=None,model_factory=None):
                 else:
                     slice_idx = vol.shape[axis] // 2
             slice_idx = max(0, min(slice_idx, vol.shape[axis] - 1))
-            slice_2d = np.take(vol, slice_idx, axis=axis).T
-            mask_2d = np.take(mask, slice_idx, axis=axis).T if mask is not None else None
+            slice_2d = upright(vol, slice_idx, axis)
+            mask_2d = upright(mask, slice_idx, axis) if mask is not None else None
             fig, ax = plt.subplots(figsize=(4.5, 4.5), facecolor='black')
             ax.set_facecolor('black')
             if modality == 'mri':
@@ -581,7 +396,7 @@ def create_app(settings=None,model_factory=None):
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
 
-        pred_class = row.get('predicted_class') or (row.get('result', {}) or {}).get('predicted_class', 'CN')
+        pred_class = ((row.get('result') or {}).get('deep_learning') or {}).get('predicted_class') or row.get('predicted_class') or (row.get('result', {}) or {}).get('predicted_class', 'CN')
 
         # Load mask if present
         mask_path = folder / 'analysis_mask.npy'
@@ -774,10 +589,12 @@ def create_app(settings=None,model_factory=None):
         return {'case_id':'RESEARCH-001','pipeline_id':locks['pipeline_id'],'reviewed':True,'paired_subject':True,'registration_passed':True,'grid_mm':[2,2,2],'mri_sha256':'REPLACE_WITH_PREPARED_MRI_SHA256','pet_sha256':'REPLACE_WITH_PREPARED_PET_SHA256'}
     @app.post('/api/predictions',status_code=202)
     async def submit(request:Request,mri:UploadFile=File(...),pet:UploadFile=File(...),case_id:str=Form(...),clinical:str=Form(...),preparation:str=Form(...),mode:str=Form('prepared'),acknowledged:str=Form(...),raw_metadata:str=Form('{}'),explain:bool=Form(False),mask:UploadFile|None=File(None),roi:UploadFile|None=File(None),idempotency_key:str=Header(alias='Idempotency-Key'),db:Session=Depends(get_db)):
-        if app.state.model is None:raise HTTPException(503,app.state.reason)
+        if mode=='raw':
+            if app.state.hybrid is None or app.state.regional_models is None:raise HTTPException(503,'The prediction models could not be loaded. Restart the analysis service.')
+        elif app.state.model is None:raise HTTPException(503,app.state.reason)
         if mode not in ['prepared','reviewed_nifti','raw']:raise HTTPException(422,'Choose prepared tensors or reviewed NIfTI inputs.')
         if mode=='raw' and not app.state.raw_tools.ready():raise HTTPException(503,'Raw processing requires the configured original SynthStrip / SynthSeg tool environments and model files.')
-        if explain and not getattr(app.state.model,'eai_capable',False):raise HTTPException(503,'New-case EAI branches have not passed the model startup checks.')
+        if explain and mode!='raw' and not getattr(app.state.model,'eai_capable',False):raise HTTPException(503,'New-case EAI branches have not passed the model startup checks.')
         if not re.fullmatch(r'[A-Za-z0-9_-]{16,100}',idempotency_key):raise HTTPException(422,'A valid idempotency key is required.')
         if len(clinical)>4096 or len(preparation)>65536 or len(raw_metadata)>4096:raise HTTPException(422,'Metadata is too large.')
         try:
@@ -789,6 +606,7 @@ def create_app(settings=None,model_factory=None):
                 if q.case_id!=case_id or q.pipeline_id!=locks['pipeline_id']:raise ValueError('Preparation record mismatch.')
             if mode=='reviewed_nifti' and (mask is None or roi is None):raise ValueError('Reviewed NIfTI preparation requires both a brain mask and cerebellar reference ROI.')
         except (ValueError,ValidationError):raise HTTPException(422,'Invalid clinical fields or preparation record. Use the model schema and matching reviewed case / pipeline ID.') from None
+        if mode=='raw' and any(c[k] is None for k in REQUIRED):raise HTTPException(422,'Age, sex, MMSE, ADAS-Cog and CDR are required to analyse scans.')
         staging=cfg.runtime/'uploads'/uuid.uuid4().hex;staging.mkdir()
         try:
             files={'mri':mri,'pet':pet}|({'mask':mask,'roi':roi} if mode=='reviewed_nifti' else {})
@@ -796,7 +614,7 @@ def create_app(settings=None,model_factory=None):
             for key,f in files.items():
                 name=(f.filename or '').lower()
                 suffix='.npy' if mode=='prepared' else ('.zip' if mode=='raw' and name.endswith('.zip') else ('.nii.gz' if name.endswith('.nii.gz') else '.nii'))
-                if not name.endswith(suffix) or (mode=='prepared' and not name.endswith('.npy')):raise ValueError('Unsupported file extension.')
+                if not name.endswith(suffix) or (mode=='prepared' and not name.endswith('.npy')):raise ValueError('Use a NIfTI file (.nii or .nii.gz), or one DICOM series in a ZIP file.')
                 if mode=='raw' and not name.endswith(('.zip','.nii','.nii.gz')):raise ValueError('Raw uploads must be NIfTI or single-series DICOM ZIP.')
                 if mode=='reviewed_nifti' and not name.endswith(('.nii','.nii.gz')):raise ValueError('Only reviewed NIfTI volumes are accepted in this mode.')
                 cap=8500000 if mode=='prepared' else 70*1024*1024
@@ -804,9 +622,9 @@ def create_app(settings=None,model_factory=None):
                 with dest.open('xb') as output:
                     while chunk:=await f.read(1024*1024):
                         size+=len(chunk)
-                        if size>cap:raise ValueError('A volume exceeds the documented upload limit.')
+                        if size>cap:raise ValueError('A scan is over the 70 MB limit.')
                         h.update(chunk);output.write(chunk)
-                if size<128:raise ValueError('Volume is empty or incomplete.')
+                if size<128:raise ValueError('A scan file is empty or incomplete.')
                 if q is not None and h.hexdigest()!=getattr(q,key+'_sha256',None):raise ValueError('A volume SHA256 does not match the reviewed preparation record.')
                 hashes[key]=h.hexdigest()
             # Validate NPY structure before admitting it; expensive NIfTI preparation is a worker stage.
@@ -823,7 +641,7 @@ def create_app(settings=None,model_factory=None):
                     app.state.jobs.enqueue(row['id'],mode,c)
             return public(row)|{'reused':not created}
         except Conflict as e:raise HTTPException(409,str(e)) from None
-        except (ValueError,TypeError):raise HTTPException(422,'Upload content, size or SHA256 does not match the reviewed preparation record.') from None
+        except (ValueError,TypeError) as e:raise HTTPException(422,str(e) if mode=='raw' else 'Upload content, size or SHA256 does not match the reviewed preparation record.') from None
         finally:
             if staging.exists():
                 staging.resolve().relative_to((cfg.runtime/'uploads').resolve());shutil.rmtree(staging)

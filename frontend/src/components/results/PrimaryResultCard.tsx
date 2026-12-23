@@ -1,4 +1,5 @@
 import {AlertTriangle, CheckCircle, AlertCircle, Info, Brain} from 'lucide-react';
+import {modelName as nameOf} from '../../data/modelName';
 import type {TargetClass, PredictionResult} from '../../types';
 
 interface PrimaryResultCardProps {
@@ -11,6 +12,8 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
   const confidence = result.probabilities && result.probabilities[predictedClass] !== undefined
     ? Math.round(result.probabilities[predictedClass] * 1000) / 10
     : 0;
+
+  const modelName = nameOf(result);
 
   const categoryMeta: Record<TargetClass, {
     code: string;
@@ -25,7 +28,7 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
     CN: {
       code: 'CN',
       fullName: 'Cognitively Normal',
-      description: 'Preserved neurocognitive profile with normal ventricular volume and absence of elevated cortical amyloid radiotracer retention.',
+      description: 'The inputs were closest to those of cognitively normal participants in the training data.',
       badgeBg: 'bg-emerald-500/10',
       textColor: 'text-emerald-700',
       borderColor: 'border-emerald-200',
@@ -35,7 +38,7 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
     MCI: {
       code: 'MCI',
       fullName: 'Mild Cognitive Impairment',
-      description: 'Measurable cognitive deficit exceeding normal aging baseline, with moderate tracer uptake or early hippocampal parenchymal shifts.',
+      description: 'The inputs were closest to those of participants with mild cognitive impairment in the training data.',
       badgeBg: 'bg-amber-500/10',
       textColor: 'text-amber-700',
       borderColor: 'border-amber-200',
@@ -45,7 +48,7 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
     AD: {
       code: 'AD',
       fullName: "Alzheimer's Disease",
-      description: 'Advanced neurodegenerative pathology characterized by significant temporoparietal cortical atrophy and elevated amyloid radiotracer retention.',
+      description: 'The inputs were closest to those of participants with Alzheimer’s disease in the training data.',
       badgeBg: 'bg-rose-500/10',
       textColor: 'text-rose-700',
       borderColor: 'border-rose-200',
@@ -74,11 +77,11 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
           <div className="flex items-center gap-2">
             <Brain size={16} className="text-[#078BFF]" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Primary Diagnostic Classification
+              Main result
             </span>
           </div>
-          <span className="text-[10px] font-mono text-slate-400">
-            Multimodal ResNet3D Late-Fusion
+          <span className="text-xs font-mono text-slate-400">
+            {modelName}
           </span>
         </div>
 
@@ -95,7 +98,7 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-extrabold uppercase tracking-widest text-slate-500">
-                  Predicted Category
+                  Closest group
                 </span>
                 <span className={`text-xs font-black px-2 py-0.5 rounded-md ${current.badgeBg} ${current.textColor} border ${current.borderColor}`}>
                   {current.code}
@@ -109,16 +112,16 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
 
           {/* Confidence Badge */}
           <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 sm:border-l border-slate-200/80 pt-3 sm:pt-0 sm:pl-5">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Ensemble Confidence
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Model Probability
             </span>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl font-black text-[#0B2B55] tracking-tight">
-                {confidence}%
+                {confidence >= 99.9 ? 'over 99.9' : confidence}%
               </span>
             </div>
-            <span className="text-[10px] text-emerald-600 font-bold hidden sm:block">
-              Calibrated Softmax
+            <span className="text-xs text-slate-500 font-bold hidden sm:block">
+              Not a calibrated risk
             </span>
           </div>
         </div>
@@ -131,16 +134,16 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
         {/* Metadata Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
           <div>
-            <span className="text-[10px] text-slate-400 block font-semibold">Model Identification</span>
-            <span className="font-bold text-[#0B2B55]">ResNet3D Late-Fusion v2</span>
+            <span className="text-xs text-slate-400 block font-semibold">Model Identification</span>
+            <span className="font-bold text-[#0B2B55]">{modelName}</span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block font-semibold">Analysis Timestamp</span>
+            <span className="text-xs text-slate-400 block font-semibold">Analysis Timestamp</span>
             <span className="font-semibold text-slate-700">{formattedTime}</span>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <span className="text-[10px] text-slate-400 block font-semibold">Model SHA256 Checksum</span>
-            <span className="font-mono text-[11px] text-slate-600 truncate block" title={result.model_sha256}>
+            <span className="text-xs text-slate-400 block font-semibold">Model SHA256 Checksum</span>
+            <span className="font-mono text-xs text-slate-600 truncate block" title={result.model_sha256}>
               {result.model_sha256.slice(0, 12)}...
             </span>
           </div>
@@ -150,7 +153,7 @@ export default function PrimaryResultCard({result, createdTimestamp}: PrimaryRes
       {/* Informational Research Disclaimer */}
       <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-start gap-2.5 text-xs text-slate-600">
         <Info size={16} className="text-[#078BFF] shrink-0 mt-0.5" />
-        <p className="text-[11px] leading-relaxed">
+        <p className="text-xs leading-relaxed">
           <strong>Research Disclaimer:</strong> AI-generated research prediction. This output is intended for neuroscience research and is not a substitute for professional clinical diagnosis.
         </p>
       </div>

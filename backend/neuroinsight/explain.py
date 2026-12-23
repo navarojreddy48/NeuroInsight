@@ -66,6 +66,17 @@ class ExplainEngine:
                 axes[row,axis].imshow(np.ma.masked_where(~msk,heat),origin='lower',cmap='coolwarm',alpha=.55,vmin=-limit,vmax=limit);axes[row,axis].axis('off');axes[row,axis].set_title(ref+' · tensor '+['z','y','x'][axis])
         fig.suptitle(mod.upper()+f' · current predicted class {target}\nThree-plane preview of a full 3D, 32 mm patch-response map');fig.tight_layout();fig.savefig(path,dpi=120);plt.close(fig)
 
+    def previous_gradcam(self,mri,pet,clinical,path):
+        """3D Grad-CAM of the previous 3D model, kept for comparison only: it never gives the result of an uploaded scan.
+        Only evidence for that model's own answer is drawn, inside the brain."""
+        from scipy.ndimage import zoom
+        from .hybrid import draw_gradcam
+        names=['CN','MCI','AD'];p=self.model.predict(mri,pet,clinical);answer=max(names,key=lambda k:p[k]);members=self.model.members();xai=self.module('clinical_xai');maps={}
+        for mod,volume,weight in (('mri',mri,.1),('pet',pet,.2)):
+            prefix,tail,_=xai.make_probe(members[mod],mod,volume)
+            cam=xai.gradcam(prefix,tail,volume,names.index(answer),weight)['positive'];maps[mod]=np.maximum(zoom(cam,np.array([128]*3)/np.array(cam.shape),order=1,mode='nearest',grid_mode=True),0)
+        inside=draw_gradcam(mri[0],pet[0],maps,path,through_peak=True)
+        return {'status':'completed','model':'Previous 3D model','model_sha256':self.model.model_sha,'predicted_class':answer,'inside_brain':inside}
     def generate_gradcam(self,mri,pet,clinical,probabilities,target,out,stage,case_id='CASE',mask=None):
         out.mkdir(exist_ok=True)
         members=self.model.members()

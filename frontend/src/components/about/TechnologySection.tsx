@@ -3,9 +3,9 @@ import {Brain, Scan, Flame, ClipboardCheck, ArrowRight} from 'lucide-react';
 export default function TechnologySection() {
   const technologies = [
     {
-      title: 'Deep Learning',
-      subtitle: 'Neural Pattern Extraction',
-      description: 'Deep learning architectures extract meaningful patterns from brain imaging and clinical information.',
+      title: "Machine Learning",
+      subtitle: "Prediction",
+      description: "A deep-learning network, trained on participants of known diagnosis, fuses each person’s scans and clinical data into one answer.",
       icon: Brain,
       color: '#078BFF',
       bgColor: 'bg-[#078BFF]/10 text-[#078BFF]',
@@ -14,8 +14,8 @@ export default function TechnologySection() {
     },
     {
       title: 'MRI Analysis',
-      subtitle: 'T1 Morphometry & Atrophy',
-      description: 'Analyze T1-weighted MRI images to explore structural brain characteristics.',
+      subtitle: "Region sizes",
+      description: "SynthStrip outlines the brain and SynthSeg marks its regions on the MRI.",
       icon: Scan,
       color: '#08D9F2',
       bgColor: 'bg-[#08D9F2]/10 text-[#08D9F2]',
@@ -25,7 +25,7 @@ export default function TechnologySection() {
     {
       title: 'Amyloid PET Analysis',
       subtitle: '18F-AV45 Radiotracer',
-      description: 'Use 18F-AV45 PET imaging to study amyloid-related brain imaging patterns.',
+      description: "Each PET is lined up with the MRI, and uptake is compared with the cerebellum.",
       icon: Flame,
       color: '#8B5CF6',
       bgColor: 'bg-purple-100 text-[#8B5CF6]',
@@ -35,7 +35,7 @@ export default function TechnologySection() {
     {
       title: 'Clinical Data Integration',
       subtitle: 'Demographics & Cognitive Scores',
-      description: 'Integrate age, sex, MMSE, ADAS-Cog, CDR Global, and APOE4 information.',
+      description: "Uses age, sex, education, MMSE, ADAS-Cog, CDR and APOE4.",
       icon: ClipboardCheck,
       color: '#10B981',
       bgColor: 'bg-emerald-100 text-[#10B981]',
@@ -57,7 +57,7 @@ export default function TechnologySection() {
             Technologies Powering NeuroInsight
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            Harnessing specialized convolutional representations, radiotracer quantitation, and cognitive psychometrics in a calibrated analytical framework.
+            Established imaging tools with simple, explainable prediction models.
           </p>
         </div>
 
@@ -76,7 +76,7 @@ export default function TechnologySection() {
                     <div className={`w-12 h-12 rounded-2xl ${tech.bgColor} flex items-center justify-center transition-transform group-hover:scale-110 duration-200`}>
                       <Icon size={24} strokeWidth={2.2} />
                     </div>
-                    <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                    <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
                       {tech.tag}
                     </span>
                   </div>

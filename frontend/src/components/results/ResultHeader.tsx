@@ -28,7 +28,7 @@ export default function ResultHeader({job, onPrint, onDownloadReport}: ResultHea
       </nav>
 
       {/* Main Header Card */}
-      <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="bg-white rounded-2xl border border-[#DFE9F5] p-6 shadow-xs flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-5">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B2B55] tracking-tight">
@@ -64,7 +64,7 @@ export default function ResultHeader({job, onPrint, onDownloadReport}: ResultHea
               </span>
             </div>
 
-            <div className="text-slate-400 text-[11px]">
+            <div className="text-slate-400 text-xs">
               {createdDate}
             </div>
           </div>

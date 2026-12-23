@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type {Job, TargetClass} from '../../types';
 import {downloadPredictionReport} from '../../services/api';
+import {stageIndex, stageText} from '../../data/analysisStages';
 
 interface HistoryTableProps {
   jobs: Job[];
@@ -63,7 +64,7 @@ export default function HistoryTable({
   const renderPredictionBadge = (pred?: TargetClass, status?: Job['status']) => {
     if (status === 'failed') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
           <AlertCircle size={10} />
           <span>Error</span>
         </span>
@@ -71,14 +72,14 @@ export default function HistoryTable({
     }
     if (!pred || status !== 'completed') {
       return (
-        <span className="inline-flex items-center text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+        <span className="inline-flex items-center text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
           Pending
         </span>
       );
     }
     if (pred === 'CN') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#078BFF] bg-[#078BFF]/10 px-2.5 py-0.5 rounded-full border border-[#078BFF]/30">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#078BFF] bg-[#078BFF]/10 px-2.5 py-0.5 rounded-full border border-[#078BFF]/30">
           <span className="w-1.5 h-1.5 rounded-full bg-[#078BFF]" />
           <span>CN (Normal)</span>
         </span>
@@ -86,14 +87,14 @@ export default function HistoryTable({
     }
     if (pred === 'MCI') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#08D9F2] bg-[#08D9F2]/10 px-2.5 py-0.5 rounded-full border border-[#08D9F2]/30">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#08D9F2] bg-[#08D9F2]/10 px-2.5 py-0.5 rounded-full border border-[#08D9F2]/30">
           <span className="w-1.5 h-1.5 rounded-full bg-[#08D9F2]" />
           <span>MCI (Impaired)</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#8B5CF6] bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-200">
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B5CF6] bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-200">
         <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
         <span>AD (Alzheimer's)</span>
       </span>
@@ -103,7 +104,7 @@ export default function HistoryTable({
   const renderStatusBadge = (status: Job['status']) => {
     if (status === 'completed') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
           <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
           <span>Completed</span>
         </span>
@@ -111,14 +112,14 @@ export default function HistoryTable({
     }
     if (status === 'running' || status === 'queued') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
           <Clock size={12} className="text-amber-500 animate-spin shrink-0" />
           <span>Processing</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
         <XCircle size={12} className="text-rose-500 shrink-0" />
         <span>Failed</span>
       </span>
@@ -166,7 +167,7 @@ export default function HistoryTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/80 border-b border-[#DFE9F5] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <tr className="bg-slate-50/80 border-b border-[#DFE9F5] text-xs font-bold text-slate-500 uppercase tracking-wider">
               <th scope="col" className="py-4 px-6">
                 Subject ID
               </th>
@@ -207,7 +208,7 @@ export default function HistoryTable({
                   {/* Subject ID */}
                   <td className="py-4 px-6 font-semibold text-[#142B4E]">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center font-bold text-[11px] shrink-0 border border-[#078BFF]/20">
+                      <div className="w-7 h-7 rounded-lg bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center font-bold text-xs shrink-0 border border-[#078BFF]/20">
                         {job.case_id.slice(0, 2).toUpperCase()}
                       </div>
                       <span className="font-mono text-xs text-[#142B4E]">{job.case_id}</span>
@@ -229,7 +230,7 @@ export default function HistoryTable({
                   <td className="py-4 px-4">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="font-mono text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200"
+                        className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200"
                         title={job.id}
                       >
                         {shortId}…
@@ -255,7 +256,7 @@ export default function HistoryTable({
 
                   {/* Input Modalities */}
                   <td className="py-4 px-4">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
                       <Layers size={11} className="text-slate-400" />
                       <span>MRI + PET</span>
                     </span>
@@ -274,6 +275,9 @@ export default function HistoryTable({
                   {/* Status */}
                   <td className="py-4 px-4">
                     {renderStatusBadge(job.status)}
+                    {job.status !== 'completed' && stageIndex(job.stage) > 0 && (
+                      <div className="mt-1 text-xs text-slate-500 whitespace-nowrap">{stageText(job.stage, job.status)}</div>
+                    )}
                   </td>
 
                   {/* Actions */}
@@ -295,7 +299,7 @@ export default function HistoryTable({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-[#078BFF] text-slate-700 hover:text-white font-bold text-xs border border-slate-200 hover:border-[#078BFF] transition-all duration-200 shadow-2xs group/btn"
                       >
                         <Eye size={13} className="text-slate-400 group-hover/btn:text-white transition-colors" />
-                        <span>View Details</span>
+                        <span>{job.status === 'completed' ? 'View Details' : job.status === 'running' || job.status === 'queued' ? 'View Progress' : 'What Happened'}</span>
                         <ArrowUpRight size={11} className="opacity-60 group-hover/btn:opacity-100" />
                       </Link>
                     </div>

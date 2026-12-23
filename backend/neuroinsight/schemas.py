@@ -9,6 +9,7 @@ class Clinical(BaseModel):
     adas_cog13:float|None=Field(ge=0,le=85)
     cdr_global:Literal[0,.5,1,2,3]|None
     apoe4:Literal[0,1,2]|None
+    education:float|None=Field(default=None,ge=0,le=30)
     @model_validator(mode='before')
     @classmethod
     def no_booleans(cls,value):

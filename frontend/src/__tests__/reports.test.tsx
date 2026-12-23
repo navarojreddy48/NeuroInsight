@@ -70,11 +70,12 @@ describe('Clinical & Research Reports Unit Tests', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Multimodal Neurodiagnostic Case Dossier')).toBeDefined();
+    expect(screen.getByText('Analysis report')).toBeDefined();
     expect(screen.getByText('041_S_6786')).toBeDefined();
     expect(screen.getByText('Mild Cognitive Impairment (MCI)')).toBeDefined();
     expect(screen.getByText('Print / PDF')).toBeDefined();
     expect(screen.getByText('Full Prediction View')).toBeDefined();
+    expect(screen.getByText(/From a previous version of NeuroInsight/)).toBeDefined();
   });
 
   it('renders Reports page and loads cases from API', async () => {

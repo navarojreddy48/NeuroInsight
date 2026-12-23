@@ -41,7 +41,7 @@ export default function Login() {
 
     setLoading(true);
     try {
-      await login({email: cleanEmail, password});
+      await login({email: cleanEmail, password}, rememberMe);
       const target = (location.state as {from?: {pathname?: string}} | null)?.from?.pathname || '/dashboard';
       navigate(target, {replace: true});
     } catch (err: unknown) {
@@ -74,8 +74,8 @@ export default function Login() {
             <span className="text-lg font-extrabold tracking-tight text-white flex items-center">
               Neuro<span className="text-[#08D9F2]">Insight</span>
             </span>
-            <span className="text-[9px] font-bold tracking-wider text-slate-400 uppercase -mt-0.5">
-              AI for Brain Health
+            <span className="text-xs font-bold tracking-wider text-slate-400 uppercase -mt-0.5">
+              Explainable Multimodal AI
             </span>
           </div>
         </Link>
@@ -94,7 +94,7 @@ export default function Login() {
           
           {/* Form Header */}
           <div className="space-y-1.5 text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B2B55]/70 border border-[#08D9F2]/30 text-[11px] font-bold text-[#08D9F2] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B2B55]/70 border border-[#08D9F2]/30 text-xs font-bold text-[#08D9F2] uppercase tracking-wider mb-2">
               <ShieldCheck size={13} />
               <span>Researcher Sign In</span>
             </div>
@@ -178,7 +178,7 @@ export default function Login() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded bg-[#06152F] border-[#0B2B55] text-[#078BFF] focus:ring-0 focus:ring-offset-0"
                 />
-                <span className="text-xs text-slate-300">Remember session</span>
+                <span className="text-xs text-slate-300">Keep me signed in</span>
               </label>
             </div>
 
@@ -216,7 +216,7 @@ export default function Login() {
       </main>
 
       {/* Simple Footer */}
-      <footer className="py-4 text-center text-[11px] text-slate-300 relative z-10 border-t border-[#0B2B55]/50">
+      <footer className="py-4 text-center text-xs text-slate-300 relative z-10 border-t border-[#0B2B55]/50">
         NeuroInsight Investigational Research Platform &copy; 2026. For academic evaluation only.
       </footer>
     </div>

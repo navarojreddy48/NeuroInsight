@@ -5,32 +5,32 @@ export default function FeaturesSection() {
     {
       title: 'MRI Analysis',
       badge: 'Structural Imaging',
-      desc: 'Analyze T1-weighted MRI images to explore structural brain characteristics.',
-      details: '128³ physical voxel grids, cortical thickness metrics, and automated tissue segmentation.',
+      desc: "Measures the size of 17 brain regions on a T1-weighted MRI.",
+      details: "The regions include the hippocampus, which often shrinks in Alzheimer’s disease.",
       icon: Scan,
       color: 'blue',
     },
     {
       title: 'Amyloid PET Analysis',
       badge: 'Molecular Tracer',
-      desc: 'Explore amyloid deposition patterns through 18F-AV45 PET imaging.',
-      details: 'Standardized Uptake Value Ratio (SUVr) normalization against cerebellum reference regions.',
+      desc: "Measures tracer uptake in the same regions on an AV45 PET.",
+      details: "Uptake is compared with the cerebellum, which is the reference region.",
       icon: Crosshair,
       color: 'purple',
     },
     {
       title: 'Clinical Data Integration',
       badge: 'Multi-Variable Vector',
-      desc: 'Integrate demographic, cognitive, and genetic variables for multimodal analysis.',
-      details: 'Unified encoding of Age, Sex, MMSE, ADAS-Cog 13, CDR Global, and APOE ε4 allele status.',
+      desc: "Uses age, sex, MMSE, ADAS-Cog, CDR, education and APOE4.",
+      details: "Scores should come from the visit closest to the scans.",
       icon: Database,
       color: 'emerald',
     },
     {
       title: 'Explainable AI',
       badge: 'Visual & Feature XAI',
-      desc: 'Explore model interpretability through Grad-CAM visualizations and SHAP feature attribution.',
-      details: 'Volumetric gradient heatmaps and game-theoretic marginal contribution scores for every prediction.',
+      desc: "Shows what moved each result, on the person’s own scan.",
+      details: "Effects add up exactly to the model’s score.",
       icon: BarChart3,
       color: 'cyan',
     },
@@ -47,10 +47,10 @@ export default function FeaturesSection() {
             <span>Platform Capabilities</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0B2B55] tracking-tight">
-            Powerful Technologies. Meaningful Insights.
+            What NeuroInsight does
           </h2>
           <p className="text-sm sm:text-base text-[#64748B] font-normal leading-relaxed">
-            State-of-the-art computational tools designed to investigate neurodegenerative patterns across multiple complementary modalities.
+            It measures, predicts and explains, all on your own computer.
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export default function FeaturesSection() {
                     <div className="w-13 h-13 rounded-2xl bg-[#E2EEFE] border border-[#BFD9FC] flex items-center justify-center text-[#078BFF] group-hover:bg-[#078BFF] group-hover:text-white transition-colors shadow-sm">
                       <Icon size={24} strokeWidth={1.8} />
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F3F8FF] text-[#078BFF] border border-[#CBDDF5]">
+                    <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F3F8FF] text-[#078BFF] border border-[#CBDDF5]">
                       {feat.badge}
                     </span>
                   </div>

@@ -6,7 +6,7 @@ export default function DataPrivacyNotice() {
       <ShieldCheck size={18} className="text-[#078BFF] shrink-0 mt-0.5" />
       <div className="space-y-1">
         <h4 className="font-bold text-[#142B4E]">Research Data Handling</h4>
-        <p className="text-[11px] leading-relaxed text-slate-500">
+        <p className="text-xs leading-relaxed text-slate-500">
           Submitted imaging and clinical information is processed according to the configured NeuroInsight research workflow. Temporary volumes are strictly sandboxed during inference and purged according to service retention policies.
         </p>
       </div>

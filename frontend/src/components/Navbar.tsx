@@ -43,8 +43,8 @@ export default function Navbar({activeSection}: NavbarProps) {
             <span className="text-xl font-extrabold tracking-tight text-white flex items-center">
               Neuro<span className="text-[#08D9F2]">Insight</span>
             </span>
-            <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase -mt-0.5">
-              AI for Brain Health
+            <span className="text-xs font-bold tracking-wider text-slate-400 uppercase -mt-0.5">
+              Explainable Multimodal AI
             </span>
           </div>
         </Link>

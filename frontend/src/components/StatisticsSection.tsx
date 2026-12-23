@@ -1,33 +1,13 @@
 import {Layers, Scan, Cpu, Boxes} from 'lucide-react';
+import results from '../data/modelResults.json';
 
 export default function StatisticsSection() {
   const stats = [
-    {
-      value: '3',
-      label: 'Integrated Modalities',
-      sublabel: 'T1 MRI · AV45 PET · Clinical',
-      icon: Layers,
-    },
-    {
-      value: '128³',
-      label: 'Isotropic Voxel Grid',
-      sublabel: '2.0mm Resampled Space',
-      icon: Scan,
-    },
-    {
-      value: '14.8M',
-      label: 'Model Parameters',
-      sublabel: 'Audited Frozen Checkpoint',
-      icon: Cpu,
-    },
-    {
-      value: '3',
-      label: 'Prediction Classes',
-      sublabel: 'CN  |  MCI  |  AD',
-      icon: Boxes,
-    },
+    {value: '3', label: 'Kinds of data', sublabel: 'MRI, amyloid PET and clinical scores', icon: Layers},
+    {value: '17', label: 'Brain regions', sublabel: 'Measured on both scans', icon: Scan},
+    {value: `${results.main[0].accuracy.toFixed(1)}%`, label: 'CN vs AD', sublabel: `${results.main[0].correct} of ${results.main[0].n} new participants`, icon: Cpu},
+    {value: `${results.main[1].accuracy.toFixed(1)}%`, label: 'CN vs MCI vs AD', sublabel: `${results.main[1].correct} of ${results.main[1].n} held-out participants`, icon: Boxes},
   ];
-
   return (
     <section className="relative z-30 px-6 lg:px-12 -mt-12 sm:-mt-16">
       <div className="max-w-[1400px] mx-auto">

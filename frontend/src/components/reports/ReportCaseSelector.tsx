@@ -45,9 +45,9 @@ export default function ReportCaseSelector({
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-extrabold text-[#0B2B55] tracking-tight">Subject Cases</h3>
-          <p className="text-[11px] text-slate-500">Available analysis records ({cases.length})</p>
+          <p className="text-xs text-slate-500">Available analysis records ({cases.length})</p>
         </div>
-        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-[#078BFF] border border-blue-200">
+        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-[#078BFF] border border-blue-200">
           PostgreSQL Synced
         </span>
       </div>
@@ -65,7 +65,7 @@ export default function ReportCaseSelector({
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-1.5 text-[11px]">
+      <div className="flex flex-wrap gap-1.5 text-xs">
         {['all', 'CN', 'MCI', 'AD'].map((cls) => (
           <button
             key={cls}
@@ -119,12 +119,12 @@ export default function ReportCaseSelector({
                       {item.case_id}
                     </span>
                     <span
-                      className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border uppercase ${badgeColor}`}
+                      className={`text-xs font-extrabold px-1.5 py-0.5 rounded border uppercase ${badgeColor}`}
                     >
                       {pred}
                     </span>
                   </div>
-                  <div className="text-[10px] text-slate-400 font-mono truncate">
+                  <div className="text-xs text-slate-400 font-mono truncate">
                     {formatDate(item.created)}
                   </div>
                 </div>

@@ -1,6 +1,10 @@
 """Authentication, password security, and session management for NeuroInsight."""
+import math
+import os
 import re
 import secrets
+import threading
+import time
 import hashlib
 import hmac
 from datetime import datetime, timezone, timedelta
@@ -11,6 +15,61 @@ from .models import User, UserSession
 
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
 PBKDF2_ITERATIONS = 100_000
+
+
+COMMON_PASSWORDS = {'password', 'qwerty', 'welcome', 'admin', 'letmein', 'iloveyou', 'neuroinsight', 'abcdefgh', 'alzheimer'}
+
+
+def password_problem(password: str, email: str = '', name: str = '') -> Optional[str]:
+    """A reason the password is too easy to guess, or None."""
+    if len(password) < 10:
+        return 'Use at least 10 characters for your password.'
+    plain = re.sub(r'[^a-z]', '', password.lower().translate(str.maketrans('013457@$', 'oieastas')))
+    personal = [p for p in [email.split('@')[0].lower(), *name.lower().split()] if len(p) >= 4]
+    if password.isdigit() or len(set(password)) < 5 or not plain or plain in COMMON_PASSWORDS or re.sub(r'[^a-z]', '', password.lower()) in COMMON_PASSWORDS | set(personal):
+        return 'That password is too easy to guess. Try a few unrelated words.'
+    return None
+
+
+def registration_allowed(host: str) -> bool:
+    """NEURO_ALLOW_REGISTRATION: 1 = anyone, 0 = nobody, unset = only from this computer."""
+    setting = os.getenv('NEURO_ALLOW_REGISTRATION', '')
+    return setting == '1' or (setting != '0' and host in {'127.0.0.1', '::1', 'localhost', 'testclient'})
+
+
+class LoginGuard:
+    """Blocks password guessing: 5 wrong tries for one account, or 20 from one computer, pause sign-in for 15 minutes."""
+    WINDOW = 15 * 60
+
+    def __init__(self, clock=time.monotonic):
+        self.clock, self.tries, self.lock = clock, {}, threading.Lock()
+
+    def _keys(self, email, host):
+        return (('account', email, host), 5), (('host', host), 20)
+
+    def _recent(self, key):
+        now = self.clock()
+        kept = [t for t in self.tries.get(key, []) if now - t < self.WINDOW]
+        if kept:
+            self.tries[key] = kept
+        else:
+            self.tries.pop(key, None)
+        return kept
+
+    def blocked(self, email: str, host: str) -> int:
+        """Minutes left, or 0."""
+        with self.lock:
+            waits = [self.WINDOW - (self.clock() - t[-limit]) for key, limit in self._keys(email, host) if len(t := self._recent(key)) >= limit]
+            return max(1, math.ceil(max(waits) / 60)) if waits else 0
+
+    def failed(self, email: str, host: str) -> None:
+        with self.lock:
+            for key, _ in self._keys(email, host):
+                self.tries[key] = self._recent(key) + [self.clock()]
+
+    def clear(self, email: str, host: str) -> None:
+        with self.lock:
+            self.tries.pop(('account', email, host), None)
 
 
 def validate_email(email: str) -> bool:

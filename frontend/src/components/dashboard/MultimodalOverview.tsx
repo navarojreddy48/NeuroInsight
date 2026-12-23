@@ -6,7 +6,7 @@ export default function MultimodalOverview() {
     'Sex',
     'MMSE',
     'ADAS-Cog13',
-    'CDR Global',
+    "CDR",
     'APOE4',
   ];
 
@@ -16,15 +16,15 @@ export default function MultimodalOverview() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
         <div>
           <h3 className="text-base font-extrabold text-[#142B4E]">
-            Multimodal Research Overview
+            What goes into an analysis
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Synchronized ingestion of anatomical, molecular, and cognitive streams for joint diagnostic reasoning.
+            MRI, PET and clinical data each show something different.
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-[10px] font-bold text-[#078BFF] bg-[#F3F7FD] px-2.5 py-1 rounded-md border border-[#DFE9F5]">
-            Late-Fusion Architecture
+          <span className="text-xs font-bold text-[#078BFF] bg-[#F3F7FD] px-2.5 py-1 rounded-md border border-[#DFE9F5]">
+            Used together
           </span>
         </div>
       </div>
@@ -39,18 +39,18 @@ export default function MultimodalOverview() {
               <div className="w-10 h-10 rounded-xl bg-[#078BFF]/10 text-[#078BFF] flex items-center justify-center">
                 <Scan size={20} strokeWidth={2.2} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#078BFF] px-2 py-0.5 rounded bg-blue-50 border border-blue-100">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#078BFF] px-2 py-0.5 rounded bg-blue-50 border border-blue-100">
                 Structural
               </span>
             </div>
             <h4 className="text-base font-bold text-[#142B4E]">T1-weighted MRI</h4>
-            <div className="text-xs font-semibold text-[#078BFF] mt-0.5">Structural Volumetric Modality</div>
+            <div className="text-xs font-semibold text-[#078BFF] mt-0.5">Brain structure</div>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              High-resolution 3D volumetric scans mapping hippocampal preservation, ventricular dilation, and cortical thinning.
+              Shows the size of brain regions, such as the hippocampus and the fluid spaces.
             </p>
           </div>
-          <div className="pt-3 border-t border-slate-200/60 text-[11px] font-mono text-slate-400">
-            128³ Normalized Voxels (2mm LPS)
+          <div className="pt-3 border-t border-slate-200/60 text-xs font-mono text-slate-400">
+            18 measurements
           </div>
         </div>
 
@@ -61,18 +61,18 @@ export default function MultimodalOverview() {
               <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#8B5CF6] flex items-center justify-center">
                 <Layers size={20} strokeWidth={2.2} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B5CF6] px-2 py-0.5 rounded bg-purple-50 border border-purple-200">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8B5CF6] px-2 py-0.5 rounded bg-purple-50 border border-purple-200">
                 Molecular
               </span>
             </div>
             <h4 className="text-base font-bold text-[#142B4E]">18F-AV45 Amyloid PET</h4>
-            <div className="text-xs font-semibold text-[#8B5CF6] mt-0.5">Molecular Tracer Kinetics</div>
+            <div className="text-xs font-semibold text-[#8B5CF6] mt-0.5">Amyloid tracer</div>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Radiotracer concentration distribution capturing cortical amyloid plaque burden across precuneus and frontal lobes.
+              Shows how much tracer each region takes up. The tracer binds to amyloid plaques.
             </p>
           </div>
-          <div className="pt-3 border-t border-purple-100 text-[11px] font-mono text-slate-400">
-            SUVR Cerebellar Reference Normalized
+          <div className="pt-3 border-t border-purple-100 text-xs font-mono text-slate-400">
+            18 measurements
           </div>
         </div>
 
@@ -83,25 +83,25 @@ export default function MultimodalOverview() {
               <div className="w-10 h-10 rounded-xl bg-cyan-100 text-[#08D9F2] flex items-center justify-center">
                 <ClipboardCheck size={20} strokeWidth={2.2} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#06B6D4] px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#06B6D4] px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200">
                 Cognitive &amp; Genetic
               </span>
             </div>
             <h4 className="text-base font-bold text-[#142B4E]">Clinical Information</h4>
-            <div className="text-xs font-semibold text-[#06B6D4] mt-0.5">6 Validated Variables</div>
+            <div className="text-xs font-semibold text-[#06B6D4] mt-0.5">5 required, 2 optional</div>
             <div className="pt-2 flex flex-wrap gap-1.5">
               {clinicalFeatures.map((feat) => (
                 <span
                   key={feat}
-                  className="text-[11px] font-semibold text-slate-700 px-2 py-0.5 rounded-md bg-white border border-slate-200 shadow-2xs"
+                  className="text-xs font-semibold text-slate-700 px-2 py-0.5 rounded-md bg-white border border-slate-200 shadow-2xs"
                 >
                   {feat}
                 </span>
               ))}
             </div>
           </div>
-          <div className="pt-3 border-t border-cyan-100 text-[11px] font-mono text-slate-400">
-            Imputed Medians &amp; Normalized Scales
+          <div className="pt-3 border-t border-cyan-100 text-xs font-mono text-slate-400">
+            Use the visit closest to the scans
           </div>
         </div>
 
@@ -114,15 +114,15 @@ export default function MultimodalOverview() {
             <GitMerge size={18} />
           </div>
           <div>
-            <div className="text-xs font-extrabold text-white">Multimodal AI Integration</div>
-            <div className="text-[11px] text-slate-300">
-              Late fusion probability combination across decoupled MRI, PET, and Clinical feature branches
+            <div className="text-xs font-extrabold text-white">Combined result</div>
+            <div className="text-xs text-slate-300">
+              Imaging features and clinical data are fused into one result
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs font-bold text-[#08D9F2] shrink-0">
-          <span>Tri-Class Outputs (CN · MCI · AD)</span>
+          <span>CN, MCI or AD</span>
           <ArrowRight size={14} />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import {ArrowRight, Layers, Sparkles} from 'lucide-react';
+import SectionLink from '../SectionLink';
 
 export default function AboutHero() {
   return (
@@ -20,40 +21,40 @@ export default function AboutHero() {
 
           {/* Main Heading */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.15]">
-            Transforming Brain Research Through{' '}
+            Explainable Multimodal AI for{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#08D9F2] to-[#078BFF]">
-              Intelligent AI
+              Alzheimer’s Disease
             </span>
           </h1>
 
           {/* Description */}
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal max-w-2xl">
-            NeuroInsight is an explainable multimodal artificial intelligence platform that combines advanced brain imaging and clinical information to explore Alzheimer's disease detection and neuroscience research.
+            NeuroInsight combines a T1 MRI, an amyloid PET and clinical data, places each person into CN, MCI or AD, and explains every result.
           </p>
 
           {/* Dual Action Buttons */}
           <div className="pt-4 flex flex-wrap items-center gap-4">
-            <a
-              href="#technology"
+            <SectionLink
+              to="technology"
               className="inline-flex items-center gap-2.5 bg-[#078BFF] hover:bg-[#08D9F2] text-white hover:text-[#06152F] font-bold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-[#078BFF]/25 hover:shadow-[#08D9F2]/40 transition-all duration-200 transform hover:-translate-y-0.5"
             >
               <span>Explore Our Technology</span>
               <ArrowRight size={18} strokeWidth={2.5} />
-            </a>
+            </SectionLink>
 
-            <a
-              href="#cta"
+            <SectionLink
+              to="cta"
               className="inline-flex items-center gap-2 bg-[#0B2B55]/80 hover:bg-[#0B2B55] text-white border border-slate-700 hover:border-[#08D9F2]/40 font-semibold text-base px-7 py-3.5 rounded-xl transition-all duration-200"
             >
               <span>Get Started</span>
-            </a>
+            </SectionLink>
           </div>
 
           {/* Sub-features list */}
           <div className="pt-6 border-t border-[#0B2B55]/70 grid grid-cols-3 gap-4 text-slate-400 text-xs">
             <div>
               <div className="font-bold text-white text-sm">3 Modalities</div>
-              <div>Cross-Domain Fusion</div>
+              <div>Used together</div>
             </div>
             <div>
               <div className="font-bold text-white text-sm">Multimodal</div>
@@ -61,7 +62,7 @@ export default function AboutHero() {
             </div>
             <div>
               <div className="font-bold text-white text-sm">Explainable</div>
-              <div>Grad-CAM &amp; SHAP</div>
+              <div>Regional brain maps</div>
             </div>
           </div>
         </div>
@@ -218,7 +219,7 @@ export default function AboutHero() {
                 <Layers size={18} strokeWidth={2} />
               </div>
               <div>
-                <div className="text-[10px] font-bold text-[#08D9F2] uppercase tracking-wider">
+                <div className="text-xs font-bold text-[#08D9F2] uppercase tracking-wider">
                   Multimodal
                 </div>
                 <div className="text-xs font-bold text-white tracking-tight">
@@ -233,7 +234,7 @@ export default function AboutHero() {
                 <Sparkles size={18} strokeWidth={2} />
               </div>
               <div>
-                <div className="text-[10px] font-bold text-[#A855F7] uppercase tracking-wider">
+                <div className="text-xs font-bold text-[#A855F7] uppercase tracking-wider">
                   Transparent
                 </div>
                 <div className="text-xs font-bold text-white tracking-tight">

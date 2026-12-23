@@ -196,7 +196,7 @@ export default function BrainIllustration() {
           <Layers size={20} strokeWidth={2} />
         </div>
         <div>
-          <div className="text-[10px] font-bold text-[#08D9F2] uppercase tracking-wider">
+          <div className="text-xs font-bold text-[#08D9F2] uppercase tracking-wider">
             Multimodal AI
           </div>
           <div className="text-xs font-bold text-white tracking-tight">
@@ -211,11 +211,11 @@ export default function BrainIllustration() {
           <Sparkles size={20} strokeWidth={2} />
         </div>
         <div>
-          <div className="text-[10px] font-bold text-[#A855F7] uppercase tracking-wider">
+          <div className="text-xs font-bold text-[#A855F7] uppercase tracking-wider">
             Explainable AI
           </div>
           <div className="text-xs font-bold text-white tracking-tight">
-            Grad-CAM + SHAP
+            Regional brain maps
           </div>
         </div>
       </div>

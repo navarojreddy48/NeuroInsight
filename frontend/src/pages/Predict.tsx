@@ -11,7 +11,17 @@ import ClinicalInformationForm, {type ClinicalFormValues} from '../components/pr
 import PredictionActionPanel from '../components/prediction/PredictionActionPanel';
 import PredictionProcessing from '../components/prediction/PredictionProcessing';
 import {fetchHealth, uploadPrediction, fetchJobStatus} from '../services/api';
-import type {Job, ServiceHealth} from '../types';
+import type {Job} from '../types';
+
+/** e.g. CASE-20261220-2314-7K2 */
+function automaticCaseId(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  const tail = crypto.randomUUID().slice(0, 3).toUpperCase();
+  return `CASE-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}-${tail}`;
+}
+
+const MAX_MISSED_CHECKS = 20;
 
 export default function Predict() {
   const navigate = useNavigate();
@@ -19,11 +29,11 @@ export default function Predict() {
   // Engine Status
   const [engineReady, setEngineReady] = useState(false);
   const [engineChecking, setEngineChecking] = useState(true);
-  const [healthData, setHealthData] = useState<ServiceHealth | null>(null);
 
   // Files
   const [mriFile, setMriFile] = useState<File | null>(null);
   const [petFile, setPetFile] = useState<File | null>(null);
+  const [petResolution, setPetResolution] = useState<'' | '6' | '8'>('');
 
   // Clinical Form Values - initially cleared
   const [clinicalValues, setClinicalValues] = useState<ClinicalFormValues>({
@@ -34,25 +44,29 @@ export default function Predict() {
     adasCog: '',
     cdr: '',
     apoe4: '',
+    education: '',
   });
 
   // Submission / Execution State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [activeJob, setActiveJob] = useState<Job | null>(null);
-  const [jobStage, setJobStage] = useState('Initiating multimodal inference...');
+  const [jobStage, setJobStage] = useState('Starting');
   const [error, setError] = useState<string | null>(null);
+  const [connectionLost, setConnectionLost] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const idempotencyKey = useRef<string>(crypto.randomUUID().replace(/-/g, ''));
+  const pollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (pollTimer.current) clearTimeout(pollTimer.current);
+  }, []);
 
   // Check health on mount
   useEffect(() => {
     let mounted = true;
     fetchHealth().then((res) => {
       if (mounted) {
-        setEngineReady(res.connected);
-        setHealthData(res.health || null);
+        setEngineReady(res.connected && res.health?.ready !== false && res.health?.raw_scan_preprocessing !== false);
         setEngineChecking(false);
       }
     });
@@ -76,6 +90,7 @@ export default function Predict() {
   const clearAll = () => {
     setMriFile(null);
     setPetFile(null);
+    setPetResolution('');
     setClinicalValues({
       caseId: '',
       age: '',
@@ -84,6 +99,7 @@ export default function Predict() {
       adasCog: '',
       cdr: '',
       apoe4: '',
+      education: '',
     });
     setError(null);
     setFormErrors({});
@@ -124,21 +140,35 @@ export default function Predict() {
       return false;
     }
 
-    if (clinicalValues.age !== '') {
+    if (!petResolution) errs.petResolution = 'Choose the PET image resolution.';
+    if (clinicalValues.sex === '') errs.sex = 'Sex is required.';
+    if (clinicalValues.cdr === '') errs.cdr = 'CDR is required.';
+    if (clinicalValues.education !== '') {
+      const years = Number(clinicalValues.education);
+      if (isNaN(years) || years < 0 || years > 30) errs.education = 'Years of education must be between 0 and 30.';
+    }
+
+    if (clinicalValues.age === '') {
+      errs.age = 'Age is required.';
+    } else {
       const ageNum = Number(clinicalValues.age);
       if (isNaN(ageNum) || ageNum < 18 || ageNum > 120) {
         errs.age = 'Age must be between 18 and 120 years.';
       }
     }
 
-    if (clinicalValues.mmse !== '') {
+    if (clinicalValues.mmse === '') {
+      errs.mmse = 'MMSE is required.';
+    } else {
       const mmseNum = Number(clinicalValues.mmse);
       if (isNaN(mmseNum) || mmseNum < 0 || mmseNum > 30) {
         errs.mmse = 'MMSE score must be between 0 and 30.';
       }
     }
 
-    if (clinicalValues.adasCog !== '') {
+    if (clinicalValues.adasCog === '') {
+      errs.adasCog = 'ADAS-Cog is required.';
+    } else {
       const adasNum = Number(clinicalValues.adasCog);
       if (isNaN(adasNum) || adasNum < 0 || adasNum > 85) {
         errs.adasCog = 'ADAS-Cog score must be between 0 and 85.';
@@ -147,7 +177,7 @@ export default function Predict() {
 
     if (Object.keys(errs).length > 0) {
       setFormErrors(errs);
-      setError('Please resolve the highlighted clinical validation errors.');
+      setError('Please fix the highlighted fields.');
       return false;
     }
 
@@ -162,13 +192,14 @@ export default function Predict() {
 
     // 2. Verify engine ready
     if (!engineReady) {
-      setError('Inference engine is offline. Ensure the local service daemon is running.');
+      setError('The analysis service is not running. Start it, then try again.');
       return;
     }
 
     setIsSubmitting(true);
     setUploadProgress(0);
-    setJobStage('Staging and hashing multimodal volumes...');
+    setActiveJob(null);
+    setJobStage('Uploading your scans');
 
     try {
       const clinicalPayload = {
@@ -178,22 +209,23 @@ export default function Predict() {
         adas_cog13: clinicalValues.adasCog !== '' ? Number(clinicalValues.adasCog) : null,
         cdr_global: clinicalValues.cdr !== '' ? Number(clinicalValues.cdr) : null,
         apoe4: clinicalValues.apoe4 !== '' ? Number(clinicalValues.apoe4) : null,
+        education: clinicalValues.education !== '' ? Number(clinicalValues.education) : null,
       };
 
       const formData = new FormData();
       formData.append('mri', mriFile!);
       formData.append('pet', petFile!);
-      formData.append('case_id', clinicalValues.caseId.trim() || 'CASE-001');
+      formData.append('case_id', clinicalValues.caseId.trim() || automaticCaseId());
       formData.append('mode', 'raw');
       formData.append('clinical', JSON.stringify(clinicalPayload));
       formData.append('preparation', JSON.stringify({}));
       formData.append('acknowledged', 'true');
-      formData.append('explain', healthData?.new_case_explanations ? 'true' : 'false');
+      formData.append('explain', 'false');
       formData.append(
         'raw_metadata',
         JSON.stringify({
           tracer: 'AV45',
-          nominal_fwhm_mm: 8,
+          nominal_fwhm_mm: Number(petResolution),
           static_3d: true,
           paired_subject: true,
           attenuation_corrected: true,
@@ -203,35 +235,48 @@ export default function Predict() {
 
       const job = await uploadPrediction(
         formData,
-        idempotencyKey.current,
+        crypto.randomUUID().replace(/-/g, ''), // a new key for every run, so a retry is a new analysis
         (progress) => setUploadProgress(progress)
       );
 
+      setUploadProgress(null);
       setActiveJob(job);
-      setJobStage(job.stage || 'Executing multimodal late fusion inference...');
+      setJobStage(job.stage || 'Waiting to start');
 
-      const pollInterval = setInterval(async () => {
+      // Short connection drops are normal during a long analysis, so keep checking for a while.
+      let missed = 0;
+      const check = async () => {
         try {
           const status = await fetchJobStatus(job.id);
+          missed = 0;
+          setConnectionLost(false);
           setActiveJob(status);
           if (status.stage) setJobStage(status.stage);
 
           if (status.status === 'completed') {
-            clearInterval(pollInterval);
             setIsSubmitting(false);
             navigate(`/predictions/${job.id}`);
-          } else if (status.status === 'failed' || status.status === 'interrupted') {
-            clearInterval(pollInterval);
-            setIsSubmitting(false);
-            setError(status.error || 'Multimodal prediction failed during execution.');
+            return;
           }
-        } catch (pollErr: unknown) {
-          clearInterval(pollInterval);
-          setIsSubmitting(false);
-          const msg = pollErr instanceof Error ? pollErr.message : 'Error polling status';
-          setError(msg);
+          if (status.status === 'failed' || status.status === 'interrupted') {
+            setIsSubmitting(false);
+            setActiveJob(null);
+            setError(status.error || 'The analysis did not finish. Nothing was predicted.');
+            return;
+          }
+        } catch {
+          missed += 1;
+          setConnectionLost(true);
+          if (missed >= MAX_MISSED_CHECKS) {
+            setIsSubmitting(false);
+            setActiveJob(null);
+            setError('The connection to the analysis service was lost. Your analysis may still be running. Look for it in Analysis History.');
+            return;
+          }
         }
-      }, 1000);
+        pollTimer.current = setTimeout(check, missed ? 3000 : 1000);
+      };
+      pollTimer.current = setTimeout(check, 1000);
 
     } catch (submitErr: unknown) {
       setIsSubmitting(false);
@@ -259,10 +304,11 @@ export default function Predict() {
         />
 
         {/* 3. Processing State Banner (shown while executing inference) */}
-        {isSubmitting && activeJob && (
+        {isSubmitting && (
           <PredictionProcessing
-            jobId={activeJob.id}
+            jobId={activeJob?.id}
             stage={jobStage}
+            connectionLost={connectionLost}
             uploadProgress={uploadProgress}
           />
         )}
@@ -297,6 +343,31 @@ export default function Predict() {
                     setError(null);
                   }}
                 />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="pet-resolution" className="text-xs font-bold text-[#142B4E]">
+                  PET image resolution (required)
+                </label>
+                <select
+                  id="pet-resolution"
+                  value={petResolution}
+                  aria-describedby="pet-resolution-help"
+                  onChange={(e) => {
+                    setPetResolution(e.target.value as '' | '6' | '8');
+                    setError(null);
+                    setFormErrors(({petResolution: _, ...rest}) => rest);
+                  }}
+                  className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF] cursor-pointer"
+                >
+                  <option value="">Select resolution</option>
+                  <option value="6">6 mm</option>
+                  <option value="8">8 mm</option>
+                </select>
+                <p id="pet-resolution-help" className="text-xs text-slate-600">
+                  For ADNI processed PET: choose 6 mm if the image description says “Uniform 6mm Res”. Choose 8 mm if it says “Uniform Resolution” with no number.
+                </p>
+                {formErrors.petResolution && <div className="text-xs text-rose-600 font-semibold">{formErrors.petResolution}</div>}
               </div>
 
               {/* Uploaded Images Preview Cards */}

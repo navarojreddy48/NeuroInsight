@@ -4,7 +4,7 @@ import {FileText, Activity, AlertCircle, ArrowUpRight, RotateCcw, CheckCircle2} 
 import AppLayout from '../layouts/AppLayout';
 import ReportCaseSelector from '../components/reports/ReportCaseSelector';
 import ReportDossier from '../components/reports/ReportDossier';
-import {fetchPredictions} from '../services/api';
+import {fetchPrediction, fetchPredictions} from '../services/api';
 import type {Job} from '../types';
 
 export default function Reports() {
@@ -52,6 +52,20 @@ export default function Reports() {
   useEffect(() => {
     loadCases();
   }, []);
+
+  // The case list carries no results, so load the full record for the open case.
+  useEffect(() => {
+    if (!selectedJob || selectedJob.result || selectedJob.status !== 'completed') return;
+    let active = true;
+    fetchPrediction(selectedJob.id)
+      .then((full) => {
+        if (active && full) setSelectedJob(full);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [selectedJob]);
 
   return (
     <AppLayout>

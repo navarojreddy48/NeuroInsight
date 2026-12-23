@@ -16,7 +16,7 @@ export default function PredictionHeader({}: PredictionHeaderProps) {
           Brain Analysis &amp; Prediction
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-          Upload brain MRI and PET images (with optional clinical data) to get AI-powered Alzheimer's disease prediction and analysis.
+          Upload brain MRI and PET images and clinical scores to get AI-powered Alzheimer's disease prediction and analysis.
         </p>
       </div>
 

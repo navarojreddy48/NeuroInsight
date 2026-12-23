@@ -18,19 +18,15 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
     const isValid =
       name.endsWith('.nii') ||
       name.endsWith('.nii.gz') ||
-      name.endsWith('.zip') ||
-      name.endsWith('.npy') ||
-      name.endsWith('.jpg') ||
-      name.endsWith('.jpeg') ||
-      name.endsWith('.png');
+      name.endsWith('.zip');
 
     if (!isValid) {
-      setFormatError('Supported formats: NIfTI (.nii, .nii.gz), DICOM (.zip), JPG, PNG.');
+      setFormatError('Use a NIfTI file (.nii or .nii.gz), or one DICOM series in a ZIP file.');
       return;
     }
 
     if (selectedFile.size > 70 * 1024 * 1024) {
-      setFormatError('File exceeds 70MB maximum limit.');
+      setFormatError('This file is over the 70 MB limit.');
       return;
     }
 
@@ -59,6 +55,7 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
     if (e.target.files && e.target.files[0]) {
       validateAndSetFile(e.target.files[0]);
     }
+    e.target.value = ''; // so the same file can be chosen again
   };
 
   return (
@@ -66,7 +63,7 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
       <input
         ref={inputRef}
         type="file"
-        accept=".nii,.nii.gz,.zip,.npy,.jpg,.jpeg,.png"
+        accept=".nii,.gz,.zip"
         onChange={handleChange}
         className="hidden"
         aria-label="Upload MRI Scan"
@@ -110,8 +107,8 @@ export default function MRIUploadCard({file, onFileSelect, error}: MRIUploadCard
           </p>
         </div>
 
-        <div className="text-[10px] text-slate-400 font-medium">
-          Supported: NIfTI (.nii, .nii.gz), DICOM, JPG, PNG
+        <div className="text-xs text-slate-400 font-medium">
+          NIfTI (.nii, .nii.gz) or a ZIP of one DICOM series
         </div>
       </div>
 

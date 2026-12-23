@@ -1,71 +1,56 @@
-import {render, screen} from '@testing-library/react';
-import {describe, it, expect} from 'vitest';
+import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {MemoryRouter} from 'react-router-dom';
+import CohortDistributionChart from '../components/dashboard/CohortDistributionChart';
+import DashboardHeader from '../components/dashboard/DashboardHeader';
+import ModelOverview from '../components/dashboard/ModelOverview';
+import ModelPerformanceCard from '../components/dashboard/ModelPerformanceCard';
+import MultimodalOverview from '../components/dashboard/MultimodalOverview';
+import QuickActions from '../components/dashboard/QuickActions';
 import StatisticsCards from '../components/dashboard/StatisticsCards';
 import WelcomeSection from '../components/dashboard/WelcomeSection';
-import MultimodalOverview from '../components/dashboard/MultimodalOverview';
-import ModelOverview from '../components/dashboard/ModelOverview';
-import QuickActions from '../components/dashboard/QuickActions';
-import CohortDistributionChart from '../components/dashboard/CohortDistributionChart';
-import ModelPerformanceCard from '../components/dashboard/ModelPerformanceCard';
+import results from '../data/modelResults.json';
+import * as api from '../services/api';
 
-describe('Dashboard Component Unit Tests', () => {
-  it('renders WelcomeSection with title and pipeline active badge', () => {
-    const {container} = render(<WelcomeSection />);
-    expect(screen.getByText('Clinical Research Dashboard')).toBeDefined();
-    expect(screen.getByText('Multimodal Pipeline Active')).toBeDefined();
-    expect(container.textContent).not.toContain('300 Subjects');
-  });
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
-  it('renders all four operational KPI Cards without unsupported population claims', () => {
-    const {container} = render(<StatisticsCards />);
-    expect(screen.getByText('Multimodal Analysis')).toBeDefined();
-    expect(screen.getByText('MRI Morphometry')).toBeDefined();
-    expect(screen.getByText('PET Tracer Kinetics')).toBeDefined();
-    expect(screen.getByText('Classification Target')).toBeDefined();
-    expect(screen.getByText('CN · MCI · AD Consensus')).toBeDefined();
-    expect(container.textContent).not.toContain('300');
-  });
+const OLD_MODEL = /14[.,]7|14\.8M|ResNet|calibrated|MNI|Pipeline (Active|Verified)/i;
 
-  it('renders MultimodalOverview with MRI, PET, and Clinical Data', () => {
-    render(<MultimodalOverview />);
-    expect(screen.getByText('T1-weighted MRI')).toBeDefined();
-    expect(screen.getByText('18F-AV45 Amyloid PET')).toBeDefined();
-    expect(screen.getByText('Clinical Information')).toBeDefined();
-    expect(screen.getByText('Multimodal AI Integration')).toBeDefined();
-  });
-
-  it('renders ModelOverview with architecture details', () => {
-    render(<ModelOverview />);
-    expect(screen.getByText('AI Model Overview')).toBeDefined();
-    expect(screen.getByText('Audited Parameters:')).toBeDefined();
-  });
-
-  it('renders QuickActions shortcuts', () => {
-    render(
+describe('Dashboard', () => {
+  it('describes the models that give the results, not the earlier network', () => {
+    const {container} = render(
       <MemoryRouter>
-        <QuickActions />
+        <WelcomeSection /><StatisticsCards /><CohortDistributionChart /><ModelPerformanceCard /><MultimodalOverview /><ModelOverview /><QuickActions />
       </MemoryRouter>
     );
-    expect(screen.getByText('New Brain Analysis')).toBeDefined();
-    expect(screen.getByText('View Analysis History')).toBeDefined();
-    expect(screen.getByText('Research Methodology')).toBeDefined();
+    expect(container.textContent).not.toMatch(OLD_MODEL);
+    expect(screen.getByText('Models in use')).toBeDefined();
+    expect(screen.getByText('Model Results')).toBeDefined();
   });
 
-  it('renders CohortDistributionChart as Multimodal Analysis Workflow without subject count claims', () => {
-    const {container} = render(<CohortDistributionChart />);
-    expect(screen.getByText('Multimodal Analysis Workflow')).toBeDefined();
-    expect(screen.getByText('Multimodal Data Ingestion')).toBeDefined();
-    expect(screen.getByText('Consensus Synthesis & XAI')).toBeDefined();
-    expect(container.textContent).not.toContain('300');
-    expect(container.textContent).not.toContain('N = 300');
+  it('takes its accuracy figures from the study results', () => {
+    const {container} = render(<StatisticsCards />);
+    expect(container.textContent).toContain(`${results.main[0].accuracy.toFixed(1)}%`);
+    expect(container.textContent).toContain(`${results.main[1].accuracy.toFixed(1)}%`);
   });
 
-  it('renders ModelPerformanceCard as Inference Specifications without accuracy claims', () => {
-    const {container} = render(<ModelPerformanceCard />);
-    expect(screen.getByText('AI Inference Specifications')).toBeDefined();
-    expect(screen.getByText('Audited Architecture')).toBeDefined();
-    expect(screen.getByText(/Ensemble Architecture/i)).toBeDefined();
-    expect(container.textContent).not.toMatch(/81\.7%|86\.6%|81\.4%|80\.8%|accuracy|N = 82/i);
+  it('does not say the model is running when the service is offline', async () => {
+    vi.spyOn(api, 'fetchModelInfo').mockResolvedValue(null);
+    render(<ModelOverview />);
+    expect(await screen.findByText('Not running')).toBeDefined();
+  });
+
+  it('shows which part is not working', async () => {
+    vi.spyOn(api, 'fetchHealth').mockResolvedValue({
+      connected: true,
+      health: {ready: true, message: '', pipeline_id: '', model_sha256: '', retention_hours: 24, raw_scan_preprocessing: false, regional_models: true, hybrid_network: true, database_connected: true},
+    });
+    render(<MemoryRouter><DashboardHeader onOpenMobile={() => {}} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', {name: /something is not working/i}));
+    expect(screen.getByText('Scan processing').parentElement?.textContent).toContain('Not working');
+    expect(screen.getByText('Deep-learning network').parentElement?.textContent).toMatch(/Working$/);
   });
 });

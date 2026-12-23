@@ -4,30 +4,30 @@ export default function CohortDistributionChart() {
   const workflowSteps = [
     {
       step: '01',
-      title: 'Multimodal Data Ingestion',
-      desc: 'Synchronized ingestion of paired 3D T1 MRI, 18F-AV45 Amyloid PET, and 6 standardized clinical variables.',
-      badge: 'Inputs',
+      title: "Upload",
+      desc: "You provide an MRI, an AV45 PET and clinical scores.",
+      badge: "You",
       color: 'border-blue-200 bg-blue-50/50 text-[#078BFF]',
     },
     {
       step: '02',
-      title: 'Spatial Standardization',
-      desc: 'Automated brain masking and 2.0mm isotropic resampling into unified 128³ C-order voxel space.',
-      badge: 'Preprocessing',
+      title: "Measure",
+      desc: "The brain is divided into regions, and the PET is lined up with the MRI.",
+      badge: "Longest step",
       color: 'border-cyan-200 bg-cyan-50/50 text-[#08D9F2]',
     },
     {
       step: '03',
-      title: 'Decoupled Feature Extraction',
-      desc: 'Independent deep subnetwork representations via MedicalNet 3D ResNet-18, PET CNN, and Clinical MLP.',
-      badge: 'Subnetworks',
+      title: "Predict",
+      desc: "The deep-learning network estimates the closest group.",
+      badge: "Seconds",
       color: 'border-purple-200 bg-purple-50/50 text-[#8B5CF6]',
     },
     {
       step: '04',
-      title: 'Consensus Synthesis & XAI',
-      desc: 'Late probability consensus across modalities paired with 3D Grad-CAM and Shapley feature attributions.',
-      badge: 'Decision & XAI',
+      title: "Explain",
+      desc: "Brain maps and charts show what moved the result.",
+      badge: "Seconds",
       color: 'border-emerald-200 bg-emerald-50/50 text-emerald-600',
     },
   ];
@@ -40,15 +40,15 @@ export default function CohortDistributionChart() {
           <div className="flex items-center gap-2">
             <GitMerge className="w-5 h-5 text-[#078BFF]" />
             <h3 className="text-base font-extrabold text-[#142B4E]">
-              Multimodal Analysis Workflow
+              How an analysis works
             </h3>
           </div>
-          <span className="text-[10px] font-bold text-[#078BFF] bg-[#F3F7FD] px-2.5 py-0.5 rounded-full border border-[#DFE9F5]">
-            4 Core Stages
+          <span className="text-xs font-bold text-[#078BFF] bg-[#F3F7FD] px-2.5 py-0.5 rounded-full border border-[#DFE9F5]">
+            4 steps
           </span>
         </div>
         <p className="text-xs text-slate-500">
-          End-to-end operational pipeline from raw volumes to explainable predictions.
+          From your scans to an explained result.
         </p>
       </div>
 
@@ -67,11 +67,11 @@ export default function CohortDistributionChart() {
                 <span className="text-xs font-bold text-[#142B4E] truncate">
                   {item.title}
                 </span>
-                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-white/80 border border-slate-200 text-slate-600 shrink-0">
+                <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-white/80 border border-slate-200 text-slate-600 shrink-0">
                   {item.badge}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 leading-snug">
+              <p className="text-xs text-slate-500 leading-snug">
                 {item.desc}
               </p>
             </div>
@@ -80,13 +80,13 @@ export default function CohortDistributionChart() {
       </div>
 
       {/* Footer info */}
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
         <span className="flex items-center gap-1.5">
           <CheckCircle2 size={13} className="text-emerald-500" />
-          <span>Synchronized cross-domain inference</span>
+          <span>Runs on this computer only</span>
         </span>
-        <span className="font-mono text-slate-400 text-[10px]">
-          Pipeline: tensor541
+        <span className="font-mono text-slate-400 text-xs">
+          Several minutes
         </span>
       </div>
     </div>

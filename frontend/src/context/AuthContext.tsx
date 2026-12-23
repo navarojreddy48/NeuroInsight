@@ -7,17 +7,32 @@ interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (credentials: LoginCredentials) => Promise<void>;
+  /** remember = false keeps the session only until the browser tab is closed. */
+  login: (credentials: LoginCredentials, remember?: boolean) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
 }
+
+const readSaved = (key: string) => localStorage.getItem(key) ?? sessionStorage.getItem(key);
+const clearSaved = () => {
+  for (const store of [localStorage, sessionStorage]) {
+    store.removeItem('neuroinsight_token');
+    store.removeItem('neuroinsight_user');
+  }
+};
+const saveSession = (token: string, user: User, remember: boolean) => {
+  clearSaved();
+  const store = remember ? localStorage : sessionStorage;
+  store.setItem('neuroinsight_token', token);
+  store.setItem('neuroinsight_user', JSON.stringify(user));
+};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({children}: {children: ReactNode}) {
   const [user, setUser] = useState<User | null>(() => {
     try {
-      const saved = localStorage.getItem('neuroinsight_user');
+      const saved = readSaved('neuroinsight_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -26,7 +41,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
   const [token, setToken] = useState<string | null>(() => {
     try {
-      return localStorage.getItem('neuroinsight_token');
+      return readSaved('neuroinsight_token');
     } catch {
       return null;
     }
@@ -34,7 +49,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
   const [isLoading, setIsLoading] = useState<boolean>(() => {
     try {
-      return Boolean(localStorage.getItem('neuroinsight_token'));
+      return Boolean(readSaved('neuroinsight_token'));
     } catch {
       return false;
     }
@@ -47,7 +62,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
     async function initAuth() {
       let storedToken: string | null = null;
       try {
-        storedToken = localStorage.getItem('neuroinsight_token');
+        storedToken = readSaved('neuroinsight_token');
       } catch {
         storedToken = null;
       }
@@ -68,15 +83,14 @@ export function AuthProvider({children}: {children: ReactNode}) {
             setUser(verifiedUser);
             setToken(storedToken);
             try {
-              localStorage.setItem('neuroinsight_user', JSON.stringify(verifiedUser));
+              (localStorage.getItem('neuroinsight_token') ? localStorage : sessionStorage).setItem('neuroinsight_user', JSON.stringify(verifiedUser));
             } catch {
               // Ignore localStorage quota errors
             }
           } else {
             // Token expired or invalid
             try {
-              localStorage.removeItem('neuroinsight_token');
-              localStorage.removeItem('neuroinsight_user');
+              clearSaved();
             } catch {
               // Ignore
             }
@@ -100,13 +114,12 @@ export function AuthProvider({children}: {children: ReactNode}) {
     };
   }, []);
 
-  const login = async (credentials: LoginCredentials) => {
+  const login = async (credentials: LoginCredentials, remember = true) => {
     setIsLoading(true);
     try {
       const resp = await apiLogin(credentials);
       try {
-        localStorage.setItem('neuroinsight_token', resp.token);
-        localStorage.setItem('neuroinsight_user', JSON.stringify(resp.user));
+        saveSession(resp.token, resp.user, remember);
       } catch {
         // Ignore
       }
@@ -122,8 +135,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
     try {
       const resp = await apiRegister(data);
       try {
-        localStorage.setItem('neuroinsight_token', resp.token);
-        localStorage.setItem('neuroinsight_user', JSON.stringify(resp.user));
+        saveSession(resp.token, resp.user, true);
       } catch {
         // Ignore
       }
@@ -139,8 +151,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
       await apiLogout();
     } finally {
       try {
-        localStorage.removeItem('neuroinsight_token');
-        localStorage.removeItem('neuroinsight_user');
+        clearSaved();
       } catch {
         // Ignore
       }
@@ -170,10 +181,10 @@ const defaultAuthContext: AuthContextType = {
   user: {
     id: 1,
     email: 'operator@neuroinsight.local',
-    full_name: 'Dr. Navaroj Reddy',
+    full_name: 'Local user',
     role: 'lead_researcher',
   },
-  token: 'NeuroInsight-Local-Operator-Session-Token-2026-Ready',
+  token: null,
   isAuthenticated: true,
   isLoading: false,
   login: async () => {},

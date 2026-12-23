@@ -39,7 +39,7 @@ export default function HistoryHeader({
               </span>
             </div>
             <p className="text-sm text-slate-500 mt-0.5">
-              Audit log and historical repository of multimodal AI prediction sessions, subject records, and diagnostic inferences.
+              Results are deleted automatically 24 hours after they finish. Export any report you want to keep.
             </p>
           </div>
         </div>

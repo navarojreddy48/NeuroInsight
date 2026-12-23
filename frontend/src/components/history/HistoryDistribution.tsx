@@ -37,7 +37,7 @@ export default function HistoryDistribution({jobs}: HistoryDistributionProps) {
         </div>
 
         {/* Distinct Cohort Disclaimer Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 font-medium">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 font-medium">
           <Info size={12} className="text-[#078BFF] shrink-0" />
           <span>Local store metrics from completed analyses</span>
         </div>
@@ -84,7 +84,7 @@ export default function HistoryDistribution({jobs}: HistoryDistributionProps) {
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-sm font-extrabold text-[#078BFF]">{cnCount}</span>
-                <span className="text-[11px] text-slate-500">({cnPct}%)</span>
+                <span className="text-xs text-slate-500">({cnPct}%)</span>
               </div>
             </div>
 
@@ -96,7 +96,7 @@ export default function HistoryDistribution({jobs}: HistoryDistributionProps) {
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-sm font-extrabold text-[#0297a7]">{mciCount}</span>
-                <span className="text-[11px] text-slate-500">({mciPct}%)</span>
+                <span className="text-xs text-slate-500">({mciPct}%)</span>
               </div>
             </div>
 
@@ -108,7 +108,7 @@ export default function HistoryDistribution({jobs}: HistoryDistributionProps) {
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-sm font-extrabold text-[#8B5CF6]">{adCount}</span>
-                <span className="text-[11px] text-slate-500">({adPct}%)</span>
+                <span className="text-xs text-slate-500">({adPct}%)</span>
               </div>
             </div>
           </div>

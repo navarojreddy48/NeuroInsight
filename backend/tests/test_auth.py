@@ -5,7 +5,7 @@ from neuroinsight.api import create_app
 from neuroinsight.settings import Settings
 from neuroinsight.auth import hash_password, verify_password, validate_email
 
-TEST_TOKEN = "NeuroInsight-Local-Operator-Session-Token-2026-Ready"
+TEST_TOKEN = "test-only-token-0123456789-abcdefghij"
 
 @pytest.fixture
 def api_client():

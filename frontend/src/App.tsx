@@ -11,7 +11,9 @@ import Result from './pages/Result';
 import History from './pages/History';
 import DataManagement from './pages/DataManagement';
 import ResearchMethodology from './pages/ResearchMethodology';
+import ModelResults from './pages/ModelResults';
 import Reports from './pages/Reports';
+import AboutPlatform from './pages/AboutPlatform';
 
 export default function App() {
   return (
@@ -118,6 +120,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Navigate to="/research-methodology" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/model-results"
+            element={
+              <ProtectedRoute>
+                <ModelResults />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/about-platform"
+            element={
+              <ProtectedRoute>
+                <AboutPlatform />
               </ProtectedRoute>
             }
           />

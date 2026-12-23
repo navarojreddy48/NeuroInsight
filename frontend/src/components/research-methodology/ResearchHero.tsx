@@ -12,15 +12,15 @@ export default function ResearchHero() {
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#078BFF]/20 text-[#08D9F2] border border-[#08D9F2]/30 backdrop-blur-xs">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Scientific Documentation &amp; Methodology</span>
+            <span>How it works</span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 border border-white/10">
             <Cpu className="w-3.5 h-3.5 text-[#078BFF]" />
-            <span>14.8M Audited Parameters</span>
+            <span>Multimodal fusion approach</span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Frozen Model Checkpoint</span>
+            <span>Fixed before testing</span>
           </span>
         </div>
 
@@ -33,7 +33,7 @@ export default function ResearchHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal max-w-3xl">
-            A comprehensive architectural breakdown of the trilateral classification pipeline uniting 3D structural T1-weighted MRI, 18F-AV45 amyloid PET molecular imaging, and standardized clinical assessments with rigorous dual-layer explainability (3D Grad-CAM and Grouped Shapley).
+            NeuroInsight’s approach: preprocessing, feature extraction, multimodal fusion, deep-learning classification into CN, MCI or AD, and explanation with SHAP, brain maps and 3D Grad-CAM. This page shows how each stage runs in the current version.
           </p>
         </div>
 
@@ -44,8 +44,8 @@ export default function ResearchHero() {
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-white">Three Modalities</div>
-              <div className="text-[11px] text-slate-400">Structural, molecular &amp; cognitive</div>
+              <div className="text-xs font-bold text-white">Three kinds of data</div>
+              <div className="text-xs text-slate-400">MRI, PET and clinical</div>
             </div>
           </div>
 
@@ -54,8 +54,8 @@ export default function ResearchHero() {
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-white">Probability Late Fusion</div>
-              <div className="text-[11px] text-slate-400">Equal distribution ensemble</div>
+              <div className="text-xs font-bold text-white">Tested on held-out people</div>
+              <div className="text-xs text-slate-400">203 with scans</div>
             </div>
           </div>
 
@@ -64,8 +64,8 @@ export default function ResearchHero() {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-white">Dual-Layer XAI</div>
-              <div className="text-[11px] text-slate-400">Grad-CAM + exact Shapley</div>
+              <div className="text-xs font-bold text-white">Explained by region</div>
+              <div className="text-xs text-slate-400">Effects add up to the score</div>
             </div>
           </div>
         </div>

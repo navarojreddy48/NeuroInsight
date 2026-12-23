@@ -1,0 +1,265 @@
+{
+ "participants": [
+  41,
+  41,
+  41
+ ],
+ "excluded": 3,
+ "main": [
+  {
+   "id": "cn-ad",
+   "task": "CN vs AD",
+   "inputs": "MRI, PET, age, sex, education and APOE4",
+   "classes": [
+    "CN",
+    "AD"
+   ],
+   "correct": 74,
+   "n": 82,
+   "accuracy": 90.2,
+   "low": 82.9,
+   "high": 96.3,
+   "auc": 0.947,
+   "crossValidation": 91.1,
+   "confusion": [
+    [
+     35,
+     6
+    ],
+    [
+     2,
+     39
+    ]
+   ]
+  },
+  {
+   "id": "three-hybrid",
+   "task": "CN vs MCI vs AD",
+   "inputs": "Hybrid deep-learning network: MRI, PET and clinical data, with CDR",
+   "classes": [
+    "CN",
+    "MCI",
+    "AD"
+   ],
+   "correct": 173,
+   "n": 203,
+   "accuracy": 85.2,
+   "low": 80.3,
+   "high": 90.1,
+   "auc": 0.939,
+   "crossValidation": 83.7,
+   "confusion": [
+    [
+     61,
+     6,
+     0
+    ],
+    [
+     10,
+     55,
+     3
+    ],
+    [
+     0,
+     11,
+     57
+    ]
+   ]
+  }
+ ],
+ "ablation": {
+  "cn-ad": [
+   {
+    "inputs": "MRI",
+    "clinical": false,
+    "correct": 68,
+    "n": 82,
+    "accuracy": 82.9,
+    "low": 73.2,
+    "high": 90.2,
+    "auc": 0.914,
+    "crossValidation": 87.0
+   },
+   {
+    "inputs": "PET",
+    "clinical": false,
+    "correct": 68,
+    "n": 82,
+    "accuracy": 82.9,
+    "low": 74.4,
+    "high": 90.2,
+    "auc": 0.923,
+    "crossValidation": 84.8
+   },
+   {
+    "inputs": "MRI + PET",
+    "clinical": false,
+    "correct": 76,
+    "n": 82,
+    "accuracy": 92.7,
+    "low": 86.6,
+    "high": 97.6,
+    "auc": 0.954,
+    "crossValidation": 90.3
+   },
+   {
+    "inputs": "MRI + PET + background",
+    "clinical": true,
+    "correct": 74,
+    "n": 82,
+    "accuracy": 90.2,
+    "low": 82.9,
+    "high": 96.3,
+    "auc": 0.947,
+    "crossValidation": 91.1
+   }
+  ],
+  "cn-mci-ad": [
+   {
+    "inputs": "MRI",
+    "clinical": false,
+    "correct": 110,
+    "n": 203,
+    "accuracy": 54.2,
+    "low": 47.8,
+    "high": 61.1,
+    "auc": 0.746,
+    "crossValidation": 57.9
+   },
+   {
+    "inputs": "PET",
+    "clinical": false,
+    "correct": 120,
+    "n": 203,
+    "accuracy": 59.1,
+    "low": 52.7,
+    "high": 65.5,
+    "auc": 0.763,
+    "crossValidation": 57.7
+   },
+   {
+    "inputs": "MRI + PET",
+    "clinical": false,
+    "correct": 119,
+    "n": 203,
+    "accuracy": 58.6,
+    "low": 52.2,
+    "high": 65.5,
+    "auc": 0.775,
+    "crossValidation": 61.4
+   },
+   {
+    "inputs": "Clinical",
+    "clinical": true,
+    "correct": 168,
+    "n": 203,
+    "accuracy": 82.8,
+    "low": 77.3,
+    "high": 87.7,
+    "auc": 0.944,
+    "crossValidation": 86.3
+   },
+   {
+    "inputs": "MRI + Clinical",
+    "clinical": true,
+    "correct": 173,
+    "n": 203,
+    "accuracy": 85.2,
+    "low": 80.3,
+    "high": 90.1,
+    "auc": 0.942,
+    "crossValidation": 84.8
+   },
+   {
+    "inputs": "PET + Clinical",
+    "clinical": true,
+    "correct": 169,
+    "n": 203,
+    "accuracy": 83.3,
+    "low": 78.3,
+    "high": 88.2,
+    "auc": 0.942,
+    "crossValidation": 85.2
+   },
+   {
+    "inputs": "MRI + PET + Clinical",
+    "clinical": true,
+    "correct": 173,
+    "n": 203,
+    "accuracy": 85.2,
+    "low": 80.3,
+    "high": 90.1,
+    "auc": 0.939,
+    "crossValidation": 83.7
+   }
+  ]
+ },
+ "heldOut": {
+  "groups": [
+   67,
+   68,
+   68
+  ],
+  "clinicalOnly": 87.7
+ },
+ "importance": {
+  "participants": 122,
+  "mriRegions": [
+   {
+    "name": "Hippocampus",
+    "value": 0.459
+   },
+   {
+    "name": "Amygdala",
+    "value": 0.439
+   },
+   {
+    "name": "Temporal horns",
+    "value": 0.365
+   },
+   {
+    "name": "Third ventricle",
+    "value": 0.209
+   },
+   {
+    "name": "Cerebellar white matter",
+    "value": 0.187
+   },
+   {
+    "name": "Fourth ventricle",
+    "value": 0.129
+   }
+  ],
+  "threeGroupInputs": [
+   {
+    "name": "CDR",
+    "value": 1.401
+   },
+   {
+    "name": "ADAS-Cog",
+    "value": 0.878
+   },
+   {
+    "name": "MMSE",
+    "value": 0.63
+   },
+   {
+    "name": "Age, sex and education",
+    "value": 0.346
+   },
+   {
+    "name": "APOE4",
+    "value": 0.228
+   },
+   {
+    "name": "MRI",
+    "value": 0.182
+   },
+   {
+    "name": "PET",
+    "value": 0.131
+   }
+  ],
+  "threeGroupParticipants": 123
+ }
+}

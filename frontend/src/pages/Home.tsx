@@ -3,9 +3,10 @@ import Navbar from '../components/Navbar';
 import HeroSection from '../components/HeroSection';
 import StatisticsSection from '../components/StatisticsSection';
 import AboutSection from '../components/AboutSection';
+import ProblemSolutionSection from '../components/ProblemSolutionSection';
 import FeaturesSection from '../components/FeaturesSection';
 import ArchitectureSection from '../components/ArchitectureSection';
-import ExplainableAISection from '../components/ExplainableAISection';
+import ImportancePanels from '../components/ImportancePanels';
 import ClassificationSection from '../components/ClassificationSection';
 import WorkflowSection from '../components/WorkflowSection';
 import CTASection from '../components/CTASection';
@@ -52,6 +53,9 @@ export default function Home() {
         {/* 4. About NeuroInsight Section */}
         <AboutSection />
 
+        {/* 4b. Problem and solution */}
+        <ProblemSolutionSection />
+
         {/* 5. Platform Features Section */}
         <FeaturesSection />
 
@@ -59,7 +63,7 @@ export default function Home() {
         <ArchitectureSection />
 
         {/* 7. Explainable AI Section */}
-        <ExplainableAISection />
+        <ImportancePanels />
 
         {/* 8. Disease Classification Section */}
         <ClassificationSection />

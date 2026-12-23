@@ -1,4 +1,5 @@
 import {ArrowRight, Sparkles} from 'lucide-react';
+import SectionLink from './SectionLink';
 import {Link} from 'react-router-dom';
 
 export default function CTASection() {
@@ -35,12 +36,12 @@ export default function CTASection() {
               <ArrowRight size={18} strokeWidth={2.5} />
             </Link>
 
-            <a
-              href="#architecture"
+            <SectionLink
+              to="architecture"
               className="inline-flex items-center gap-2 bg-transparent hover:bg-white/5 text-slate-300 hover:text-white font-semibold text-sm sm:text-base px-7 py-4 rounded-xl border border-slate-600 hover:border-[#08D9F2] transition-all"
             >
               <span>View System Architecture</span>
-            </a>
+            </SectionLink>
           </div>
 
         </div>

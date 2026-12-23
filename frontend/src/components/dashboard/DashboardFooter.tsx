@@ -10,7 +10,7 @@ export default function DashboardFooter() {
         <span>Multimodal AI for Alzheimer's Research</span>
       </div>
 
-      <div className="text-[11px] text-slate-400 text-center sm:text-right max-w-xl leading-relaxed">
+      <div className="text-xs text-slate-400 text-center sm:text-right max-w-xl leading-relaxed">
         <strong>Investigational Medical AI:</strong> For neuroscience and clinical research use only. Results are not a substitute for professional medical diagnosis.
       </div>
     </footer>

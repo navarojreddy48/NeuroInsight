@@ -4,21 +4,21 @@ export default function ResearchCohortSection() {
   const diagnosticSpectrum = [
     {
       group: 'CN (Cognitively Normal)',
-      stage: 'Normal Control Baseline',
+      stage: "Normal",
       color: '#078BFF',
-      desc: 'Normal cognitive function, intact hippocampal volume on T1 MRI, and negative cortical amyloid radiotracer retention.',
+      desc: "People whose thinking and memory are normal for their age.",
     },
     {
       group: 'MCI (Mild Cognitive Impairment)',
-      stage: 'Prodromal Continuum',
+      stage: "Mild impairment",
       color: '#08D9F2',
-      desc: 'Measurable memory deficit with preserved functional independence, localized medial temporal atrophy, and intermediate amyloid burden.',
+      desc: "Measurable memory or thinking problems, while daily life is mostly unaffected.",
     },
     {
       group: "AD (Alzheimer's Disease)",
-      stage: 'Clinical Dementia',
+      stage: "Dementia",
       color: '#8B5CF6',
-      desc: 'Significant multi-domain cognitive decline, pronounced temporoparietal cortical atrophy, and elevated neocortical amyloid deposition.',
+      desc: "Dementia with a clinical diagnosis of Alzheimer’s disease.",
     },
   ];
 
@@ -29,13 +29,13 @@ export default function ResearchCohortSection() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#078BFF]/10 border border-[#078BFF]/20 text-xs font-bold text-[#078BFF] uppercase tracking-wider">
-            Diagnostic Classification Framework
+            Study groups
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#10264A] tracking-tight">
-            Diagnostic Classification Continuum
+            Three diagnostic groups
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            A trilateral classification framework designed to differentiate cross-domain neuroimaging and clinical patterns across the Alzheimer’s disease trajectory.
+            The models were developed with 541 ADNI participants and tested on people held out from their training.
           </p>
         </div>
 
@@ -47,8 +47,8 @@ export default function ResearchCohortSection() {
               <Brain size={28} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">128³</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Structural MRI Grid</div>
+              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">17</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Brain regions measured</div>
             </div>
           </div>
 
@@ -67,8 +67,8 @@ export default function ResearchCohortSection() {
               <Activity size={28} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">15-D</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Clinical Vector</div>
+              <div className="text-2xl sm:text-3xl font-black text-[#10264A]">7</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Clinical values</div>
             </div>
           </div>
 
@@ -78,7 +78,7 @@ export default function ResearchCohortSection() {
             </div>
             <div>
               <div className="text-2xl sm:text-3xl font-black text-[#10264A]">3 Classes</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Softmax Spectrum</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">CN, MCI and AD</div>
             </div>
           </div>
 
@@ -88,19 +88,19 @@ export default function ResearchCohortSection() {
         <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-lg font-bold text-[#10264A]">Trilateral Spectrum Representation</h3>
-              <p className="text-xs text-slate-500">Each diagnostic stratum captures distinct biological and psychometric disease manifestations.</p>
+              <h3 className="text-lg font-bold text-[#10264A]">From normal to dementia</h3>
+              <p className="text-xs text-slate-500">The groups overlap, and MCI is the hardest to recognise from scans alone.</p>
             </div>
             <span className="text-xs font-mono font-bold text-[#078BFF] px-3 py-1 bg-white rounded-lg border border-slate-200 shrink-0">
-              Trilateral Softmax Architecture
+              Three groups
             </span>
           </div>
 
           {/* Segmented Progress Bar */}
           <div className="h-4 rounded-full overflow-hidden flex bg-slate-200">
-            <div className="h-full bg-[#078BFF] w-1/3" title="CN: Baseline Control" />
-            <div className="h-full bg-[#08D9F2] w-1/3" title="MCI: Prodromal Continuum" />
-            <div className="h-full bg-[#8B5CF6] w-1/3" title="AD: Clinical Dementia" />
+            <div className="h-full bg-[#078BFF] w-1/3" title="CN" />
+            <div className="h-full bg-[#08D9F2] w-1/3" title="MCI" />
+            <div className="h-full bg-[#8B5CF6] w-1/3" title="AD" />
           </div>
 
           {/* 3 Detail Cards for Each group */}
@@ -129,7 +129,7 @@ export default function ResearchCohortSection() {
           <div className="space-y-1">
             <h4 className="text-sm font-bold">Investigational Decision-Support Disclaimer</h4>
             <p className="text-xs text-amber-800 leading-relaxed">
-              NeuroInsight is an experimental deep learning research framework developed for academic analysis and multimodal explainability investigation. Predictions represent probabilistic subnetwork consensus and do not constitute an autonomous medical device or clinical diagnostic finding.
+              NeuroInsight is research software. It has no regulatory approval and must not be used to diagnose anyone.
             </p>
           </div>
         </div>

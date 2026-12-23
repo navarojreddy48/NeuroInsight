@@ -3,7 +3,7 @@ import type {TargetClass} from '../../types';
 
 export type CategoryFilter = 'all' | TargetClass;
 export type StatusFilter = 'all' | 'completed' | 'running' | 'failed';
-export type DateRangeFilter = 'all' | 'today' | '7days' | '30days';
+export type DateRangeFilter = 'all' | 'hour' | '6hours';
 export type SortOption = 'newest' | 'oldest' | 'case_id';
 
 interface HistoryFiltersProps {
@@ -133,10 +133,9 @@ export default function HistoryFilters({
             onChange={(e) => onDateRangeChange(e.target.value as DateRangeFilter)}
             className="py-1.5 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-[#142B4E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#078BFF]/20 focus:border-[#078BFF] cursor-pointer"
           >
-            <option value="all">All Time</option>
-            <option value="today">Today</option>
-            <option value="7days">Last 7 Days</option>
-            <option value="30days">Last 30 Days</option>
+            <option value="all">Any time</option>
+            <option value="hour">Last hour</option>
+            <option value="6hours">Last 6 hours</option>
           </select>
 
           {/* Reset Filters CTA if filtered */}

@@ -4,11 +4,14 @@ import AboutHero from '../components/about/AboutHero';
 import MissionSection from '../components/about/MissionSection';
 import PlatformOverview from '../components/about/PlatformOverview';
 import TechnologySection from '../components/about/TechnologySection';
-import ArchitectureSection from '../components/about/ArchitectureSection';
-import ExplainableAISection from '../components/about/ExplainableAISection';
+import ArchitectureSection from '../components/ArchitectureSection';
+import ImportancePanels from '../components/ImportancePanels';
 import ClassificationSection from '../components/about/ClassificationSection';
 import ResearchCohortSection from '../components/about/ResearchCohortSection';
-import WorkflowSection from '../components/about/WorkflowSection';
+import WorkflowSection from '../components/WorkflowSection';
+import ProblemSolutionSection from '../components/ProblemSolutionSection';
+import ResearchTeamSection from '../components/about/ResearchTeamSection';
+import RelatedWorkSection from '../components/about/RelatedWorkSection';
 import AboutCTA from '../components/about/AboutCTA';
 import Footer from '../components/Footer';
 
@@ -31,6 +34,12 @@ export default function About() {
         {/* 3. Our Mission Section */}
         <MissionSection />
 
+        {/* 3b. The project: title, team, institution */}
+        <ResearchTeamSection />
+
+        {/* 3c. Problem and solution */}
+        <ProblemSolutionSection />
+
         {/* 4. Platform Overview Section */}
         <PlatformOverview />
 
@@ -41,7 +50,7 @@ export default function About() {
         <ArchitectureSection />
 
         {/* 7. Explainable AI Section */}
-        <ExplainableAISection />
+        <ImportancePanels />
 
         {/* 8. Disease Classification Section */}
         <ClassificationSection />
@@ -51,6 +60,9 @@ export default function About() {
 
         {/* 10. How It Works Workflow Section */}
         <WorkflowSection />
+
+        {/* 10b. Literature survey */}
+        <RelatedWorkSection />
 
         {/* 11. Call-to-Action Section */}
         <AboutCTA />

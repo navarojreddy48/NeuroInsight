@@ -9,6 +9,7 @@ export interface ClinicalFormValues {
   adasCog: number | string;
   cdr: string;
   apoe4: string;
+  education: number | string;
 }
 
 interface ClinicalInformationFormProps {
@@ -35,11 +36,11 @@ export default function ClinicalInformationForm({
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-[#078BFF]" />
             <h3 className="text-base font-extrabold text-[#0B2B55]">
-              Clinical Information (Optional)
+              Clinical Information
             </h3>
           </div>
           <p className="text-xs text-slate-500">
-            Provide subject details to integrate cognitive and demographic variables into multimodal inference.
+            Age, sex, MMSE, ADAS-Cog and CDR are required. APOE4 and years of education are optional.
           </p>
         </div>
 
@@ -49,7 +50,7 @@ export default function ClinicalInformationForm({
           <div className="space-y-1">
             <label htmlFor="case-id-input" className="text-xs font-bold text-[#142B4E] flex items-center justify-between">
               <span>Subject / Case ID</span>
-              <span className="text-[10px] font-normal text-slate-400">e.g. ADNI-041-S-6786 or CASE-001</span>
+              <span className="text-xs font-normal text-slate-400">Left empty, one is created for you</span>
             </label>
             <input
               id="case-id-input"
@@ -61,7 +62,7 @@ export default function ClinicalInformationForm({
               maxLength={40}
               className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold font-mono text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
             />
-            {errors.caseId && <div className="text-[10px] text-rose-600 font-semibold">{errors.caseId}</div>}
+            {errors.caseId && <div className="text-xs text-rose-600 font-semibold">{errors.caseId}</div>}
           </div>
 
           {/* Row 1: Age, Sex, MMSE */}
@@ -69,7 +70,7 @@ export default function ClinicalInformationForm({
             {/* Age */}
             <div className="space-y-1">
               <label htmlFor="age-input" className="text-xs font-bold text-[#142B4E]">
-                Age
+                Age (required)
               </label>
               <input
                 id="age-input"
@@ -81,13 +82,13 @@ export default function ClinicalInformationForm({
                 onChange={(e) => handleNumberChange('age', e)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
               />
-              {errors.age && <div className="text-[10px] text-rose-600 font-semibold">{errors.age}</div>}
+              {errors.age && <div className="text-xs text-rose-600 font-semibold">{errors.age}</div>}
             </div>
 
             {/* Sex */}
             <div className="space-y-1">
               <label htmlFor="sex-select" className="text-xs font-bold text-[#142B4E]">
-                Sex
+                Sex (required)
               </label>
               <select
                 id="sex-select"
@@ -100,12 +101,13 @@ export default function ClinicalInformationForm({
                 <option value="1">Male</option>
                 <option value="2">Female</option>
               </select>
+              {errors.sex && <div className="text-xs text-rose-600 font-semibold">{errors.sex}</div>}
             </div>
 
             {/* MMSE */}
             <div className="space-y-1">
               <label htmlFor="mmse-input" className="text-xs font-bold text-[#142B4E]">
-                MMSE
+                MMSE (required)
               </label>
               <input
                 id="mmse-input"
@@ -117,7 +119,7 @@ export default function ClinicalInformationForm({
                 onChange={(e) => handleNumberChange('mmse', e)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
               />
-              {errors.mmse && <div className="text-[10px] text-rose-600 font-semibold">{errors.mmse}</div>}
+              {errors.mmse && <div className="text-xs text-rose-600 font-semibold">{errors.mmse}</div>}
             </div>
           </div>
 
@@ -126,7 +128,7 @@ export default function ClinicalInformationForm({
             {/* ADAS-Cog */}
             <div className="space-y-1">
               <label htmlFor="adas-cog-input" className="text-xs font-bold text-[#142B4E]">
-                ADAS-Cog
+                ADAS-Cog (required)
               </label>
               <input
                 id="adas-cog-input"
@@ -140,13 +142,13 @@ export default function ClinicalInformationForm({
                 onChange={(e) => handleNumberChange('adasCog', e)}
                 className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
               />
-              {errors.adasCog && <div className="text-[10px] text-rose-600 font-semibold">{errors.adasCog}</div>}
+              {errors.adasCog && <div className="text-xs text-rose-600 font-semibold">{errors.adasCog}</div>}
             </div>
 
             {/* CDR */}
             <div className="space-y-1">
               <label htmlFor="cdr-select" className="text-xs font-bold text-[#142B4E]">
-                CDR
+                CDR (required)
               </label>
               <select
                 id="cdr-select"
@@ -162,6 +164,7 @@ export default function ClinicalInformationForm({
                 <option value="2">2</option>
                 <option value="3">3</option>
               </select>
+              {errors.cdr && <div className="text-xs text-rose-600 font-semibold">{errors.cdr}</div>}
             </div>
 
             {/* APOE4 */}
@@ -183,6 +186,23 @@ export default function ClinicalInformationForm({
               </select>
             </div>
           </div>
+
+          <div className="space-y-1 sm:w-1/3 sm:pr-2">
+            <label htmlFor="education-input" className="text-xs font-bold text-[#142B4E]">
+              Years of education
+            </label>
+            <input
+              id="education-input"
+              type="number"
+              min={0}
+              max={30}
+              placeholder="e.g. 16"
+              value={values.education}
+              onChange={(e) => handleNumberChange('education', e)}
+              className="w-full bg-[#F8FAFC] border border-[#CBDDF5] rounded-xl px-3 py-2 text-xs font-semibold text-[#142B4E] focus:outline-none focus:ring-2 focus:ring-[#078BFF]/40 focus:border-[#078BFF]"
+            />
+            {errors.education && <div className="text-xs text-rose-600 font-semibold">{errors.education}</div>}
+          </div>
         </div>
       </div>
 
@@ -192,7 +212,7 @@ export default function ClinicalInformationForm({
         <div>
           <span className="font-bold block text-[#0B2B55]">Note</span>
           <p className="text-slate-600 text-xs mt-0.5 leading-relaxed">
-            You can proceed without clinical data. The model will use available imaging data for prediction.
+            Use scores from the visit closest to the scans. If APOE4 or education is left empty, a typical value is used and the result page says so.
           </p>
         </div>
       </div>

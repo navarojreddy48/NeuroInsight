@@ -1,5 +1,6 @@
 import {Activity} from 'lucide-react';
 import {Link} from 'react-router-dom';
+import {PLATFORM} from '../data/platform';
 
 export default function Footer() {
   return (
@@ -22,14 +23,17 @@ export default function Footer() {
                 <span className="text-lg font-extrabold text-white tracking-tight">
                   Neuro<span className="text-[#08D9F2]">Insight</span>
                 </span>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider -mt-0.5">
-                  AI for Brain Health
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider -mt-0.5">
+                  Explainable Multimodal AI
                 </span>
               </div>
             </Link>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm font-normal">
-              An explainable multimodal AI system integrating 3D structural MRI, amyloid PET radiotracer distribution, and clinical data to study Alzheimer's disease classification.
+              {PLATFORM.title}. A research system that uses MRI, amyloid PET and clinical data.
+            </p>
+            <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
+              {PLATFORM.department}, {PLATFORM.institution}, {PLATFORM.city}.
             </p>
           </div>
 
@@ -46,13 +50,10 @@ export default function Footer() {
                 <Link to="/about" className="hover:text-[#08D9F2] transition-colors">About</Link>
               </li>
               <li>
-                <a href="#features" className="hover:text-[#08D9F2] transition-colors">Features</a>
+                <Link to="/model-results" className="hover:text-[#08D9F2] transition-colors">Model results</Link>
               </li>
               <li>
-                <a href="#architecture" className="hover:text-[#08D9F2] transition-colors">Research &amp; Architecture</a>
-              </li>
-              <li>
-                <a href="#explainability" className="hover:text-[#08D9F2] transition-colors">Explainable AI</a>
+                <Link to="/research-methodology" className="hover:text-[#08D9F2] transition-colors">Research and methodology</Link>
               </li>
             </ul>
           </div>
@@ -65,14 +66,11 @@ export default function Footer() {
             <ul className="space-y-2 text-xs sm:text-sm font-medium">
               <li>
                 <Link to="/dashboard" className="text-slate-300 hover:text-[#08D9F2] transition-colors flex items-center gap-1.5">
-                  <span>Dashboard</span> <span className="text-[10px] text-emerald-400 font-semibold">(Live)</span>
+                  <span>Dashboard</span>
                 </Link>
               </li>
-              <li className="text-slate-500">
-                <span>Brain Analysis</span> <span className="text-[10px] text-slate-600">(Protected)</span>
-              </li>
-              <li className="text-slate-500">
-                <span>Research Insights</span> <span className="text-[10px] text-slate-600">(Audited)</span>
+              <li>
+                <Link to="/predict" className="text-slate-300 hover:text-[#08D9F2] transition-colors">Brain Analysis</Link>
               </li>
             </ul>
           </div>
@@ -90,7 +88,7 @@ export default function Footer() {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <span>© 2026 NeuroInsight. All rights reserved.</span>
-            <span>Multimodal AI &nbsp;·&nbsp; T1 MRI &nbsp;·&nbsp; 18F-AV45 PET &nbsp;·&nbsp; Explainable Diagnostics</span>
+            <span>MRI &nbsp;·&nbsp; Amyloid PET &nbsp;·&nbsp; Clinical data &nbsp;·&nbsp; Explainable AI</span>
           </div>
         </div>
 
